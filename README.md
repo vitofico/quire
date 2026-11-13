@@ -31,7 +31,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/assets/readme-library-sage.webp"><img src="docs/assets/readme-library-sage.webp" alt="Quinio's Sage library with five real imported EPUB covers" width="260"></a>
+  <a href="docs/assets/readme-library-sage.webp"><img src="docs/assets/readme-library-sage.webp" alt="Quinio's Sage library with imported public-domain classics and a book in progress" width="260"></a>
   &nbsp;&nbsp;
   <a href="docs/assets/readme-library-midnight.webp"><img src="docs/assets/readme-library-midnight.webp" alt="The same Quinio library in Midnight with a Plain background" width="260"></a>
   &nbsp;&nbsp;
