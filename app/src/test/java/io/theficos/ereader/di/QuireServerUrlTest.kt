@@ -16,14 +16,14 @@ class QuireServerUrlTest {
             baseUrl = "https://calibre.example",
             username = "u",
             password = "p",
-            quireServerUrl = "https://quire.example",
+            quireServerUrl = "https://quinio.example",
         )
-        assertThat(account.quireServerUrlOrNull()).isEqualTo("https://quire.example")
+        assertThat(account.quireServerUrlOrNull()).isEqualTo("https://quinio.example")
     }
 
     @Test fun `bearer account uses its base url`() {
-        val account = AccountCredentials.Bearer("https://quire.example", "a@b.c", "tok")
-        assertThat(account.quireServerUrlOrNull()).isEqualTo("https://quire.example")
+        val account = AccountCredentials.Bearer("https://quinio.example", "a@b.c", "tok")
+        assertThat(account.quireServerUrlOrNull()).isEqualTo("https://quinio.example")
     }
 
     @Test fun `opds account has no quire server`() {

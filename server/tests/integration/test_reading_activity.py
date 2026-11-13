@@ -1,7 +1,7 @@
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from quire_server.api import reading_activity
+from quinio_server.api import reading_activity
 
 pytestmark = [pytest.mark.requires_progress, pytest.mark.usefixtures("session")]
 

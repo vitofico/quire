@@ -8,8 +8,8 @@ COPY core/identity/src/test/resources/identity/ /app/core/identity/src/test/reso
 COPY reader/src/main/assets/ /app/reader/src/main/assets/
 COPY branding/ /app/branding/
 COPY catalogs/ /app/catalogs/
-ARG QUIRE_VERSION=dev
-RUN QUIRE_VERSION="$QUIRE_VERSION" pnpm build \
+ARG QUINIO_VERSION=dev
+RUN QUINIO_VERSION="$QUINIO_VERSION" pnpm build \
  && mkdir /app/web-licenses \
  && cp node_modules/react/LICENSE /app/web-licenses/react-LICENSE \
  && cp node_modules/react-dom/LICENSE /app/web-licenses/react-dom-LICENSE \
@@ -46,6 +46,7 @@ RUN pip install --no-cache-dir uv && uv venv "$VIRTUAL_ENV"
 
 # Source needs to be present so setuptools can discover the package.
 COPY server/pyproject.toml ./
+COPY server/quinio_server ./quinio_server
 COPY server/quire_server ./quire_server
 RUN uv pip install "."
 
@@ -55,20 +56,20 @@ COPY server/alembic.ini ./
 
 COPY --from=web_build /app/web/dist /app/web-dist
 COPY --from=web_build /app/web-licenses/ /app/licenses/
-COPY server/LICENSE /app/licenses/quire-server-LICENSE
+COPY server/LICENSE /app/licenses/quinio-server-LICENSE
 COPY LICENSE NOTICE /app/licenses/
 COPY reader/src/main/assets/fonts/*.txt /app/licenses/
 
 # Use the same build argument for API and browser reporting.
-ARG QUIRE_VERSION=dev
-ENV QUIRE_SERVER_VERSION=$QUIRE_VERSION
+ARG QUINIO_VERSION=dev
+ENV QUINIO_SERVER_VERSION=$QUINIO_VERSION
 
-LABEL org.opencontainers.image.title="quire-server" \
+LABEL org.opencontainers.image.title="quinio-server" \
       org.opencontainers.image.source="https://github.com/vitofico/quire" \
       org.opencontainers.image.description="Quinio Server" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
 
 EXPOSE 8000
 # Entrypoint: run the migrate wrapper (per-branch, mode-aware) then start the app.
-# The wrapper reads QUIRE_SERVER_PROGRESS_ENABLED / QUIRE_SERVER_AI_ENABLED.
-CMD ["sh", "-c", "python /app/scripts/migrate.py && exec uvicorn quire_server.main:app --host 0.0.0.0 --port 8000 --no-access-log"]
+# The wrapper reads QUINIO_SERVER_PROGRESS_ENABLED / QUINIO_SERVER_AI_ENABLED.
+CMD ["sh", "-c", "python /app/scripts/migrate.py && exec uvicorn quinio_server.main:app --host 0.0.0.0 --port 8000 --no-access-log"]

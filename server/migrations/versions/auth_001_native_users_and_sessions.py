@@ -5,7 +5,7 @@ First migration on the new ``auth`` branch. Chains off the backbone tip
 
 Phase 0, task S-1 (per
 ``docs/superpowers/specs/2026-05-22-quire-monetization-design.md``,
-section "Architectural changes → Thin auth abstraction in ``quire_server``"
+section "Architectural changes → Thin auth abstraction in ``quinio_server``"
 and "Build sequence → Phase 0" item 3):
 
 The OSS server defaults to CalibreWeb Basic auth. The Cloud product needs

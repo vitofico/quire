@@ -21,15 +21,15 @@ from fastapi import HTTPException
 from starlette.datastructures import Headers
 from starlette.requests import Request
 
-from quire_server.api.ai_auth import (
+from quinio_server.api.ai_auth import (
     AiPrincipal,
     BackendAiAuthenticator,
     BasicAuthAiAuthenticator,
     TokenAiAuthenticator,
 )
-from quire_server.core.auth import CalibreAuthValidator
-from quire_server.core.auth_backend import AuthUser
-from quire_server.core.logging_ctx import request_id_var
+from quinio_server.core.auth import CalibreAuthValidator
+from quinio_server.core.auth_backend import AuthUser
+from quinio_server.core.logging_ctx import request_id_var
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -113,8 +113,8 @@ def _sign_token(
 
 
 _SECRET = "x" * 32
-_ISS = "quire-cloud"
-_AUD = "quire-server"
+_ISS = "quinio-cloud"
+_AUD = "quinio-server"
 
 
 def _good_claims(now: int = 1_700_000_000, **overrides) -> dict:

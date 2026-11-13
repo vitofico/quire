@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes how the Quinio Android app, the `quire-server` server, and
+This document describes how the Quinio Android app, the `quinio-server` server, and
 calibre-web fit together. For the REST surface in detail, see
 [`sync-api.md`](sync-api.md).
 
@@ -9,12 +9,12 @@ calibre-web fit together. For the REST surface in detail, see
 | Component | What it does | Stack |
 |---|---|---|
 | **Quinio** (Android) | Browses OPDS, downloads EPUBs, renders them, tracks progress, syncs. | Kotlin, Jetpack Compose, Readium Kotlin Toolkit, Room, WorkManager, OkHttp |
-| **quire-server** (server) | REST API for reading state. Single source of truth. | Python 3.12, FastAPI, SQLAlchemy 2 + Alembic, Postgres 16 |
+| **quinio-server** (server) | REST API for reading state. Single source of truth. | Python 3.12, FastAPI, SQLAlchemy 2 + Alembic, Postgres 16 |
 | **calibre-web** | OPDS catalog and book downloads. Unchanged. | Existing self-hosted instance |
 
 calibre-web is stateless from the reader's perspective — no reading state ever
 lives there. (A planned read-only Calibre plugin will pull progress from
-`quire-server` into Calibre custom columns.)
+`quinio-server` into Calibre custom columns.)
 
 ## Push-model architecture (Phase 0, 2026-05-22)
 
@@ -52,7 +52,7 @@ validation, which the operator can replace with `NativeAuth` (see
                                        │  POST /ai/v1/insights/{lookup,regenerate}
                                        ▼
                             ┌─────────────────────┐
-                            │  quire-server       │◄── optional probe
+                            │  quinio-server      │◄── optional probe
                             │  (FastAPI)          │    to calibre-web
                             │                     │    for Basic auth
                             └──────────┬──────────┘    (CalibreWebBasicAuth)
@@ -71,7 +71,7 @@ Outbound-call posture, by surface:
   retrieval sources (`wikipedia`, `openlibrary`); per-user opt-in. The
   metadata `bundle` for an insight lookup is **pushed by the client**
   rather than reconstructed server-side (the legacy server-side fallback
-  is the deprecated `QUIRE_SERVER_AI_METADATA_SERVER_LOOKUP_ENABLED`
+  is the deprecated `QUINIO_SERVER_AI_METADATA_SERVER_LOOKUP_ENABLED`
   flag — see [`sync-api.md`](sync-api.md#compatibility-and-deprecations)).
 
 ### Wire-name convention
@@ -82,7 +82,7 @@ the JSON wire; the persisted column on `library_items` stays
 stable contract pinned by Phase 0 task X-1: the wire name is a long-lived
 Cloud-bound contract; the column name is a long-lived on-disk contract.
 Do not rename in either direction. Translation happens at the handler
-boundary (`server/quire_server/api/library.py`).
+boundary (`server/quinio_server/api/library.py`).
 
 The hashing algorithm itself is unchanged in Phase 0 (KOReader-style
 sampled MD5 — see [Sampled hash](#sampled-hash)). What's new is
@@ -106,8 +106,8 @@ canonicalizes to `identity_hash`.
 :core:model    Domain types: Document, Progress, Bookmark
 :data:local    Room database + DAOs; pending_sync_ops outbox; sync_state
 :data:opds     calibre-web OPDS client
-:data:sync     quire-server REST client + WorkManager sync job
-:data:library  quire-server /library/v1 HTTP client (stats today)
+:data:sync     quinio-server REST client + WorkManager sync job
+:data:library  quinio-server /library/v1 HTTP client (stats today)
 :reader        Readium navigator integration, font/theme controls
 :auth          Keystore-backed calibre-web Basic credential store
 ```
@@ -163,7 +163,7 @@ Examples:
 | `calibre:42` | `42` |
 
 Reference implementation: `core/identity` (Kotlin) and
-`server/quire_server/core/identity.py` (Python). Both are tested against the same
+`server/quinio_server/core/identity.py` (Python). Both are tested against the same
 fixture set so they cannot drift.
 
 ### Lookup precedence
@@ -179,7 +179,7 @@ server additionally accepts a wider set of identity hints so pre-download
 flows (catalog preview, library upload) work before the EPUB body is on the
 device. PR2 (2026-05-16) materialized this as the `insight_identity_aliases`
 table and the `resolve_identity` / `register_alias` / `reconcile_aliases`
-API in `server/quire_server/core/ai/identity.py`.
+API in `server/quinio_server/core/ai/identity.py`.
 
 1. **`metadata_id`** — canonical. Normalized first non-empty `dc:identifier`
    from the EPUB OPF. Stable across re-downloads.
@@ -221,7 +221,7 @@ Two distinct surfaces today:
   surface accepts any of `metadata_id`, `content_hash`, `opds_dc_id`,
   `isbn`, `opds_href` and resolves to a canonical via
   the alias table before touching the shared cache. See
-  `server/quire_server/core/ai/identity.py` for the resolver + register +
+  `server/quinio_server/core/ai/identity.py` for the resolver + register +
   reconcile API. Per-user OPDS aliases stay user-scoped; global hints like
   ISBN are shared.
 
@@ -292,7 +292,7 @@ This handles "EPUB republished with shifted CFIs" without silent data loss.
 This section describes the **default OSS authentication backend**
 (`CalibreWebBasicAuth`). Phase 0 introduced a thin
 [`AuthBackend` abstraction](#authbackend-abstraction-phase-0-2026-05-22)
-that lets the same `quire-server` codebase run under a different backend
+that lets the same `quinio-server` codebase run under a different backend
 (`NativeAuth`) in Quinio Cloud deployments. The self-hosted default
 behavior below is unchanged.
 
@@ -306,17 +306,17 @@ calibre-web username and password; everything else flows from that.
   available) by `:auth` (`CalibreCredentialStore`).
 - Every OPDS request sends `Authorization: Basic ...`.
 
-### quire-server — Basic auth proxied to calibre-web
+### quinio-server — Basic auth proxied to calibre-web
 
 - The Android app sends the **same** Basic header it uses for OPDS.
 - The server has no user database. On each request it forwards the header
   to calibre-web's `/opds` endpoint and treats `200` as authenticated,
   `401` as not.
 - Results are TTL-cached: 60 s positive, 10 s negative, LRU-bounded to
-  1024 entries (configurable via `QUIRE_SERVER_AUTH_CACHE_*`).
+  1024 entries (configurable via `QUINIO_SERVER_AUTH_CACHE_*`).
 - `user_id` on every persisted row is the lowercased calibre-web username
   (extracted from the decoded Basic header). **Multi-user from day one.**
-- Reference: `server/quire_server/core/auth.py` (`CalibreAuthValidator`).
+- Reference: `server/quinio_server/core/auth.py` (`CalibreAuthValidator`).
 
 ### Why this shape
 
@@ -340,7 +340,7 @@ Three shapes, tagged by `AuthScheme` and modelled as `AccountCredentials`:
 | Scheme | `baseUrl` means | Auth | Server features |
 |---|---|---|---|
 | `BASIC` | calibre-web root | HTTP Basic | full |
-| `BEARER` | quire-server root | bearer token | full |
+| `BEARER` | quinio-server root | bearer token | full |
 | `OPDS` | a complete catalog URL | optional HTTP Basic, or none | none |
 
 `OPDS` is the odd one: its `baseUrl` is a whole resource URL rather than a
@@ -366,7 +366,7 @@ before anything downstream sees it:
   layouts require unique keys.
 - **`<summary>`, else `<content>`, becomes the publication description**, with
   markup stripped. On a reader-only account it is the only blurb the book
-  detail screen has, since the AI insight section needs a quire-server.
+  detail screen has, since the AI insight section needs a quinio-server.
 
 Both Kavita behaviours were confirmed against live feeds from its public demo
 server; the fixtures under `data/opds/src/test/resources/opds/` are trimmed
@@ -382,10 +382,10 @@ key for progress, library, highlights and personal AI data. See the
 [migration guide](independent-login-migration.md).
 
 The OSS server's primary authentication is now selected through a thin
-`AuthBackend` Protocol in `server/quire_server/core/auth_backend.py`. The
+`AuthBackend` Protocol in `server/quinio_server/core/auth_backend.py`. The
 public dependency `current_user_id` keeps its `-> str` signature; route
 consumers and dependency overrides are untouched. Internally it resolves
-through whichever backend the `QUIRE_SERVER_AUTH_BACKEND` env var
+through whichever backend the `QUINIO_SERVER_AUTH_BACKEND` env var
 selects.
 
 Two implementations ship today:
@@ -405,7 +405,7 @@ the [Authentication](#authentication) section above.
 
 Email + argon2id-hashed password + opaque session tokens. The user_id
 namespace is `"native:<NativeUser.id>"` so it cannot collide with
-CalibreWeb usernames. Configured via `QUIRE_SERVER_AUTH_BACKEND=native`.
+CalibreWeb usernames. Configured via `QUINIO_SERVER_AUTH_BACKEND=native`.
 
 This backend exists to satisfy the future Quinio Cloud product's identity
 layer — **it is deliberately minimum-viable, not a self-host-recommended
@@ -443,7 +443,7 @@ session tokens as `/auth/v1`, `/sync/v1` and `/library/v1` and never
 reaches the CalibreWeb verifier. `ai_auth_mode=token` keeps its own HMAC
 verifier whatever the primary backend. That legacy AI-only Bearer seam is
 **deprecated** as of 2026.05.22, and `NativeAuth` via
-`QUIRE_SERVER_AUTH_BACKEND=native` replaces it. See
+`QUINIO_SERVER_AUTH_BACKEND=native` replaces it. See
 [`sync-api.md`](sync-api.md#compatibility-and-deprecations) for the
 removal window.
 
@@ -451,8 +451,8 @@ removal window.
 
 | Env var                              | Default       | Notes                                                            |
 | ------------------------------------ | ------------- | ---------------------------------------------------------------- |
-| `QUIRE_SERVER_AUTH_BACKEND`          | `calibreweb`  | `calibreweb` or `native`. Selects the primary `AuthBackend`.     |
-| `QUIRE_SERVER_NATIVE_SESSION_TTL_S`  | `2592000` (30 d) | Session lifetime under `NativeAuth`.                          |
+| `QUINIO_SERVER_AUTH_BACKEND`         | `calibreweb`  | `calibreweb` or `native`. Selects the primary `AuthBackend`.     |
+| `QUINIO_SERVER_NATIVE_SESSION_TTL_S` | `2592000` (30 d) | Session lifetime under `NativeAuth`.                          |
 
 ### Schema
 
@@ -467,11 +467,11 @@ cost is one DDL roundtrip at first migration.
 ## Process boundary
 
 Cloud-only AI workers and the future Cloud control plane will run as
-**separate processes** from `quire-server`. They communicate over HTTP
+**separate processes** from `quinio-server`. They communicate over HTTP
 and share the Postgres database. **No Python imports cross the boundary.**
 Phase 0 enables this by keeping all Cloud-specific behavior behind the
 `AuthBackend` interface and the push-model API — there is no
-`if cloud:` branch inside `quire_server`. No Cloud code exists in this
+`if cloud:` branch inside `quinio_server`. No Cloud code exists in this
 repository today.
 
 The practical consequence for contributors: code added under `server/`
@@ -480,10 +480,10 @@ package, and must not assume a Cloud-only feature is present.
 
 ## Deploy modes
 
-The quire-server server supports three deploy modes from a single codebase and
+The quinio-server server supports three deploy modes from a single codebase and
 container image. Modes are controlled by two env-var flags:
 
-| Mode             | `QUIRE_SERVER_PROGRESS_ENABLED` | `QUIRE_SERVER_AI_ENABLED` | Mounted endpoints                                                          |
+| Mode             | `QUINIO_SERVER_PROGRESS_ENABLED` | `QUINIO_SERVER_AI_ENABLED` | Mounted endpoints                                                          |
 | ---------------- | ---------------------------- | ---------------------- | -------------------------------------------------------------------------- |
 | Full stack       | `true` (default)             | `true` (default)       | `/health`, `/readyz`, `/sync/v1/*`, `/library/v1/*` (incl. `/stats`), `/ai/v1/*` |
 | Sync only        | `true`                       | `false`                | `/health`, `/readyz`, `/sync/v1/*`, `/library/v1/*` (incl. `/stats`)        |
@@ -493,9 +493,9 @@ container image. Modes are controlled by two env-var flags:
 liveness/readiness probes work in every mode. `/health` returns liveness plus
 the active modes list. `/readyz` performs DB connectivity + an alembic-head
 check that verifies all required migration heads (per the enabled modes and
-the currently-materialized branches) are applied. The `/quire-admin` status
+the currently-materialized branches) are applied. The `/quinio-admin` status
 page and its JSON are mounted in every mode, but only when
-`QUIRE_SERVER_ADMIN_USERS` names at least one user.
+`QUINIO_SERVER_ADMIN_USERS` names at least one user.
 
 The container entrypoint runs `python /app/scripts/migrate.py`, which:
 
@@ -521,7 +521,7 @@ those modules. The test suite enforces this via subprocess introspection of
 Every inbound HTTP request passes through (innermost first):
 
 1. `RequestSizeMiddleware` — rejects bodies larger than
-   `QUIRE_SERVER_MAX_REQUEST_BYTES` (default 1 MiB) with HTTP 413.
+   `QUINIO_SERVER_MAX_REQUEST_BYTES` (default 1 MiB) with HTTP 413.
 2. `RequestIDMiddleware` — reads or generates `X-Request-ID`, binds it to a
    `contextvars` ContextVar so logs include it, and echoes it back on every
    response (including 413 / 4xx / 5xx).
@@ -571,10 +571,10 @@ auth_mode, request_id}` via an `AiAuthenticator` Protocol, not on
   rotation. Wire format: header `{alg=HS256, kid}` + payload
   `{iss, aud, exp, iat, sub, tenant_id, scope?}`, each segment URL-safe
   base64 with no padding. Issuance is out of scope; the server only
-  verifies. Token-mode misconfiguration (missing `QUIRE_SERVER_AI_TOKEN_SECRETS`,
+  verifies. Token-mode misconfiguration (missing `QUINIO_SERVER_AI_TOKEN_SECRETS`,
   short secret, missing issuer/audience) crashloops the process — never
   silently downgrades to basic.
-- **`BackendAiAuthenticator`**, chosen when `QUIRE_SERVER_AUTH_BACKEND=native`
+- **`BackendAiAuthenticator`**, chosen when `QUINIO_SERVER_AUTH_BACKEND=native`
   and `AI_AUTH_MODE=basic`: accepts the same `NativeAuth` session tokens as
   `/auth/v1`, `/sync/v1` and `/library/v1`, with `auth_mode="native"`. It
   replaces the deprecated token mode.
@@ -584,10 +584,10 @@ audit. It MUST NOT participate in any shared-cache key. Sync routes
 (`/sync/v1/*`, `/library/v1/*`) continue to depend on `current_user_id`
 directly — the seam only swings on `/ai/v1/*`.
 
-Env vars: `QUIRE_SERVER_AI_AUTH_MODE` (`basic|token`, default `basic`),
-`QUIRE_SERVER_AI_TOKEN_SECRETS` (JSON object `{kid: secret}`),
-`QUIRE_SERVER_AI_TOKEN_ISSUER`, `QUIRE_SERVER_AI_TOKEN_AUDIENCE`. See
-`server/quire_server/api/ai_auth.py` for the verifier and
+Env vars: `QUINIO_SERVER_AI_AUTH_MODE` (`basic|token`, default `basic`),
+`QUINIO_SERVER_AI_TOKEN_SECRETS` (JSON object `{kid: secret}`),
+`QUINIO_SERVER_AI_TOKEN_ISSUER`, `QUINIO_SERVER_AI_TOKEN_AUDIENCE`. See
+`server/quinio_server/api/ai_auth.py` for the verifier and
 `server/README.md` for rotation guidance.
 
 ### AI provider health (PR5, 2026-05-16)
@@ -599,8 +599,8 @@ it without going through Basic auth (consistent with the always-on root
 `/health` and `/readyz` probes; nothing in the body is more sensitive than
 `/ai/v1/config` already exposes).
 
-Mounted only when `QUIRE_SERVER_AI_ENABLED=true`. State is held in
-`AiHealthState` (`server/quire_server/core/ai/health_state.py`), updated as a
+Mounted only when `QUINIO_SERVER_AI_ENABLED=true`. State is held in
+`AiHealthState` (`server/quinio_server/core/ai/health_state.py`), updated as a
 side effect of real user-driven chat-completion and retrieval calls. We
 never actively ping providers. Reachability is tri-state (`None` until first
 observation, then `True`/`False`); reset to all-null on process restart.
@@ -610,7 +610,7 @@ observability is out of scope (in-process state stays).
 ### Per-user library mirror (PR1, 2026-05-16)
 
 `/library/v1/items` (PUT / GET / DELETE) mounts when
-`QUIRE_SERVER_PROGRESS_ENABLED=true`. The `library_items` table (on the
+`QUINIO_SERVER_PROGRESS_ENABLED=true`. The `library_items` table (on the
 `progress` alembic branch) is the server-side per-user mirror of every book
 on the device, populated by Android's `DocumentRepository` after every
 successful download via the existing sync retry queue. Identity travels in
@@ -622,7 +622,7 @@ shared cache — so the cache-key audit does not cover it.
 
 `BookInsightPayload.themes` is back as a first-class field at schema v3 —
 a list of 1–5 topic tags drawn from a controlled vocabulary (~57 entries in
-`quire_server/core/ai/themes.py::CONTROLLED_THEMES`, covering broad fiction
+`quinio_server/core/ai/themes.py::CONTROLLED_THEMES`, covering broad fiction
 buckets, speculative subgenres, genre fiction, and nonfiction categories).
 `PROMPT_VERSION` bumped to `"4"`. Vocab hits are normalized to snake_case
 and persisted to the side table `book_themes(book_insight_id, theme,
@@ -654,7 +654,7 @@ accidental version emission.
 counts library items whose `progress.abandoned_at IS NOT NULL`; the
 three count buckets are mutually disjoint (in-progress excludes books
 marked abandoned even if their percent > 0). Mode-gated on
-`QUIRE_SERVER_PROGRESS_ENABLED` (lives next to the existing
+`QUINIO_SERVER_PROGRESS_ENABLED` (lives next to the existing
 `/library/v1/items` router).
 
 The theme query uses a **DISTINCT-ON CTE that picks one
@@ -678,7 +678,7 @@ This DISTINCT-ON pattern is the recommended shape for any future
 endpoint that joins live insights (`book_insights`) to per-user
 library data: every consumer needs the same three guards or they
 diverge from `_lookup_live` on the AI surface and report different
-numbers for the same library. See `server/quire_server/api/library.py`
+numbers for the same library. See `server/quinio_server/api/library.py`
 for the reference implementation.
 
 ### Android UI surfaces (batch 3, 2026-05-17)
@@ -740,7 +740,7 @@ abandoned bucket in `ReaderStats` and the Library Stats roll-up.
 
 Three endpoints expose it: `GET /ai/v1/profile` (cache-only read; 404
 if none), `POST /ai/v1/profile/refresh` (budgeted regenerate; daily
-limit `QUIRE_SERVER_AI_PROFILE_REFRESH_DAILY_LIMIT`, default 3;
+limit `QUINIO_SERVER_AI_PROFILE_REFRESH_DAILY_LIMIT`, default 3;
 process-local singleflight per `(tenant_id, subject)`), and
 `DELETE /ai/v1/profile` (idempotent erase). The refresh path computes
 `ReaderStats` from progress + library data, walks OpenLibrary author

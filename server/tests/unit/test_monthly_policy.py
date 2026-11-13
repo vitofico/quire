@@ -5,7 +5,7 @@ import pytest
 from fastapi import HTTPException
 from pydantic import ValidationError
 
-from quire_server.core.ai.monthly_policy import MonthlyPolicy, PolicySettings
+from quinio_server.core.ai.monthly_policy import MonthlyPolicy, PolicySettings
 
 NOW = datetime(2026, 10, 25, tzinfo=UTC)
 

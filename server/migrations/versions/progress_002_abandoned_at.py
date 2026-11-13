@@ -9,7 +9,7 @@ Schema highlights:
 - Adds the terminal-state invariant as a DB-level check constraint:
   `finished_at IS NULL OR abandoned_at IS NULL`. A row can be neither
   (in-progress), or exactly one of the two — never both. The "defensive
-  read" rule in `quire_server/api/progress.py` (and the symmetric Android
+  read" rule in `quinio_server/api/progress.py` (and the symmetric Android
   SyncOrchestrator path) drops `abandoned_at` when `finished_at` is set,
   so legacy rows that pre-date this constraint still degrade gracefully.
 - Adds a partial index on `(document_pk) WHERE abandoned_at IS NOT NULL`

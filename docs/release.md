@@ -40,8 +40,8 @@ commit again.
 
 Container starts run `python /app/scripts/migrate.py`, which upgrades
 the unlabeled `0001..0004` backbone and then `alembic upgrade
-<branch>@head` for each branch enabled by `QUIRE_SERVER_PROGRESS_ENABLED`
-and `QUIRE_SERVER_AI_ENABLED`. Sync-only and AI-only deployments skip the
+<branch>@head` for each branch enabled by `QUINIO_SERVER_PROGRESS_ENABLED`
+and `QUINIO_SERVER_AI_ENABLED`. Sync-only and AI-only deployments skip the
 other branch's migrations silently. See `server/migrations/README.md`.
 
 ## Signing identity and GitHub secrets

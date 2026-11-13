@@ -12,8 +12,8 @@ import pytest
 from PIL import Image
 from sqlalchemy import select
 
-from quire_server.core.cover_art import ImageProvider
-from quire_server.db.models import AIGenerationLog, AIUsageDaily, BookCoverArt, BookDetails
+from quinio_server.core.cover_art import ImageProvider
+from quinio_server.db.models import AIGenerationLog, AIUsageDaily, BookCoverArt, BookDetails
 
 from .test_book_details import AI_ENV, body, creds, install, opt_in, tidy_answer
 

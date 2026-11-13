@@ -7,7 +7,7 @@ PR-A requires that:
 
 We use subprocess isolation (not `importlib.reload`) because module caches in
 the test process bleed between cases and there's no honest way to "undo" an
-import. The subprocess imports quire_server.main, calls create_app(), then
+import. The subprocess imports quinio_server.main, calls create_app(), then
 prints sys.modules so the parent can assert.
 """
 
@@ -22,24 +22,24 @@ import pytest
 
 # Modules that should NOT load in sync-only mode (provider boundary).
 SYNC_ONLY_FORBIDDEN = [
-    "quire_server.api.ai",
-    "quire_server.core.ai.client",
-    "quire_server.core.ai.retrieval",
-    "quire_server.core.ai.service",
-    "quire_server.core.ai.prompts",
-    "quire_server.core.ai._compat",  # PR-ε / coordinator §3.18
-    "quire_server.api.details",
-    "quire_server.core.ai.details",
-    "quire_server.core.covers",
+    "quinio_server.api.ai",
+    "quinio_server.core.ai.client",
+    "quinio_server.core.ai.retrieval",
+    "quinio_server.core.ai.service",
+    "quinio_server.core.ai.prompts",
+    "quinio_server.core.ai._compat",  # PR-ε / coordinator §3.18
+    "quinio_server.api.details",
+    "quinio_server.core.ai.details",
+    "quinio_server.core.covers",
     "PIL",
 ]
 
 # Progress router implementations must stay unloaded even when AI is configured.
 AI_ONLY_FORBIDDEN = [
-    "quire_server.api.agent_highlights",
-    "quire_server.api.highlights",
-    "quire_server.api.library",
-    "quire_server.api.progress",
+    "quinio_server.api.agent_highlights",
+    "quinio_server.api.highlights",
+    "quinio_server.api.library",
+    "quinio_server.api.progress",
 ]
 
 
@@ -48,9 +48,9 @@ def _run_in_subprocess(env_overrides: dict[str, str], postgres_url: str) -> set[
     code = textwrap.dedent(
         """
         import json, sys
-        from quire_server.config import get_settings
+        from quinio_server.config import get_settings
         get_settings.cache_clear()
-        import quire_server.main as m
+        import quinio_server.main as m
         # Calling create_app() (not just importing the module) triggers any
         # mode-gated imports. Both paths must stay lazy in non-AI modes.
         m.create_app()
@@ -59,8 +59,8 @@ def _run_in_subprocess(env_overrides: dict[str, str], postgres_url: str) -> set[
     ).strip()
 
     env = {
-        "QUIRE_SERVER_DATABASE_URL": postgres_url,
-        "QUIRE_SERVER_CWA_BASE_URL": "http://test-cwa",
+        "QUINIO_SERVER_DATABASE_URL": postgres_url,
+        "QUINIO_SERVER_CWA_BASE_URL": "http://test-cwa",
         "PATH": "/usr/bin:/bin",
     }
     env.update(env_overrides)
@@ -89,12 +89,12 @@ def _run_in_subprocess(env_overrides: dict[str, str], postgres_url: str) -> set[
 def test_sync_only_does_not_import_ai_modules(postgres_url: str):
     loaded = _run_in_subprocess(
         {
-            "QUIRE_SERVER_PROGRESS_ENABLED": "true",
-            "QUIRE_SERVER_AI_ENABLED": "false",
+            "QUINIO_SERVER_PROGRESS_ENABLED": "true",
+            "QUINIO_SERVER_AI_ENABLED": "false",
         },
         postgres_url,
     )
-    assert "quire_server.api.progress" in loaded
+    assert "quinio_server.api.progress" in loaded
     for forbidden in SYNC_ONLY_FORBIDDEN:
         assert forbidden not in loaded, f"sync-only mode loaded forbidden module: {forbidden}"
 
@@ -104,13 +104,13 @@ def test_sync_only_with_admin_users_does_not_import_ai_modules(postgres_url: str
     """Issue #102: the status page must not drag the AI modules into sync-only."""
     loaded = _run_in_subprocess(
         {
-            "QUIRE_SERVER_PROGRESS_ENABLED": "true",
-            "QUIRE_SERVER_AI_ENABLED": "false",
-            "QUIRE_SERVER_ADMIN_USERS": "alice",
+            "QUINIO_SERVER_PROGRESS_ENABLED": "true",
+            "QUINIO_SERVER_AI_ENABLED": "false",
+            "QUINIO_SERVER_ADMIN_USERS": "alice",
         },
         postgres_url,
     )
-    assert "quire_server.api.admin" in loaded
+    assert "quinio_server.api.admin" in loaded
     for forbidden in SYNC_ONLY_FORBIDDEN:
         assert forbidden not in loaded, f"sync-only mode loaded forbidden module: {forbidden}"
 
@@ -119,14 +119,14 @@ def test_sync_only_with_admin_users_does_not_import_ai_modules(postgres_url: str
 def test_ai_only_does_not_import_progress_router(postgres_url: str):
     loaded = _run_in_subprocess(
         {
-            "QUIRE_SERVER_PROGRESS_ENABLED": "false",
-            "QUIRE_SERVER_AI_ENABLED": "true",
-            "QUIRE_SERVER_AI_BASE_URL": "https://model.example.test/v1",
-            "QUIRE_SERVER_AI_MODEL": "ai-only-fixture",
+            "QUINIO_SERVER_PROGRESS_ENABLED": "false",
+            "QUINIO_SERVER_AI_ENABLED": "true",
+            "QUINIO_SERVER_AI_BASE_URL": "https://model.example.test/v1",
+            "QUINIO_SERVER_AI_MODEL": "ai-only-fixture",
         },
         postgres_url,
     )
-    assert "quire_server.api.ai" in loaded
+    assert "quinio_server.api.ai" in loaded
     for forbidden in AI_ONLY_FORBIDDEN:
         assert forbidden not in loaded, f"ai-only mode loaded forbidden module: {forbidden}"
 
@@ -134,8 +134,8 @@ def test_ai_only_does_not_import_progress_router(postgres_url: str):
 def test_neither_mode_loads_neither(postgres_url: str):
     loaded = _run_in_subprocess(
         {
-            "QUIRE_SERVER_PROGRESS_ENABLED": "false",
-            "QUIRE_SERVER_AI_ENABLED": "false",
+            "QUINIO_SERVER_PROGRESS_ENABLED": "false",
+            "QUINIO_SERVER_AI_ENABLED": "false",
         },
         postgres_url,
     )

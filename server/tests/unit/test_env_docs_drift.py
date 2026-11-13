@@ -23,9 +23,9 @@ from pathlib import Path
 
 import pytest
 
-from quire_server.api.browser_identity import IdentitySettings
-from quire_server.config import COMPOSE_ONLY_ENV_VARS, Settings
-from quire_server.core.ai.monthly_policy import PolicySettings
+from quinio_server.api.browser_identity import IdentitySettings
+from quinio_server.config import COMPOSE_ONLY_ENV_VARS, Settings
+from quinio_server.core.ai.monthly_policy import PolicySettings
 
 SERVER_DIR = Path(__file__).resolve().parents[2]
 REPO_DIR = SERVER_DIR.parent
@@ -54,26 +54,26 @@ KNOWN = COMPOSE_ONLY_ENV_VARS.union(*MODEL_VARIABLES.values())
 
 # The guide shows the boot warning a misspelled variable produces, so it names
 # one on purpose.
-DELIBERATE_TYPOS = {GUIDE: {"QUIRE_SERVER_AI_TIMEOUT"}}
+DELIBERATE_TYPOS = {GUIDE: {"QUINIO_SERVER_AI_TIMEOUT"}}
 
 # Hand-maintained: the `[ai]` block in `.env.example` is deliberately commented
 # out, so this list cannot be derived from `Settings.model_fields`.
 ENV_EXAMPLE_MUST_MENTION = (
-    "QUIRE_SERVER_CWA_BASE_URL",
-    "QUIRE_SERVER_PROGRESS_ENABLED",
-    "QUIRE_SERVER_AI_ENABLED",
-    "QUIRE_SERVER_AUTH_BACKEND",
-    "QUIRE_SERVER_LOG_LEVEL",
-    "QUIRE_SERVER_ADMIN_USERS",
-    "QUIRE_SERVER_AI_BASE_URL",
-    "QUIRE_SERVER_AI_MODEL",
-    "QUIRE_SERVER_AI_API_KEY",
-    "QUIRE_SERVER_AI_TIMEOUT_S",
-    "QUIRE_SERVER_AI_RETRIEVAL_TIMEOUT_S",
-    "QUIRE_SERVER_DETAILS_ENABLED",
-    "QUIRE_SERVER_DETAILS_COVER_RATE_PER_MIN",
-    "QUIRE_SERVER_DETAILS_LOOKUP_RATE_PER_MIN",
-    "QUIRE_SERVER_COVER_ART_ENABLED",
+    "QUINIO_SERVER_CWA_BASE_URL",
+    "QUINIO_SERVER_PROGRESS_ENABLED",
+    "QUINIO_SERVER_AI_ENABLED",
+    "QUINIO_SERVER_AUTH_BACKEND",
+    "QUINIO_SERVER_LOG_LEVEL",
+    "QUINIO_SERVER_ADMIN_USERS",
+    "QUINIO_SERVER_AI_BASE_URL",
+    "QUINIO_SERVER_AI_MODEL",
+    "QUINIO_SERVER_AI_API_KEY",
+    "QUINIO_SERVER_AI_TIMEOUT_S",
+    "QUINIO_SERVER_AI_RETRIEVAL_TIMEOUT_S",
+    "QUINIO_SERVER_DETAILS_ENABLED",
+    "QUINIO_SERVER_DETAILS_COVER_RATE_PER_MIN",
+    "QUINIO_SERVER_DETAILS_LOOKUP_RATE_PER_MIN",
+    "QUINIO_SERVER_COVER_ART_ENABLED",
 )
 
 ENV_FILE_RE = re.compile(
@@ -99,12 +99,14 @@ def _compose_and_caddy_vars() -> set[str]:
     for path in (SERVER_DIR / "docker-compose.yml", SERVER_DIR / "docker-compose.full.yml"):
         names.update(COMPOSE_VAR_RE.findall(path.read_text(encoding="utf-8")))
     names.update(CADDY_VAR_RE.findall((SERVER_DIR / "caddy" / "Caddyfile").read_text("utf-8")))
-    return names
+    # `${QUINIO_X:-${QUIRE_X:-default}}` falls back to the name a setting had
+    # before the rename. The guide lists those in one table, not per heading.
+    return {name for name in names if not name.startswith("QUIRE_")}
 
 
 def _environ_reads() -> set[str]:
     names: set[str] = set()
-    for root in ("quire_server", "scripts", "migrations"):
+    for root in ("quinio_server", "scripts", "migrations"):
         for path in (SERVER_DIR / root).rglob("*.py"):
             for match in ENVIRON_READ_RE.finditer(path.read_text(encoding="utf-8")):
                 names.add(match.group(1) or match.group(2))
@@ -140,7 +142,7 @@ def test_every_documented_variable_is_read_by_the_server(label):
 
 @pytest.mark.parametrize(
     "misspelling",
-    ["QUIRE_SERVER_AI_MODLE", "QUIRE_IDENTITY_OIDC_ISUER", "QUIRE_POLICY_TKOEN"],
+    ["QUINIO_SERVER_AI_MODLE", "QUINIO_IDENTITY_OIDC_ISUER", "QUINIO_POLICY_TKOEN"],
 )
 def test_drift_guard_flags_a_misspelled_setting(tmp_path, misspelling):
     doc = tmp_path / "example.md"

@@ -209,11 +209,11 @@ async def test_sync_rejects_zero_identity_hash_version(app_under_test, unique_us
 
 async def test_sync_rejects_over_max_items(app_under_test, unique_user, monkeypatch):
     """Lower the cap for the test to keep the payload small."""
-    from quire_server.api import library as library_mod
+    from quinio_server.api import library as library_mod
 
     # Replace the dependency cleanly with a tiny limit. The dependency-
     # override path on the app is simpler than reaching into Settings.
-    from quire_server.config import Settings, get_settings
+    from quinio_server.config import Settings, get_settings
 
     def small_settings() -> Settings:
         s = get_settings().model_copy()

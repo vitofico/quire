@@ -13,10 +13,10 @@ from urllib.parse import urlencode
 import pytest
 from sqlalchemy import text
 
-SETTINGS = "/quire-admin/v1/settings"
-STATUS = "/quire-admin/v1/status"
-PAGE = "/quire-admin"
-PAGE_SETTINGS = "/quire-admin/settings"
+SETTINGS = "/quinio-admin/v1/settings"
+STATUS = "/quinio-admin/v1/status"
+PAGE = "/quinio-admin"
+PAGE_SETTINGS = "/quinio-admin/settings"
 CONFIG = "/ai/v1/config"
 
 AI_ENV = {
@@ -64,10 +64,10 @@ async def test_a_saved_value_applies_to_the_next_ai_request(admin_client, app, a
             SETTINGS,
             headers=alice,
             json={
-                "QUIRE_SERVER_AI_TIMEOUT_S": 300,
-                "QUIRE_SERVER_AI_DAILY_BUDGET": "50",
-                "QUIRE_SERVER_AI_RATE_PER_MIN": 30,
-                "QUIRE_SERVER_AI_SOURCES": ["openlibrary"],
+                "QUINIO_SERVER_AI_TIMEOUT_S": 300,
+                "QUINIO_SERVER_AI_DAILY_BUDGET": "50",
+                "QUINIO_SERVER_AI_RATE_PER_MIN": 30,
+                "QUINIO_SERVER_AI_SOURCES": ["openlibrary"],
             },
         )
         config = await client.get(CONFIG, headers=alice)
@@ -75,10 +75,10 @@ async def test_a_saved_value_applies_to_the_next_ai_request(admin_client, app, a
     assert r.status_code == 200, r.text
     assert r.headers["cache-control"] == "no-store"
     rows = _editable(r.json())
-    assert rows["QUIRE_SERVER_AI_TIMEOUT_S"]["value"] == 300
-    assert rows["QUIRE_SERVER_AI_TIMEOUT_S"]["source"] == "saved"
-    assert rows["QUIRE_SERVER_AI_TIMEOUT_S"]["updated_by"] == "alice"
-    assert rows["QUIRE_SERVER_AI_REGEN_DAILY_LIMIT"]["source"] == "default"
+    assert rows["QUINIO_SERVER_AI_TIMEOUT_S"]["value"] == 300
+    assert rows["QUINIO_SERVER_AI_TIMEOUT_S"]["source"] == "saved"
+    assert rows["QUINIO_SERVER_AI_TIMEOUT_S"]["updated_by"] == "alice"
+    assert rows["QUINIO_SERVER_AI_REGEN_DAILY_LIMIT"]["source"] == "default"
 
     body = config.json()
     assert body["generation_timeout_s"] == 300
@@ -106,18 +106,18 @@ async def test_a_save_holds_even_if_reading_it_back_fails(admin_client, app, ali
             return None  # what refresh does when the table cannot be read
 
         monkeypatch.setattr(app.state.runtime_settings, "refresh", _unreadable)
-        r = await client.put(SETTINGS, headers=alice, json={"QUIRE_SERVER_AI_DAILY_BUDGET": 5})
+        r = await client.put(SETTINGS, headers=alice, json={"QUINIO_SERVER_AI_DAILY_BUDGET": 5})
         config = await client.get(CONFIG, headers=alice)
 
     assert r.status_code == 200
-    assert _editable(r.json())["QUIRE_SERVER_AI_DAILY_BUDGET"]["updated_by"] == "alice"
+    assert _editable(r.json())["QUINIO_SERVER_AI_DAILY_BUDGET"]["updated_by"] == "alice"
     assert config.json()["daily_budget"] == 5
     assert app.state.ai_orchestrator._daily_budget == 5
 
 
 async def test_another_server_process_reads_the_saved_values(admin_client, app, alice):
     async with admin_client(**AI_ENV) as client:
-        r = await client.put(SETTINGS, headers=alice, json={"QUIRE_SERVER_AI_DAILY_BUDGET": 7})
+        r = await client.put(SETTINGS, headers=alice, json={"QUINIO_SERVER_AI_DAILY_BUDGET": 7})
     assert r.status_code == 200
 
     # A second app is a second process: it has read nothing yet.
@@ -142,16 +142,16 @@ async def test_a_value_from_the_environment_wins_and_cannot_be_changed(admin_cli
         r = await client.put(
             SETTINGS,
             headers=alice,
-            json={"QUIRE_SERVER_AI_TIMEOUT_S": 300, "QUIRE_SERVER_AI_DAILY_BUDGET": 5},
+            json={"QUINIO_SERVER_AI_TIMEOUT_S": 300, "QUINIO_SERVER_AI_DAILY_BUDGET": 5},
         )
         status = await client.get(STATUS, headers=alice)
         config = await client.get(CONFIG, headers=alice)
 
     assert r.status_code == 422
     errors = r.json()["detail"]["errors"]
-    assert list(errors) == ["QUIRE_SERVER_AI_TIMEOUT_S"]
-    assert "set in the server's environment" in errors["QUIRE_SERVER_AI_TIMEOUT_S"]
-    row = _editable(status.json())["QUIRE_SERVER_AI_TIMEOUT_S"]
+    assert list(errors) == ["QUINIO_SERVER_AI_TIMEOUT_S"]
+    assert "set in the server's environment" in errors["QUINIO_SERVER_AI_TIMEOUT_S"]
+    row = _editable(status.json())["QUINIO_SERVER_AI_TIMEOUT_S"]
     assert (row["value"], row["source"], row["locked"]) == (200, "set", True)
     assert config.json()["generation_timeout_s"] == 200
     # All or nothing: the valid budget in the same request was not saved.
@@ -163,26 +163,26 @@ async def test_invalid_and_unknown_settings_are_refused(admin_client, alice, eng
         invalid = await client.put(
             SETTINGS,
             headers=alice,
-            json={"QUIRE_SERVER_AI_TIMEOUT_S": 0, "QUIRE_SERVER_AI_DAILY_BUDGET": 5},
+            json={"QUINIO_SERVER_AI_TIMEOUT_S": 0, "QUINIO_SERVER_AI_DAILY_BUDGET": 5},
         )
-        unknown = await client.put(SETTINGS, headers=alice, json={"QUIRE_SERVER_AI_MODEL": "x"})
+        unknown = await client.put(SETTINGS, headers=alice, json={"QUINIO_SERVER_AI_MODEL": "x"})
 
     assert invalid.status_code == 422
     errors = invalid.json()["detail"]["errors"]
-    assert list(errors) == ["QUIRE_SERVER_AI_TIMEOUT_S"]
-    assert errors["QUIRE_SERVER_AI_TIMEOUT_S"].endswith("above 0, at most 3600.")
+    assert list(errors) == ["QUINIO_SERVER_AI_TIMEOUT_S"]
+    assert errors["QUINIO_SERVER_AI_TIMEOUT_S"].endswith("above 0, at most 3600.")
     assert unknown.status_code == 422
-    assert "QUIRE_SERVER_AI_MODEL" in unknown.json()["detail"]["errors"]
+    assert "QUINIO_SERVER_AI_MODEL" in unknown.json()["detail"]["errors"]
     assert await _saved_rows(engine) == {}
 
 
 async def test_null_brings_back_the_default(admin_client, alice, engine):
     async with admin_client(**AI_ENV) as client:
-        await client.put(SETTINGS, headers=alice, json={"QUIRE_SERVER_AI_DAILY_BUDGET": 5})
-        r = await client.put(SETTINGS, headers=alice, json={"QUIRE_SERVER_AI_DAILY_BUDGET": None})
+        await client.put(SETTINGS, headers=alice, json={"QUINIO_SERVER_AI_DAILY_BUDGET": 5})
+        r = await client.put(SETTINGS, headers=alice, json={"QUINIO_SERVER_AI_DAILY_BUDGET": None})
         config = await client.get(CONFIG, headers=alice)
 
-    assert _editable(r.json())["QUIRE_SERVER_AI_DAILY_BUDGET"]["source"] == "default"
+    assert _editable(r.json())["QUINIO_SERVER_AI_DAILY_BUDGET"]["source"] == "default"
     assert config.json()["daily_budget"] == 200
     assert await _saved_rows(engine) == {}
 
@@ -199,8 +199,8 @@ async def test_only_an_admin_on_this_site_can_save(
     admin_client, basic_header, engine, who, headers, expected
 ):
     auth = {"Authorization": basic_header(who, f"{who}pass")}
-    body = {"QUIRE_SERVER_AI_DAILY_BUDGET": 5}
-    form = urlencode({"QUIRE_SERVER_AI_DAILY_BUDGET": "5"})
+    body = {"QUINIO_SERVER_AI_DAILY_BUDGET": 5}
+    form = urlencode({"QUINIO_SERVER_AI_DAILY_BUDGET": "5"})
     async with admin_client(**AI_ENV) as client:
         api = await client.put(SETTINGS, headers={**auth, **headers}, json=body)
         page = await client.post(
@@ -215,7 +215,7 @@ async def test_only_an_admin_on_this_site_can_save(
 
 async def test_with_ai_off_there_is_nothing_to_change(admin_client, alice):
     async with admin_client(admin_users="alice", ai_enabled="false") as client:
-        api = await client.put(SETTINGS, headers=alice, json={"QUIRE_SERVER_AI_DAILY_BUDGET": 5})
+        api = await client.put(SETTINGS, headers=alice, json={"QUINIO_SERVER_AI_DAILY_BUDGET": 5})
         form = await client.post(PAGE_SETTINGS, headers={**alice, **FORM}, content="")
         status = await client.get(STATUS, headers=alice)
         page = await client.get(PAGE, headers=alice)
@@ -234,16 +234,16 @@ async def test_with_ai_off_there_is_nothing_to_change(admin_client, alice):
 def _page_form(**fields: str | list[str]) -> str:
     """The form as the page renders it with defaults in force, plus ``fields``."""
     shown = {
-        "QUIRE_SERVER_AI_TIMEOUT_S": "120",
-        "QUIRE_SERVER_AI_PROFILE_TIMEOUT_S": "90",
-        "QUIRE_SERVER_AI_SOURCES": "wikipedia,openlibrary",
-        "QUIRE_SERVER_AI_RATE_PER_MIN": "10",
-        "QUIRE_SERVER_AI_DAILY_BUDGET": "200",
-        "QUIRE_SERVER_AI_REGEN_DAILY_LIMIT": "3",
+        "QUINIO_SERVER_AI_TIMEOUT_S": "120",
+        "QUINIO_SERVER_AI_PROFILE_TIMEOUT_S": "90",
+        "QUINIO_SERVER_AI_SOURCES": "wikipedia,openlibrary",
+        "QUINIO_SERVER_AI_RATE_PER_MIN": "10",
+        "QUINIO_SERVER_AI_DAILY_BUDGET": "200",
+        "QUINIO_SERVER_AI_REGEN_DAILY_LIMIT": "3",
     }
     values: dict[str, str | list[str]] = {
         **shown,
-        "QUIRE_SERVER_AI_SOURCES": ["", "wikipedia", "openlibrary"],
+        "QUINIO_SERVER_AI_SOURCES": ["", "wikipedia", "openlibrary"],
         **{f"{name}__was": value for name, value in shown.items()},
     }
     values.update(fields)
@@ -255,9 +255,9 @@ async def test_page_shows_the_settings_form(admin_client, alice):
         r = await client.get(PAGE, headers=alice)
 
     assert r.status_code == 200
-    assert '<form method="post" action="/quire-admin/settings">' in r.text
-    assert 'name="QUIRE_SERVER_AI_TIMEOUT_S" value="120"' in r.text
-    assert 'name="QUIRE_SERVER_AI_RATE_PER_MIN" value="5" step="1" min="1" disabled>' in r.text
+    assert '<form method="post" action="/quinio-admin/settings">' in r.text
+    assert 'name="QUINIO_SERVER_AI_TIMEOUT_S" value="120"' in r.text
+    assert 'name="QUINIO_SERVER_AI_RATE_PER_MIN" value="5" step="1" min="1" disabled>' in r.text
 
 
 async def test_page_form_saves_only_what_changed(admin_client, alice, engine):
@@ -265,20 +265,20 @@ async def test_page_form_saves_only_what_changed(admin_client, alice, engine):
         r = await client.post(
             PAGE_SETTINGS,
             headers={**alice, **FORM},
-            content=_page_form(QUIRE_SERVER_AI_DAILY_BUDGET="50"),
+            content=_page_form(QUINIO_SERVER_AI_DAILY_BUDGET="50"),
         )
         # Saving again from the page as re-rendered, which now shows 50.
         again = await client.post(
             PAGE_SETTINGS,
             headers={**alice, **FORM},
             content=_page_form(
-                QUIRE_SERVER_AI_DAILY_BUDGET="50", QUIRE_SERVER_AI_DAILY_BUDGET__was="50"
+                QUINIO_SERVER_AI_DAILY_BUDGET="50", QUINIO_SERVER_AI_DAILY_BUDGET__was="50"
             ),
         )
 
     assert r.status_code == 200
     assert "Saved. The next AI request uses the new values." in r.text
-    assert "Changed: <code>QUIRE_SERVER_AI_DAILY_BUDGET</code>." in r.text
+    assert "Changed: <code>QUINIO_SERVER_AI_DAILY_BUDGET</code>." in r.text
     assert "Saved here by alice" in r.text
     assert "Nothing changed." in again.text
     assert await _saved_rows(engine) == {"ai_daily_budget": ("50", "alice")}
@@ -289,13 +289,13 @@ async def test_page_form_turns_lookups_off_and_back(admin_client, alice, engine)
         off = await client.post(
             PAGE_SETTINGS,
             headers={**alice, **FORM},
-            content=_page_form(QUIRE_SERVER_AI_SOURCES=[""]),
+            content=_page_form(QUINIO_SERVER_AI_SOURCES=[""]),
         )
         config_off = await client.get(CONFIG, headers=alice)
         reset = await client.post(
             PAGE_SETTINGS,
             headers={**alice, **FORM},
-            content=urlencode({"reset": "QUIRE_SERVER_AI_SOURCES"}),
+            content=urlencode({"reset": "QUINIO_SERVER_AI_SOURCES"}),
         )
         config_reset = await client.get(CONFIG, headers=alice)
 
@@ -311,10 +311,10 @@ async def test_page_form_explains_a_refused_value(admin_client, alice, engine):
         r = await client.post(
             PAGE_SETTINGS,
             headers={**alice, **FORM},
-            content=_page_form(QUIRE_SERVER_AI_TIMEOUT_S="0", QUIRE_SERVER_AI_DAILY_BUDGET="5"),
+            content=_page_form(QUINIO_SERVER_AI_TIMEOUT_S="0", QUINIO_SERVER_AI_DAILY_BUDGET="5"),
         )
 
     assert r.status_code == 422
     assert "Nothing was saved." in r.text
-    assert "QUIRE_SERVER_AI_TIMEOUT_S must be a number of seconds above 0, at most 3600." in r.text
+    assert "QUINIO_SERVER_AI_TIMEOUT_S must be a number of seconds above 0, at most 3600." in r.text
     assert await _saved_rows(engine) == {}

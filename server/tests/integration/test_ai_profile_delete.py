@@ -19,8 +19,8 @@ import base64
 import pytest
 from sqlalchemy import select
 
-from quire_server.api.ai_schemas import ReaderProfilePayload, ReaderStats
-from quire_server.db.models import ReaderProfile, UserAIPreference
+from quinio_server.api.ai_schemas import ReaderProfilePayload, ReaderStats
+from quinio_server.db.models import ReaderProfile, UserAIPreference
 
 pytestmark = [pytest.mark.requires_ai, pytest.mark.ci_lane("ai_only")]
 

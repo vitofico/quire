@@ -29,9 +29,9 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from quire_server.core.auth_backend import NativeAuth
-from quire_server.core.native_auth import get_dummy_hash, hash_session_token
-from quire_server.db.models import NativeSession, NativeUser
+from quinio_server.core.auth_backend import NativeAuth
+from quinio_server.core.native_auth import get_dummy_hash, hash_session_token
+from quinio_server.db.models import NativeSession, NativeUser
 
 # Common factory kwargs for every Native test. The `_isolate` mark is
 # attached at the test-function level so a slip into the default CalibreWeb
@@ -144,7 +144,7 @@ async def test_unknown_email_triggers_dummy_hash_verify(monkeypatch, client_fact
         calls.append(stored_hash)
         return False
 
-    monkeypatch.setattr("quire_server.core.auth_backend.verify_password", _spy_verify)
+    monkeypatch.setattr("quinio_server.core.auth_backend.verify_password", _spy_verify)
 
     async with client_factory(**_NATIVE_KW) as client:
         r = await client.post(

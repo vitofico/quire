@@ -123,7 +123,7 @@ class SettingsViewModel(
 
     private val _pairing = MutableStateFlow<PairingState>(PairingState.Hidden)
 
-    /** The "Add another device" QR code: a short-lived ticket for this Quire account. */
+    /** The "Add another device" QR code: a short-lived ticket for this Quinio account. */
     val pairing: StateFlow<PairingState> = _pairing.asStateFlow()
 
     fun showPairingCode() {
@@ -175,7 +175,7 @@ class SettingsViewModel(
     /**
      * True when a SERVER-BACKED account is configured, gating the restore action.
      *
-     * Restore reads the library mirror off quire-server, so a device with only
+     * Restore reads the library mirror off quinio-server, so a device with only
      * catalogs can never satisfy it: RestoreInProgressUseCase reaches
      * LibraryClient.resolveBaseUrl() on its first statement and throws because
      * quireServerUrlOrNull() is null. Offering the action anyway put an internal
@@ -295,8 +295,8 @@ class SettingsViewModel(
     }
 
     /**
-     * Sign out of the Quire account or the legacy sign-in. With [keepCatalogs] the catalogs stay on
-     * this device for reading; without it the device forgets them. The Quire account keeps its copy.
+     * Sign out of the Quinio account or the legacy sign-in. With [keepCatalogs] the catalogs stay on
+     * this device for reading; without it the device forgets them. The Quinio account keeps its copy.
      */
     fun signOut(keepCatalogs: Boolean) {
         store.signOut(keepCatalogs)

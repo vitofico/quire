@@ -671,7 +671,7 @@ private fun ConnectServerScreenBearerPreview() {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 BearerCredentialCard(
-                    canonicalBaseUrl = "https://quire.example.com",
+                    canonicalBaseUrl = "https://quinio.example.com",
                     headline = stringResource(R.string.common_quire_server_detected),
                     onSubmit = { _, _, _ -> },
                 )

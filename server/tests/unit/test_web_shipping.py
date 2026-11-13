@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from quire_server.web import install_web
+from quinio_server.web import install_web
 
 
 def test_public_web_delivery(tmp_path):

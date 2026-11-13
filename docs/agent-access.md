@@ -40,7 +40,7 @@ superseded SSE transport or point a stdio-only client at this URL.
 For an external hostname, set this in the server's `.env` and restart it:
 
 ```dotenv
-QUIRE_SERVER_MCP_PUBLIC_URL=https://books.example.com
+QUINIO_SERVER_MCP_PUBLIC_URL=https://books.example.com
 ```
 
 The value is an HTTPS origin: optional port, no credentials, path, query or
@@ -158,7 +158,7 @@ For a calibre-web account, an example request is:
 
 ```sh
 curl --get 'https://books.example.com/agent/v1/highlights' \
-  --user "$QUIRE_USERNAME:$QUIRE_PASSWORD" \
+  --user "$QUINIO_USERNAME:$QUINIO_PASSWORD" \
   --data-urlencode 'q=memory' --data-urlencode 'limit=10'
 ```
 
@@ -173,7 +173,7 @@ include another account's records or SQL exception details.
 
 ## Deployment and storage
 
-Both interfaces are mounted when `QUIRE_SERVER_PROGRESS_ENABLED=true` (full or
+Both interfaces are mounted when `QUINIO_SERVER_PROGRESS_ENABLED=true` (full or
 sync-only mode). They are absent in AI-only mode. Apply the existing highlight
 sync migration `progress_004` and sync the Android device before querying its
 passages. The library and book tools read the existing library and progress

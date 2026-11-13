@@ -10,7 +10,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
 /**
- * REST client for the `/library/v1` endpoints on quire-server.
+ * REST client for the `/library/v1` endpoints on quinio-server.
  *
  * Auth: relies on the shared OkHttpClient already carrying Basic auth (the
  * same one used by `:data:sync` and `:data:ai`). This client does not add
@@ -46,7 +46,7 @@ class LibraryClient(
         encodeDefaults = true
     }
 
-    /** False in offline-only mode and for an OPDS-only account: no quire-server to call. */
+    /** False in offline-only mode and for an OPDS-only account: no quinio-server to call. */
     val isConfigured: Boolean get() = !baseUrlProvider().isNullOrBlank()
 
     private fun resolveBaseUrl(): String {

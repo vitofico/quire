@@ -212,14 +212,14 @@ class CalibreCredentialStoreTest {
             baseUrl = "https://lib.example",
             username = "alice",
             password = "s3cret",
-            quireServerUrl = "https://quire.example",
+            quireServerUrl = "https://quinio.example",
         )
         val basic = store.getAccount() as AccountCredentials.Basic
-        assertThat(basic.quireServerUrl).isEqualTo("https://quire.example")
+        assertThat(basic.quireServerUrl).isEqualTo("https://quinio.example")
         // Survives a fresh load (round-trips through EncryptedSharedPreferences).
         val reread = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         val rereadBasic = reread.getAccount() as AccountCredentials.Basic
-        assertThat(rereadBasic.quireServerUrl).isEqualTo("https://quire.example")
+        assertThat(rereadBasic.quireServerUrl).isEqualTo("https://quinio.example")
     }
 
     @Test fun `saveBasicAccount without quireServerUrl stores null`() {
@@ -237,10 +237,10 @@ class CalibreCredentialStoreTest {
             baseUrl = "https://lib.example",
             username = "alice",
             password = "s3cret",
-            quireServerUrl = "  https://quire.example/  ",
+            quireServerUrl = "  https://quinio.example/  ",
         )
         val basic = store.getAccount() as AccountCredentials.Basic
-        assertThat(basic.quireServerUrl).isEqualTo("https://quire.example")
+        assertThat(basic.quireServerUrl).isEqualTo("https://quinio.example")
     }
 
     @Test fun `blank quireServerUrl persists as null`() {
@@ -261,7 +261,7 @@ class CalibreCredentialStoreTest {
     @Test fun `switch to bearer removes quireServerUrl key`() {
         val store = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         store.clear()
-        store.saveBasicAccount("https://lib.example", "alice", "s3cret", "https://quire.example")
+        store.saveBasicAccount("https://lib.example", "alice", "s3cret", "https://quinio.example")
         store.saveBearerAccount("https://cloud.quinio.app", "alice@example.com", "tok_abc")
         // Re-read from a fresh store. The override key must be gone — a future
         // switch back to BASIC without an override must NOT resurrect it.
@@ -496,7 +496,7 @@ class CalibreCredentialStoreTest {
         assertThat(store.catalogs.value.count { it.id == pinned.id }).isEqualTo(1)
     }
 
-    @Test fun `moving from the legacy sign-in to a Quire login keeps its catalog and books' catalog id`() {
+    @Test fun `moving from the legacy sign-in to a Quinio login keeps its catalog and books' catalog id`() {
         val store = freshStore()
         store.saveBasicAccount("https://books.example", "reader", "catalog-password")
         val pinnedId = store.catalogs.value.single().id
@@ -545,7 +545,7 @@ class CalibreCredentialStoreTest {
         assertThat(reread.getAccount()).isNull()
     }
 
-    @Test fun `another Quire account does not inherit the list's sync state`() {
+    @Test fun `another Quinio account does not inherit the list's sync state`() {
         val store = freshStore()
         store.saveBearerAccount("https://quire.example", "a@b.c", "tok", accountId = "native:1")
         val first = store.getAccount() as AccountCredentials.Bearer
@@ -631,7 +631,7 @@ class CalibreCredentialStoreTest {
         assertThat(CalibreCredentialStore(context).legacyCatalogOwner()).isNull()
     }
 
-    @Test fun `a Quire login's catalog joins the list and the login stays`() {
+    @Test fun `a Quinio login's catalog joins the list and the login stays`() {
         freshStore()
         rawPrefs().edit()
             .putString("base_url", "https://quire.example")

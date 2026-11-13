@@ -13,7 +13,7 @@ import httpx
 import pytest
 from PIL import Image
 
-from quire_server.core.cover_art import (
+from quinio_server.core.cover_art import (
     ArtError,
     ImageProvider,
     _untrusted,
@@ -22,7 +22,7 @@ from quire_server.core.cover_art import (
     normalise_art,
     record_prompt,
 )
-from quire_server.core.covers import _BAND_TOP, _contrast, draw_painted_cover, painted_cover_jpeg
+from quinio_server.core.covers import _BAND_TOP, _contrast, draw_painted_cover, painted_cover_jpeg
 
 DESIGN = {
     "background": "#1F2A44",

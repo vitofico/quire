@@ -1,5 +1,5 @@
 [project]
-name = "quire-server"
+name = "quinio-server"
 version = "0.1.0"
 description = "Quinio Server: progress + library + AI APIs"
 license = "AGPL-3.0-only"
@@ -44,16 +44,16 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["quire_server*"]
+include = ["quinio_server*", "quire_server*"]
 
 [tool.setuptools.package-data]
-quire_server = ["assets/*.webp", "assets/fonts/*"]
+quinio_server = ["assets/*.webp", "assets/fonts/*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 timeout = 120
 testpaths = ["tests"]
 markers = [
-    "requires_progress: test exercises the /sync/v1 progress router and must skip when QUIRE_SERVER_PROGRESS_ENABLED=false",
-    "requires_ai: test exercises the /ai/v1 router and must skip when QUIRE_SERVER_AI_ENABLED=false",
+    "requires_progress: test exercises the /sync/v1 progress router and must skip when QUINIO_SERVER_PROGRESS_ENABLED=false",
+    "requires_ai: test exercises the /ai/v1 router and must skip when QUINIO_SERVER_AI_ENABLED=false",
 ]

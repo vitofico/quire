@@ -11,7 +11,7 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from quire_server.core.oidc import MemoryTransactionStore, OIDCClient, OIDCError, OIDCSettings
+from quinio_server.core.oidc import MemoryTransactionStore, OIDCClient, OIDCError, OIDCSettings
 
 ISSUER = "https://identity.example.test/application/o/quire/"
 BROWSER = "fixture-browser-binding-with-256-bits-of-entropy"

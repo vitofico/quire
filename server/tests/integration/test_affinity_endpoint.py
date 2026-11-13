@@ -22,7 +22,7 @@ from datetime import UTC, datetime
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from quire_server.db.models import Document, LibraryItem, Progress
+from quinio_server.db.models import Document, LibraryItem, Progress
 
 pytestmark = pytest.mark.requires_progress
 

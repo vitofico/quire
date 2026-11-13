@@ -124,13 +124,13 @@ def client_factory(monkeypatch, postgres_url, alembic_upgrade, app: _AppProxy, m
 
     def _factory(*, skip_auth_overrides: bool = False, **env_kwargs):
         # --- 1. Configure environment ----------------------------------------
-        monkeypatch.setenv("QUIRE_SERVER_DATABASE_URL", postgres_url)
-        monkeypatch.setenv("QUIRE_SERVER_CWA_BASE_URL", "http://test-cwa")
+        monkeypatch.setenv("QUINIO_SERVER_DATABASE_URL", postgres_url)
+        monkeypatch.setenv("QUINIO_SERVER_CWA_BASE_URL", "http://test-cwa")
         for k, v in env_kwargs.items():
-            monkeypatch.setenv(f"QUIRE_SERVER_{k.upper()}", str(v))
+            monkeypatch.setenv(f"QUINIO_SERVER_{k.upper()}", str(v))
 
         # --- 2. Clear the settings cache and build the app -------------------
-        from quire_server.config import get_settings
+        from quinio_server.config import get_settings
 
         get_settings.cache_clear()
 
@@ -143,7 +143,7 @@ def client_factory(monkeypatch, postgres_url, alembic_upgrade, app: _AppProxy, m
         # Tests that exercise REAL auth (PR-B token-mode tests, for example)
         # pass `skip_auth_overrides=True` to opt out of the fakes.
         if not skip_auth_overrides:
-            from quire_server.core.auth import current_user_id as _real_cuid
+            from quinio_server.core.auth import current_user_id as _real_cuid
 
             async def _fake_current_user_id(request: Request) -> str:
                 header = request.headers.get("Authorization", "")
@@ -172,10 +172,10 @@ def client_factory(monkeypatch, postgres_url, alembic_upgrade, app: _AppProxy, m
             # current_user_id. Mirror the basic-auth fake so existing tests
             # that use _basic_header() keep working without modification.
             try:
-                from quire_server.api.ai_auth import (
+                from quinio_server.api.ai_auth import (
                     AiPrincipal,
                 )
-                from quire_server.api.ai_auth import (
+                from quinio_server.api.ai_auth import (
                     get_ai_principal as _real_principal,
                 )
             except ImportError:
@@ -248,8 +248,8 @@ def model_transport():
 def configure_ai(model_transport):
     """Return a helper that installs a fake AI orchestrator on app.state."""
 
-    from quire_server.core.ai.client import AIClient
-    from quire_server.core.ai.service import InsightOrchestrator
+    from quinio_server.core.ai.client import AIClient
+    from quinio_server.core.ai.service import InsightOrchestrator
 
     def _apply(app, fake_ai_payload: dict, sources_enabled: tuple[str, ...] = ()):
         ai = AIClient(
@@ -294,8 +294,8 @@ async def admin_client(client_factory, app, cwa_transport):
     allowlist are the point), against the mock calibre-web in
     ``tests/conftest.py``: alice/alicepass and bob/bobpass.
     """
-    from quire_server.core.auth import CalibreAuthValidator
-    from quire_server.core.auth_backend import CalibreWebBasicAuth
+    from quinio_server.core.auth import CalibreAuthValidator
+    from quinio_server.core.auth_backend import CalibreWebBasicAuth
 
     cwa_client = httpx.AsyncClient(transport=cwa_transport, base_url="http://test-cwa")
 

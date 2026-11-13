@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from quire_server.api.ai_schemas import (
+from quinio_server.api.ai_schemas import (
     AiStyle,
     BookInsightPayload,
     ComparativeAnchor,

@@ -136,7 +136,7 @@ class CalibreCredentialStore(context: Context) {
     }
 
     /**
-     * Save a `quire_server` / Quinio Cloud bearer-token account. The token is
+     * Save a `quinio_server` / Quinio Cloud bearer-token account. The token is
      * stored as-is; callers must pass the raw token (no leading "Bearer ").
      * Blank values and tokens containing whitespace are rejected.
      *
@@ -215,8 +215,8 @@ class CalibreCredentialStore(context: Context) {
     val activeCatalog: StateFlow<SavedCatalog?> = _activeCatalog.asStateFlow()
 
     /**
-     * Revision of the Quire account's catalog list this device last applied. Null while the list
-     * is not synced: no Quire login, a server without catalog sync, or not fetched yet.
+     * Revision of the Quinio account's catalog list this device last applied. Null while the list
+     * is not synced: no Quinio login, a server without catalog sync, or not fetched yet.
      */
     val catalogRevision: StateFlow<String?> = _catalogRevision.asStateFlow()
 
@@ -239,7 +239,7 @@ class CalibreCredentialStore(context: Context) {
 
     /**
      * Add [entry] at the end, or replace the catalog with its id in place. Local only: changes that
-     * belong on the Quire account go through the catalog sync repository, which calls this once the
+     * belong on the Quinio account go through the catalog sync repository, which calls this once the
      * server agreed. The pinned sign-in row changes only with the sign-in itself.
      */
     fun saveCatalog(entry: SavedCatalog) {
@@ -275,7 +275,7 @@ class CalibreCredentialStore(context: Context) {
     }
 
     /**
-     * Apply [change], computed from the Quire account's list, and record that list's [revision].
+     * Apply [change], computed from the Quinio account's list, and record that list's [revision].
      * Returns false and writes nothing when [owner]'s session is no longer the stored one: the reader
      * signed out or switched account while the list was in flight.
      */
@@ -291,9 +291,9 @@ class CalibreCredentialStore(context: Context) {
     }
 
     /**
-     * Sign out of the Quire account or the legacy sign-in. With [keepCatalogs] every catalog stays
+     * Sign out of the Quinio account or the legacy sign-in. With [keepCatalogs] every catalog stays
      * on this device and keeps working for reading, now held by the device alone; without it the
-     * device forgets them all. Catalogs on the Quire account stay there either way. A session that
+     * device forgets them all. Catalogs on the Quinio account stay there either way. A session that
      * merely expired is not a sign-out and never comes through here.
      */
     fun signOut(keepCatalogs: Boolean) {
@@ -457,7 +457,7 @@ class CalibreCredentialStore(context: Context) {
     /**
      * The catalog list once [next] replaces the current account. The old legacy sign-in's own
      * catalog stays as an ordinary catalog with the same id, so books keep their catalog. Catalogs
-     * that belonged to another Quire account stay on the device but no longer count as synced.
+     * that belonged to another Quinio account stay on the device but no longer count as synced.
      */
     private fun catalogsFollowing(next: AccountCredentials): CatalogState {
         val previous = getAccount()
@@ -556,10 +556,10 @@ class CalibreCredentialStore(context: Context) {
 
     /**
      * Move the single catalog of an older version into the list, in one commit: the catalog of a
-     * Quire login (`catalog_*` keys) or a catalog-only device (an OPDS "account"). It becomes the
+     * Quinio login (`catalog_*` keys) or a catalog-only device (an OPDS "account"). It becomes the
      * active entry with a fresh id; a list entry with the same address takes the newer login instead,
      * so running this again (or after a downgrade wrote the old keys back) duplicates nothing.
-     * Nothing is uploaded here: the sign-in question offers it to the Quire account.
+     * Nothing is uploaded here: the sign-in question offers it to the Quinio account.
      */
     private fun migrateLegacyCatalog() {
         val catalogOnly = prefs.getString(KEY_SCHEME, null) == AuthScheme.OPDS.name
@@ -711,7 +711,7 @@ private fun AccountCredentials?.pinnedCatalog(): SavedCatalog? {
     )
 }
 
-/** The device's own copy once the catalog no longer belongs to a Quire account; null when it has no address. */
+/** The device's own copy once the catalog no longer belongs to a Quinio account; null when it has no address. */
 private fun SavedCatalog.detached(): SavedCatalog? =
     catalog?.let { copy(deviceOnly = false, remoteUpdatedAt = null, needsLogin = false, listedHost = null) }
 

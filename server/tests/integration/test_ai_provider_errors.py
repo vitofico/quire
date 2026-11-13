@@ -19,10 +19,10 @@ import httpx
 import pytest
 from sqlalchemy import text
 
-from quire_server.core.ai.client import AIClient
-from quire_server.core.ai.health_state import AiHealthState
-from quire_server.core.ai.service import InsightOrchestrator, ProfileGenerationError
-from quire_server.db.models import Document, LibraryItem, Progress
+from quinio_server.core.ai.client import AIClient
+from quinio_server.core.ai.health_state import AiHealthState
+from quinio_server.core.ai.service import InsightOrchestrator, ProfileGenerationError
+from quinio_server.db.models import Document, LibraryItem, Progress
 
 pytestmark = pytest.mark.requires_ai
 
@@ -130,10 +130,10 @@ async def test_timeout_returns_504_with_structured_detail(client_factory, app, s
     detail = r.json()["detail"]
     assert detail == {
         "code": "provider_timeout",
-        # 120 is the QUIRE_SERVER_AI_TIMEOUT_S default the app was built with;
+        # 120 is the QUINIO_SERVER_AI_TIMEOUT_S default the app was built with;
         # the fake orchestrator's 5.0 is not what the handler reports.
         "message": "The AI provider did not answer within 120 seconds.",
-        "hint": "Raise QUIRE_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model.",
+        "hint": "Raise QUINIO_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model.",
         "provider_status": None,
     }
 
@@ -173,7 +173,7 @@ async def test_unreachable_returns_502(client_factory, app, session):
     detail = r.json()["detail"]
     assert detail["code"] == "provider_unreachable"
     assert detail["message"] == "The server could not reach the AI provider."
-    assert "QUIRE_SERVER_AI_BASE_URL" in detail["hint"]
+    assert "QUINIO_SERVER_AI_BASE_URL" in detail["hint"]
     assert detail["provider_status"] is None
     assert "overloaded" not in r.text
 
@@ -189,8 +189,8 @@ async def test_connect_timeout_returns_502_unreachable(client_factory, app, sess
     assert r.status_code == 502
     detail = r.json()["detail"]
     assert detail["code"] == "provider_unreachable"
-    assert "QUIRE_SERVER_AI_BASE_URL" in detail["hint"]
-    assert "QUIRE_SERVER_AI_TIMEOUT_S" not in r.text
+    assert "QUINIO_SERVER_AI_BASE_URL" in detail["hint"]
+    assert "QUINIO_SERVER_AI_TIMEOUT_S" not in r.text
 
 
 async def test_rejected_401_hints_api_key_and_never_echoes_it(client_factory, app, session):
@@ -202,7 +202,7 @@ async def test_rejected_401_hints_api_key_and_never_echoes_it(client_factory, ap
     detail = r.json()["detail"]
     assert detail["code"] == "provider_rejected"
     assert detail["message"] == "The AI provider rejected the server's credentials."
-    assert detail["hint"] == "Check QUIRE_SERVER_AI_API_KEY."
+    assert detail["hint"] == "Check QUINIO_SERVER_AI_API_KEY."
     assert detail["provider_status"] == 401
     assert "sk-secret-test" not in r.text
 
@@ -216,7 +216,7 @@ async def test_rejected_404_hints_model(client_factory, app, session):
     detail = r.json()["detail"]
     assert detail["message"] == "The AI provider does not know the configured model."
     # "m" is the ai_model the app was built with (see client_factory kwargs).
-    assert detail["hint"] == "Check QUIRE_SERVER_AI_MODEL; for a local Ollama, run: ollama pull m"
+    assert detail["hint"] == "Check QUINIO_SERVER_AI_MODEL; for a local Ollama, run: ollama pull m"
     assert detail["provider_status"] == 404
 
 
@@ -285,11 +285,12 @@ async def test_profile_refresh_timeout_names_the_profile_variable(client_factory
     assert r.status_code == 504, r.text
     assert r.json()["detail"] == {
         "code": "provider_timeout",
-        # 90 is the QUIRE_SERVER_AI_PROFILE_TIMEOUT_S default; the insight
-        # tests above see 120 from QUIRE_SERVER_AI_TIMEOUT_S.
+        # 90 is the QUINIO_SERVER_AI_PROFILE_TIMEOUT_S default; the insight
+        # tests above see 120 from QUINIO_SERVER_AI_TIMEOUT_S.
         "message": "The AI provider did not answer within 90 seconds.",
         "hint": (
-            "Raise QUIRE_SERVER_AI_PROFILE_TIMEOUT_S for slow local models, or pick a faster model."
+            "Raise QUINIO_SERVER_AI_PROFILE_TIMEOUT_S for slow local models, "
+            "or pick a faster model."
         ),
         "provider_status": None,
     }
@@ -330,7 +331,8 @@ async def test_profile_refresh_outer_budget_timeout_is_a_504(client_factory, app
         # exception, so a bare TimeoutError still names the right number.
         "message": "The AI provider did not answer within 1 seconds.",
         "hint": (
-            "Raise QUIRE_SERVER_AI_PROFILE_TIMEOUT_S for slow local models, or pick a faster model."
+            "Raise QUINIO_SERVER_AI_PROFILE_TIMEOUT_S for slow local models, "
+            "or pick a faster model."
         ),
         "provider_status": None,
     }
@@ -407,7 +409,7 @@ async def test_failed_generation_logs_the_operator_hint(client_factory, app, ses
     def handler(req: httpx.Request) -> httpx.Response:
         raise httpx.ReadTimeout("simulated")
 
-    with caplog.at_level(logging.WARNING, logger="quire_server.core.ai.service"):
+    with caplog.at_level(logging.WARNING, logger="quinio_server.core.ai.service"):
         r = await _opted_in_lookup(client_factory, app, fake_handler=handler)
     assert r.status_code == 504
     lines = [
@@ -417,5 +419,5 @@ async def test_failed_generation_logs_the_operator_hint(client_factory, app, ses
     assert "error_class=ProviderTimeout" in lines[0]
     assert re.search(r" prompt_chars=\d+ hint=", lines[0])
     assert lines[0].endswith(
-        "hint=Raise QUIRE_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model."
+        "hint=Raise QUINIO_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model."
     )

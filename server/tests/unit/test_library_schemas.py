@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from quire_server.api.library_schemas import LibraryItemRequest, LibrarySyncEntry
+from quinio_server.api.library_schemas import LibraryItemRequest, LibrarySyncEntry
 
 CATALOG = "3F2B9C1E-8D4A-4F6B-9A7E-2C5D1E0B4A93"
 

@@ -12,7 +12,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 from sqlalchemy.exc import StatementError
 
-from quire_server.db.models import Highlight, HighlightSyncState
+from quinio_server.db.models import Highlight, HighlightSyncState
 
 PATH = "/agent/v1/highlights"
 FIXTURE = json.loads((Path(__file__).parents[1] / "fixtures/highlight-sync.json").read_text())
@@ -246,7 +246,7 @@ async def test_unexpected_read_errors_do_not_expose_private_text(
     async def fail(*args):
         raise error
 
-    monkeypatch.setattr(f"quire_server.api.agent_highlights.{operation}", fail)
+    monkeypatch.setattr(f"quinio_server.api.agent_highlights.{operation}", fail)
     # Ignore the test client's informational URL log; uncaught server failures
     # would log errors with their SQL parameters or stored payload attached.
     caplog.set_level(logging.ERROR)

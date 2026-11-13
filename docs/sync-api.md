@@ -1,11 +1,11 @@
 # Sync API
 
-REST surface of the `quire-server` server. Endpoints live under
+REST surface of the `quinio-server` server. Endpoints live under
 prefixes — `/sync/v1` (progress, highlights + planned bookmarks), `/library/v1`
 (per-user library mirror, including the Phase 0 push-model
 `POST /library/v1/sync` bulk endpoint), `/ai/v1` (optional book insights
 and reader profile), `/agent/v1` (read-only highlights), `/catalogs/v1`
-(book catalogs saved to a Quire account), and the unprefixed
+(book catalogs saved to a Quinio account), and the unprefixed
 `/health` / `/readyz` operational probes. All request and response bodies are JSON. Authenticated
 endpoints accept the same credential as calibre-web by default; see
 [Authentication](#authentication) for the Phase 0 pluggable backend.
@@ -21,7 +21,7 @@ Authorization: Basic <base64(username:password)>
 
 The same calibre-web Basic credentials the Android app uses for OPDS
 browsing. The server validates each header by probing
-`{QUIRE_SERVER_CWA_BASE_URL}{QUIRE_SERVER_CWA_PROBE_PATH}` (default `/opds`)
+`{QUINIO_SERVER_CWA_BASE_URL}{QUINIO_SERVER_CWA_PROBE_PATH}` (default `/opds`)
 with the incoming `Authorization` header and treats `200` as
 authenticated, `401` as not. Results are TTL-cached (60 s positive,
 10 s negative).
@@ -37,9 +37,9 @@ returns `503`.
 
 `/sync/v1/*` and `/library/v1/*` always use the Basic auth flow above.
 `/ai/v1/*` routes go through an `AiAuthenticator` seam that selects the
-verifier per the `QUIRE_SERVER_AI_AUTH_MODE` env var:
+verifier per the `QUINIO_SERVER_AI_AUTH_MODE` env var:
 
-| Mode (`QUIRE_SERVER_AI_AUTH_MODE`) | Header                            | Principal                              |
+| Mode (`QUINIO_SERVER_AI_AUTH_MODE`) | Header                            | Principal                              |
 | ------------------------------- | --------------------------------- | -------------------------------------- |
 | `basic` (default)               | `Authorization: Basic …`          | `tenant_id="local"`, `auth_mode=basic` |
 | `token`                         | `Authorization: Bearer <jwt-ish>` | claims from token; `auth_mode=token`   |
@@ -48,9 +48,9 @@ Token mode is a stub for the hosted-AI future: HMAC-SHA256 over `header.payload`
 with header `{alg=HS256, kid}` and payload claims `{iss, aud, exp, iat, sub,
 tenant_id, scope?}`. Each segment is URL-safe base64 with no padding. The
 server only verifies — issuance is out of scope. Multiple `kid → secret`
-entries (set via the JSON env var `QUIRE_SERVER_AI_TOKEN_SECRETS`) enable
+entries (set via the JSON env var `QUINIO_SERVER_AI_TOKEN_SECRETS`) enable
 rotation: tokens signed under any registered kid are accepted; mint with
-the newest. `QUIRE_SERVER_AI_TOKEN_ISSUER` and `QUIRE_SERVER_AI_TOKEN_AUDIENCE`
+the newest. `QUINIO_SERVER_AI_TOKEN_ISSUER` and `QUINIO_SERVER_AI_TOKEN_AUDIENCE`
 must match `iss` / `aud` exactly. Verification failures all collapse to a
 single `401 invalid credentials` — failure reasons live in structured logs
 only.
@@ -61,13 +61,13 @@ silent downgrade to basic.
 
 `AiPrincipal.tenant_id` flows ONLY into `ai_generation_log` per-call audit;
 it never participates in any shared-cache key. See `docs/architecture.md`
-§"AI auth seam" for the rationale and `server/quire_server/api/ai_auth.py` for
+§"AI auth seam" for the rationale and `server/quinio_server/api/ai_auth.py` for
 the implementation.
 
 > The `token` mode above is **deprecated** since the 2026.05.22 release
 > and will be removed two minor releases later. New deployments that need
 > session-token primary authentication should use the
-> `AuthBackend` interface via `QUIRE_SERVER_AUTH_BACKEND=native`
+> `AuthBackend` interface via `QUINIO_SERVER_AUTH_BACKEND=native`
 > (`NativeAuth`); see `docs/architecture.md` §"AuthBackend abstraction"
 > and the [deprecations table](#compatibility-and-deprecations) below.
 
@@ -96,7 +96,7 @@ The new `POST /library/v1/sync` endpoint uses **`identity_hash`** on the
 JSON wire. The persisted DB column on `library_items` stays
 **`content_hash`** for historical compatibility — no rename, no
 migration. The translation happens at the handler boundary
-(`server/quire_server/api/library.py`). Do not rename either side: the
+(`server/quinio_server/api/library.py`). Do not rename either side: the
 wire name is a stable Cloud-bound contract; the column name is a stable
 on-disk contract. Pre-Phase-0 endpoints (`PUT/GET/DELETE
 /library/v1/items`) keep `content_hash` on their wire too — only the new
@@ -117,8 +117,8 @@ window starts at the listed release.
 
 | Setting (env var)                                | Default   | Deprecated since   | Removal target              | Recommended replacement                                                                  | Notes                                                                                                          |
 | ------------------------------------------------ | --------- | ------------------ | --------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `QUIRE_SERVER_AI_METADATA_SERVER_LOOKUP_ENABLED` | `false`   | 2026.05.22 release | +2 minor releases           | Client always sends `bundle` in `POST /ai/v1/insights/{lookup,regenerate}` body (push model). | When enabled, server reconstructs the bundle from the caller's `library_items` row. Emits `DeprecationWarning` + `logging.warning` at boot. |
-| `QUIRE_SERVER_AI_AUTH_MODE=token`                | `basic`   | 2026.05.22 release | +2 minor releases           | `QUIRE_SERVER_AUTH_BACKEND=native` (`NativeAuth`).                                       | Token-mode code path remains functional during the window; existing HS256 tokens continue to validate until normal expiry. Emits `DeprecationWarning` + `logging.warning` at startup. |
+| `QUINIO_SERVER_AI_METADATA_SERVER_LOOKUP_ENABLED` | `false`   | 2026.05.22 release | +2 minor releases           | Client always sends `bundle` in `POST /ai/v1/insights/{lookup,regenerate}` body (push model). | When enabled, server reconstructs the bundle from the caller's `library_items` row. Emits `DeprecationWarning` + `logging.warning` at boot. |
+| `QUINIO_SERVER_AI_AUTH_MODE=token`                | `basic`   | 2026.05.22 release | +2 minor releases           | `QUINIO_SERVER_AUTH_BACKEND=native` (`NativeAuth`).                                       | Token-mode code path remains functional during the window; existing HS256 tokens continue to validate until normal expiry. Emits `DeprecationWarning` + `logging.warning` at startup. |
 
 A removed flag is a hard error — the server will refuse to start until
 the operator migrates. Plan cutover within the two-minor-release window.
@@ -129,10 +129,10 @@ the operator migrates. Plan cutover within the two-minor-release window.
 |---|---|---|---|
 | `GET` | `/health` | none | Liveness probe; returns `{ready, version, modes}` (always mounted) |
 | `GET` | `/readyz` | none | Readiness probe; checks Postgres and that enabled-branch migrations are applied (always mounted) |
-| `GET` | `/quire-admin/v1/status` | admin | Version, modes, boot warnings, AI health, migration heads and every setting with secrets masked; mounted only when `QUIRE_SERVER_ADMIN_USERS` is set |
-| `POST` | `/quire-admin/v1/ai/probe` | admin | Sends one short structured request to the AI provider; returns `{ok, model, elapsed_ms, error}` with `error` shaped like the AI failure `detail` |
-| `PUT` | `/quire-admin/v1/settings` | admin | Changes AI settings, keyed by variable name, `null` for the default; all or nothing, `422` with `detail.errors` per variable; answers `{editable}` as in the status |
-| `GET` | `/quire-admin` | admin | The status as an HTML page with a "Test AI connection" button (`POST /quire-admin/probe`) and an AI settings form (`POST /quire-admin/settings`) |
+| `GET` | `/quinio-admin/v1/status` | admin | Version, modes, boot warnings, AI health, migration heads and every setting with secrets masked; mounted only when `QUINIO_SERVER_ADMIN_USERS` is set |
+| `POST` | `/quinio-admin/v1/ai/probe` | admin | Sends one short structured request to the AI provider; returns `{ok, model, elapsed_ms, error}` with `error` shaped like the AI failure `detail` |
+| `PUT` | `/quinio-admin/v1/settings` | admin | Changes AI settings, keyed by variable name, `null` for the default; all or nothing, `422` with `detail.errors` per variable; answers `{editable}` as in the status |
+| `GET` | `/quinio-admin` | admin | The status as an HTML page with a "Test AI connection" button (`POST /quinio-admin/probe`) and an AI settings form (`POST /quinio-admin/settings`) |
 | `POST` | `/sync/v1/progress` | yes | Push progress for one or more documents |
 | `GET` | `/sync/v1/progress` | yes | Pull progress deltas |
 | `POST` | `/mcp` | yes | Remote read-only highlight MCP tools (Streamable HTTP) |
@@ -144,16 +144,16 @@ the operator migrates. Plan cutover within the two-minor-release window.
 | `POST` | `/sync/v1/bookmarks` | yes | Push bookmark create/delete (planned) |
 | `GET` | `/sync/v1/bookmarks` | yes | Pull bookmark deltas (planned) |
 | `POST` | `/library/v1/sync` | yes | Push-model bulk upsert + tombstone batch (Phase 0; wire field `identity_hash`) |
-| `PUT` | `/library/v1/items` | yes | Upsert one library item (mode-gated on `QUIRE_SERVER_PROGRESS_ENABLED`) |
+| `PUT` | `/library/v1/items` | yes | Upsert one library item (mode-gated on `QUINIO_SERVER_PROGRESS_ENABLED`) |
 | `GET` | `/library/v1/items` | yes | List items, optional `since=<ISO>` cursor with tombstones |
 | `DELETE` | `/library/v1/items` | yes | Soft-delete one library item by `content_hash` |
 | `GET` | `/library/v1/stats` | yes | Per-user library roll-up: totals + top authors + top themes |
-| `GET` | `/catalogs/v1/catalogs` | Quire session | Saved catalogs without addresses or logins, with a `revision` and `ETag` |
-| `GET` | `/catalogs/v1/catalogs/{id}/secret` | Quire Bearer token | One catalog's address and login |
-| `PUT` | `/catalogs/v1/catalogs/{id}` | Quire session | Create or replace one catalog |
-| `DELETE` | `/catalogs/v1/catalogs/{id}` | Quire session | Remove one catalog |
-| `PUT` | `/catalogs/v1/order` | Quire session | Reorder the whole list |
-| `GET` | `/catalogs/v1/catalogs/{id}/fetch` | Quire session | A page, cover or book from a saved catalog, fetched by the server with its login (Quire Web) |
+| `GET` | `/catalogs/v1/catalogs` | Quinio session | Saved catalogs without addresses or logins, with a `revision` and `ETag` |
+| `GET` | `/catalogs/v1/catalogs/{id}/secret` | Quinio Bearer token | One catalog's address and login |
+| `PUT` | `/catalogs/v1/catalogs/{id}` | Quinio session | Create or replace one catalog |
+| `DELETE` | `/catalogs/v1/catalogs/{id}` | Quinio session | Remove one catalog |
+| `PUT` | `/catalogs/v1/order` | Quinio session | Reorder the whole list |
+| `GET` | `/catalogs/v1/catalogs/{id}/fetch` | Quinio session | A page, cover or book from a saved catalog, fetched by the server with its login (Quinio Web) |
 | `GET` | `/convert/v1/capabilities` | yes | Whether PDF conversion is available here, and its limits |
 | `POST` | `/convert/v1/jobs` | yes | Start a conversion: idempotency key, SHA-256 and size of the PDF |
 | `PUT` | `/convert/v1/jobs/{id}/source` | yes | Upload the PDF as the raw request body |
@@ -162,7 +162,7 @@ the operator migrates. Plan cutover within the two-minor-release window.
 | `GET` | `/convert/v1/jobs/{id}/epub` | yes | Download the converted EPUB |
 | `POST` | `/convert/v1/jobs/{id}/cancel` | yes | Stop a conversion that has not finished |
 | `POST` | `/convert/v1/jobs/{id}/acknowledge` | yes | Done with a finished conversion: the server deletes the PDF and the EPUB |
-| `GET` | `/ai/v1/health` | none | AI provider + retrieval reachability snapshot (mode-gated on `QUIRE_SERVER_AI_ENABLED`) |
+| `GET` | `/ai/v1/health` | none | AI provider + retrieval reachability snapshot (mode-gated on `QUINIO_SERVER_AI_ENABLED`) |
 | `GET` | `/ai/v1/config` | yes | User-visible AI configuration |
 | `GET`/`PUT` | `/ai/v1/preferences` | yes | Per-user opt-in + tone/language |
 | `POST` | `/ai/v1/insights/lookup` | yes | Book insight: cache hit or synchronous generation |
@@ -195,7 +195,7 @@ its tidied details). The server calls no model for any of them.
 Both surfaces follow the progress/full-mode gate. MCP requires an explicit
 existing Basic or NativeAuth Bearer Authorization header on every request;
 cookie authentication and OAuth discovery are not provided by that endpoint.
-Public deployments configure `QUIRE_SERVER_MCP_PUBLIC_URL` and proxy both routes.
+Public deployments configure `QUINIO_SERVER_MCP_PUBLIC_URL` and proxy both routes.
 See [Agent and MCP access](agent-access.md) for filters, previews, cursors, errors
 and client setup. These reads do not advance sync cursors or expose tombstones.
 
@@ -301,7 +301,7 @@ A future delta protocol needs a commit-safe cursor before restoring filtering.
 ## Highlights
 
 These endpoints use the configured authentication backend and are available in
-full and sync-only deployments (`QUIRE_SERVER_PROGRESS_ENABLED=true`). They are
+full and sync-only deployments (`QUINIO_SERVER_PROGRESS_ENABLED=true`). They are
 not mounted in AI-only mode. Rows belong to the authenticated user; the client
 cannot choose a user ID. Highlights have no dependency on a downloaded document.
 
@@ -403,7 +403,7 @@ In one transaction the server:
 ## Library items (`/library/v1`)
 
 Per-user mirror of the on-device library. Mounted only when
-`QUIRE_SERVER_PROGRESS_ENABLED=true`. USER-SCOPED — `library_items.user_id` is
+`QUINIO_SERVER_PROGRESS_ENABLED=true`. USER-SCOPED — `library_items.user_id` is
 part of every uniqueness constraint and not shared cache.
 
 Identity travels in the request body (URL-encoded sha256s in paths are a
@@ -417,7 +417,7 @@ table; the wire-vs-attribute naming split is documented in
 ### `POST /library/v1/sync`
 
 > **Status.** Phase 0 / pre-Cloud push-model contract, shipped
-> 2026-05-22. Android and Quire Web use the same endpoint. Pinned
+> 2026-05-22. Android and Quinio Web use the same endpoint. Pinned
 > fields (`identity_hash`, `identity_hash_version`, `status`) are stable;
 > the rest of the request and response shape may evolve before the Cloud
 > private beta as new fields land.
@@ -426,7 +426,7 @@ Bulk upsert + tombstone batch. The client pushes whatever entries it
 believes need attention; the server merges them into `library_items` in
 one transaction.
 
-Quire Web sends an optional `Idempotency-Key` header with the queued operation's
+Quinio Web sends an optional `Idempotency-Key` header with the queued operation's
 UUID and exactly one item. Keep the key and payload unchanged when retrying.
 The server commits a receipt in the same transaction as the mutation and
 returns its original summary on replay, even if another device has since
@@ -490,8 +490,8 @@ Batch semantics:
 - **All-or-nothing.** Any `409 metadata_id_conflict` or any `422`
   aborts the entire batch — no partial commit. Atomicity is enforced
   by a single end-of-handler commit.
-- **Bounded.** `QUIRE_SERVER_LIBRARY_SYNC_MAX_ITEMS` (default 500) caps
-  the parsed entry count; `QUIRE_SERVER_MAX_REQUEST_BYTES` (default
+- **Bounded.** `QUINIO_SERVER_LIBRARY_SYNC_MAX_ITEMS` (default 500) caps
+  the parsed entry count; `QUINIO_SERVER_MAX_REQUEST_BYTES` (default
   1 MiB) caps the raw body. Either limit returns `422` /`413`
   respectively.
 - **Diff-skip idempotency.** A `present` entry whose persisted row
@@ -619,7 +619,7 @@ every subsequent `GET ?since=<old_cursor>`).
 
 Per-user library roll-up. Joins `library_items` with `progress` for
 the read-state counts and with the live `book_insights` cache for the
-theme leaderboard. Mode-gated on `QUIRE_SERVER_PROGRESS_ENABLED`.
+theme leaderboard. Mode-gated on `QUINIO_SERVER_PROGRESS_ENABLED`.
 
 ```http
 GET /library/v1/stats
@@ -713,7 +713,7 @@ Returns rows where `updated_at > since`, **including tombstones**
 
 ## Saved catalogs (`/catalogs/v1`)
 
-A reader signed in with a Quire account saves the book catalogs they use
+A reader signed in with a Quinio account saves the book catalogs they use
 (an address, plus a login when the catalog needs one), and every device
 signed in to that account gets the same list. The server keeps each address
 and login together in one encrypted value (see
@@ -721,15 +721,15 @@ and login together in one encrypted value (see
 address counts as a secret, because some servers (Kavita) put an account key
 in the URL path.
 
-Who can call it: a Quire account session only, Bearer token or browser
+Who can call it: a Quinio account session only, Bearer token or browser
 cookie (`/secret` takes a Bearer token only). A Calibre-Web Basic login gets `401 native_login_required`, and
 legacy-only (`calibreweb`) deployments do not mount these routes. While the
 server has no catalog key, every route answers `404 {"detail": "Not Found"}`,
 the same as a route that does not exist, and `GET /quire/v1/bootstrap`
 reports `catalogSync: false`. `catalogSync` is `true` only when the key is
-present and this browser can sign in to a Quire account on this host.
+present and this browser can sign in to a Quinio account on this host.
 `catalogProxy` is `true` when, on top of that, `/fetch` is on
-(`QUIRE_SERVER_CATALOG_PROXY_ENABLED`).
+(`QUINIO_SERVER_CATALOG_PROXY_ENABLED`).
 
 Rules for every route:
 
@@ -740,7 +740,7 @@ Rules for every route:
   `{"detail": [{"type", "loc", "msg"}]}`, without FastAPI's usual `input`.
   Rule errors come back as `{"detail": "<code>"}`.
 - The server logs a catalog by its id only.
-- The browser's account binding (`X-Quire-Account`) covers `/catalogs/v1/`:
+- The browser's account binding (`X-Quinio-Account`) covers `/catalogs/v1/`:
   a mismatch is `409 account_changed`, as on `/library/v1/`.
 
 ### `GET /catalogs/v1/catalogs`
@@ -779,14 +779,14 @@ still listed (one unreadable row never fails the list), `has_login` is then
 catalog again with a `PUT`.
 
 `server_catalog: true` means the stored address is the catalog this server
-offers every account (`QUIRE_SERVER_WEB_CATALOG_URL`), as when the Android app
+offers every account (`QUINIO_SERVER_WEB_CATALOG_URL`), as when the Android app
 saves its Calibre-Web login to the account. A path setting such as `/opds` is
-resolved against `QUIRE_SERVER_CANONICAL_URL`, else `QUIRE_IDENTITY_PUBLIC_URL`,
+resolved against `QUINIO_SERVER_CANONICAL_URL`, else `QUINIO_IDENTITY_PUBLIC_URL`,
 else the address the request arrived at. `duplicate_of` names the first
 entry, in `position` order, holding the same address, else `null`. Addresses
 are compared with scheme and host case, a default port and trailing slashes
 ignored, so `https://Books.example.org:443/opds/` and
-`https://books.example.org/opds` are one catalog. Quire Web shows each catalog
+`https://books.example.org/opds` are one catalog. Quinio Web shows each catalog
 once from these. Both are `false` and `null` for a row that cannot be read.
 The list and the `PUT /catalogs/v1/order` answer carry them; the answer to
 `PUT /catalogs/v1/catalogs/{id}` does not.
@@ -805,7 +805,7 @@ to a newer key.
 
 `username` and `password` are both `null` for a catalog without a login.
 Bearer token only: a browser cookie session gets `403 token_required`, so a
-script running on Quire's origin cannot read saved logins (Quire Web browses
+script running on Quinio's origin cannot read saved logins (Quinio Web browses
 saved catalogs through `/fetch` instead). `404 not_found` for an unknown id. `409 needs_login` when the stored value
 cannot be decrypted: ask the reader for the catalog's address and login again
 and `PUT` them.
@@ -839,7 +839,7 @@ save is `409 needs_login`: send the password again.
 `unique_url` is an optional boolean, `false` by default. When it is `true` and
 the id is new, a catalog whose stored address equals `url` (compared as for
 `duplicate_of` above) is not saved a second time: the answer is `409` with
-`{"detail": "catalog_exists", "id": "<the existing id>"}`. Quire Web sets it
+`{"detail": "catalog_exists", "id": "<the existing id>"}`. Quinio Web sets it
 when adding a suggested open catalog. Without it, as older apps send, the same
 address can be saved under two ids.
 
@@ -850,7 +850,7 @@ address can be saved under two ids.
 | 409 | `needs_login` | `password` omitted and the stored one cannot be read. |
 | 422 | `invalid_name` | `name` is blank after trimming (at most 60 characters). |
 | 422 | `invalid_url` | `url` does not parse, has an invalid port, contains spaces, control characters or `\`, or is not `http` or `https`; or its host is not an IPv4 address, a bracketed IPv6 address (no zone) or a name valid under IDNA 2008 (letters, digits, `-` and `.` once in ASCII form). At most 2048 characters. |
-| 422 | `https_required` | `url` is `http` and `QUIRE_SERVER_CATALOG_ALLOW_HTTP` is not `true`. |
+| 422 | `https_required` | `url` is `http` and `QUINIO_SERVER_CATALOG_ALLOW_HTTP` is not `true`. |
 | 422 | `credentials_in_url` | `url` carries a login (`user:pass@host`); send it as `username` and `password`. |
 | 422 | `login_incomplete` | Only one of `username` and `password`, with no stored password to keep, or the address moved to another scheme, host or port. |
 | 422 | schema list | Missing or unknown field, `kind` other than `calibre` or `opds`, `username` over 256 or `password` over 1024 characters. |
@@ -872,7 +872,7 @@ is `409 order_mismatch`: fetch the list and try again.
 
 ### `GET /catalogs/v1/catalogs/{id}/fetch`
 
-For Quire Web, which cannot read most third-party catalogs itself (they send
+For Quinio Web, which cannot read most third-party catalogs itself (they send
 no CORS headers) and must not hold their logins. The server fetches the page
 with the catalog's saved login and passes the answer on. Android talks to its
 catalogs directly and does not use this.
@@ -885,7 +885,7 @@ GET /catalogs/v1/catalogs/3f2b9c1e-8d4a-4f6b-9a7e-2c5d1e0b4a93/fetch?url=https%3
 catalog's home. With it, `url` must be on the saved address's origin: the
 same scheme, host and port. A link in a feed that points anywhere else is the
 browser's to fetch directly, without the login. Only `GET`. A browser cookie
-session must also send `X-Quire-Account` (as for any account route, it must
+session must also send `X-Quinio-Account` (as for any account route, it must
 match the signed-in account); without it the answer is
 `403 account_header_required`. A Bearer token needs no such header.
 
@@ -895,7 +895,7 @@ its saved login.
 The server then:
 
 - resolves the host and refuses the request when any address it gets is not
-  globally routable. `QUIRE_SERVER_CATALOG_PROXY_ALLOW_PRIVATE=true` allows
+  globally routable. `QUINIO_SERVER_CATALOG_PROXY_ALLOW_PRIVATE=true` allows
   RFC 1918, CGNAT and IPv6 unique local addresses as well, nothing more
   (loopback and link-local never; the full list is in
   [configuration](configuration.md#quire_server_catalog_proxy_allow_private)).
@@ -928,7 +928,7 @@ The server then:
   included), or a feed or cover is not whole after 60 seconds. A download has
   no total limit; it ends when the catalog sends nothing for 30 seconds.
 - runs at most 4 fetches at once for one account and
-  `QUIRE_SERVER_CATALOG_PROXY_MAX_CONCURRENT` for the whole server, and holds
+  `QUINIO_SERVER_CATALOG_PROXY_MAX_CONCURRENT` for the whole server, and holds
   no database connection while it waits for the catalog.
 - after 5 `catalog_login_rejected` answers in a row for one catalog, stops
   asking that catalog for 5 minutes, or until its login is saved again, and
@@ -940,7 +940,7 @@ printable ASCII. No other catalog header comes through (`Set-Cookie`
 included). A browser request header that is not printable ASCII is dropped
 too. `Content-Location` is the catalog
 address that answered, after redirects, so the browser can resolve the page's
-relative links. The body is another site's content served from Quire's
+relative links. The body is another site's content served from Quinio's
 origin, so it can never act as a page there: every answer is
 `X-Content-Type-Options: nosniff`,
 `Content-Security-Policy: sandbox; default-src 'none'`,
@@ -954,13 +954,13 @@ as `filename*`, and always carries `Content-Length`.
 | Status | `detail` | When |
 |---|---|---|
 | 401 | `native_login_required` | A Calibre-Web Basic login, or no session. |
-| 403 | `account_header_required` | A browser cookie session without `X-Quire-Account`. |
-| 404 | `Not Found` | `QUIRE_SERVER_CATALOG_PROXY_ENABLED=false`, or no catalog key. |
+| 403 | `account_header_required` | A browser cookie session without `X-Quinio-Account`. |
+| 404 | `Not Found` | `QUINIO_SERVER_CATALOG_PROXY_ENABLED=false`, or no catalog key. |
 | 404 | `not_found` | No such catalog on this account. |
 | 409 | `needs_login` | The saved address and login cannot be decrypted. |
 | 422 | `other_origin` | `url` is not on the saved address's origin. |
-| 422 | `invalid_url`, `https_required`, `credentials_in_url` | As for `PUT`. `https_required` also applies to a saved `http` address once `QUIRE_SERVER_CATALOG_ALLOW_HTTP` is off. |
-| 429 | `rate_limited` | More than `QUIRE_SERVER_CATALOG_PROXY_RATE_PER_MIN` fetches this minute. `Retry-After` says when to try again. |
+| 422 | `invalid_url`, `https_required`, `credentials_in_url` | As for `PUT`. `https_required` also applies to a saved `http` address once `QUINIO_SERVER_CATALOG_ALLOW_HTTP` is off. |
+| 429 | `rate_limited` | More than `QUINIO_SERVER_CATALOG_PROXY_RATE_PER_MIN` fetches this minute. `Retry-After` says when to try again. |
 | 429 | `too_many_fetches` | 4 fetches already running for this account, or the server's limit reached. `Retry-After: 1`. |
 | 502 | `catalog_login_rejected` | The catalog answered `401` or `403`: the saved login no longer works (or the catalog needs one). Also while the server has stopped asking a catalog that kept refusing its login. |
 | 502 | `catalog_compressed` | The catalog sent a compressed (`Content-Encoding`) answer. |
@@ -993,14 +993,14 @@ removed in PR-A; cluster manifests must point at `/health` going forward.
 
 - `/health` is liveness. Returns
   `{ "ready": true, "version": "dev", "modes": ["progress","ai"], "warnings": [] }`
-  where `version` is `QUIRE_SERVER_VERSION` (the commit sha the running
+  where `version` is `QUINIO_SERVER_VERSION` (the commit sha the running
   image was built from; `"dev"` outside a built image), `modes`
-  reflects `QUIRE_SERVER_PROGRESS_ENABLED` and `QUIRE_SERVER_AI_ENABLED`, and
+  reflects `QUINIO_SERVER_PROGRESS_ENABLED` and `QUINIO_SERVER_AI_ENABLED`, and
   `warnings` lists the plain-language configuration problems the server
-  found at boot (an unknown `QUIRE_SERVER_*` variable, AI enabled without
-  `QUIRE_SERVER_AI_BASE_URL` and `QUIRE_SERVER_AI_MODEL`, a provider URL
-  without `/v1`, or both `QUIRE_SERVER_PROGRESS_ENABLED` and
-  `QUIRE_SERVER_AI_ENABLED` false). Empty when the configuration is clean.
+  found at boot (an unknown `QUINIO_SERVER_*` variable, AI enabled without
+  `QUINIO_SERVER_AI_BASE_URL` and `QUINIO_SERVER_AI_MODEL`, a provider URL
+  without `/v1`, or both `QUINIO_SERVER_PROGRESS_ENABLED` and
+  `QUINIO_SERVER_AI_ENABLED` false). Empty when the configuration is clean.
   The warnings name variables and never echo values, which matters because
   `/health` needs no authentication and the full stack serves it at the
   public origin. Returns 200 unless the process is broken.
@@ -1027,12 +1027,12 @@ Standard FastAPI shape:
 | 500 | Server error. |
 | 502 | An AI provider call failed; `detail` is an object, see [AI provider errors](#ai-provider-errors), or a plain string on `/profile/refresh` when the failure is not a provider error. |
 | 503 | Database unavailable (`/readyz`) or calibre-web unreachable for auth probes. |
-| 504 | The AI provider did not answer within `QUIRE_SERVER_AI_TIMEOUT_S`; same `detail` object. |
+| 504 | The AI provider did not answer within `QUINIO_SERVER_AI_TIMEOUT_S`; same `detail` object. |
 
 ## AI endpoints (`/ai/v1`)
 
 Optional. Returns 503 when the server is not configured for AI
-(`QUIRE_SERVER_AI_ENABLED=false` or missing `AI_BASE_URL`/`AI_MODEL`).
+(`QUINIO_SERVER_AI_ENABLED=false` or missing `AI_BASE_URL`/`AI_MODEL`).
 
 ### Quota model
 
@@ -1058,7 +1058,7 @@ instead of the bare 500 that older servers returned (issue #102):
   "detail": {
     "code": "provider_timeout",
     "message": "The AI provider did not answer within 120 seconds.",
-    "hint": "Raise QUIRE_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model.",
+    "hint": "Raise QUINIO_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model.",
     "provider_status": null
   }
 }
@@ -1071,7 +1071,7 @@ the API key, the prompt, or provider response text.
 
 | Status | `code` | When |
 |---|---|---|
-| 504 | `provider_timeout` | No answer within `QUIRE_SERVER_AI_TIMEOUT_S` (`QUIRE_SERVER_AI_PROFILE_TIMEOUT_S` for the profile). The server has stopped waiting; let the user retry in a minute. |
+| 504 | `provider_timeout` | No answer within `QUINIO_SERVER_AI_TIMEOUT_S` (`QUINIO_SERVER_AI_PROFILE_TIMEOUT_S` for the profile). The server has stopped waiting; let the user retry in a minute. |
 | 502 | `provider_unreachable` | Connection error, or a 5xx from the provider. `provider_status` stays null even for that 5xx: the server treats an upstream 5xx like an outage rather than an answer. |
 | 502 | `provider_rejected` | The provider answered 4xx; `provider_status` carries it (401/403 credentials, 404 unknown model). |
 | 502 | `provider_invalid_output` | The provider answered 200 but not with parseable structured JSON, even after one retry, or the body was not a JSON object at all (for example a proxy answering with a web page in place of the provider). |
@@ -1131,14 +1131,14 @@ this to suppress the reader-profile UI on AI-only deploys (where
 emit the field decode safely on the client because the DTO default is
 `true`.
 
-`generation_timeout_s` (issue #102) is `QUIRE_SERVER_AI_TIMEOUT_S` rounded
+`generation_timeout_s` (issue #102) is `QUINIO_SERVER_AI_TIMEOUT_S` rounded
 up to whole seconds, `null` when AI is disabled. The Android client sizes
 its HTTP timeout for `/insights/lookup` and `/profile/refresh` as twice
 this value plus 30 seconds, clamped to 60 to 600, so the phone never gives
 up before the server does. Older deploys omit the field and the client
 assumes 120.
 
-`profile_timeout_s` (issue #102) is `QUIRE_SERVER_AI_PROFILE_TIMEOUT_S`
+`profile_timeout_s` (issue #102) is `QUINIO_SERVER_AI_PROFILE_TIMEOUT_S`
 rounded up to whole seconds, `null` when AI is disabled. The reader-profile
 refresh (`POST /ai/v1/profile/refresh`) runs on a separate, shorter budget
 than a regular insight generation; this field lets the Android client size
@@ -1149,7 +1149,7 @@ profile-refresh wait off `generation_timeout_s`.
 
 `details_supported` is true when the server mounts
 [`/details/v1`](#book-details-and-covers-details-v1), that is when
-`QUIRE_SERVER_DETAILS_ENABLED` is on. Like the insights, the details also
+`QUINIO_SERVER_DETAILS_ENABLED` is on. Like the insights, the details also
 need `configured` and the reader's opt-in. Older servers omit the field and
 clients read it as false. Browser clients find the same flag as
 `capabilities.book_details` in the session response.
@@ -1252,7 +1252,7 @@ share the cache row (first-writer-wins). Bumping any of the cache-key
 dimensions still invalidates naturally; bundle drift does not.
 
 The operator-controlled
-`QUIRE_SERVER_AI_METADATA_SERVER_LOOKUP_ENABLED` flag (default `false`)
+`QUINIO_SERVER_AI_METADATA_SERVER_LOOKUP_ENABLED` flag (default `false`)
 restores the legacy server-side fallback that reconstructs the bundle
 from the caller's `library_items` row. **The flag is deprecated since
 the 2026.05.22 release and will be removed two minor releases later**
@@ -1285,7 +1285,7 @@ table. If no hint resolves on a write path the server returns `422`.
 canonical, so subsequent calls with weaker hints hit the same cache row.
 
 Response: a `BookInsight` with `payload`, `sources`, `model_id`,
-`prompt_version`, `generated_at`. See `quire_server/api/ai_schemas.py` for
+`prompt_version`, `generated_at`. See `quinio_server/api/ai_schemas.py` for
 the full payload schema.
 
 `payload` is the structured `BookInsightPayload` (schema v5 since
@@ -1326,7 +1326,7 @@ in this order:
 **not** themes, genre, politics, or plot mechanics.
 
 `themes` (PR3, schema v3) is a list of 1-5 topic tags drawn from a controlled
-vocabulary (~57 entries — see `quire_server/core/ai/themes.py::CONTROLLED_THEMES`,
+vocabulary (~57 entries — see `quinio_server/core/ai/themes.py::CONTROLLED_THEMES`,
 covering broad fiction buckets, speculative subgenres, genre fiction, and
 nonfiction categories). Vocab hits land in the side table `book_themes` at
 `confidence=1.0`; off-vocab strings are preserved verbatim at `confidence=0.5`
@@ -1372,7 +1372,7 @@ deserialize with `curiosities=null`.
 `core/ai/prompts.py::PROMPT_VERSION` via
 `core/ai/_compat.py::_resolve_prompt_version` (Lock #19: the legacy default
 value `"1"` is treated as "unset" so the constant wins). The env var
-`QUIRE_SERVER_AI_PROMPT_VERSION` is an emergency rollback override only —
+`QUINIO_SERVER_AI_PROMPT_VERSION` is an emergency rollback override only —
 set it to a non-default value (e.g. `"4"`) to pin an older version during
 incident response (Lock #2). Stale rows at the previous `prompt_version`
 survive in storage (no migration) and are never queried again after the
@@ -1423,7 +1423,7 @@ The reason is included in the prompt sent to the model so it knows what to fix.
 
 `bundle` follows the same push-model contract as `/insights/lookup`: required
 on the request body, with the deprecated
-`QUIRE_SERVER_AI_METADATA_SERVER_LOOKUP_ENABLED` fallback as the only
+`QUINIO_SERVER_AI_METADATA_SERVER_LOOKUP_ENABLED` fallback as the only
 escape hatch and the same 2-minor-release removal window
 (see [Compatibility and deprecations](#compatibility-and-deprecations)).
 
@@ -1486,7 +1486,7 @@ Responses:
 | `429` | Promote daily limit exceeded; body and `Retry-After` mirror the `lookup` 429. |
 | `503 {"detail":"ai_disabled"}` | AI is disabled or unconfigured on this deploy. |
 
-Rate limit: `QUIRE_SERVER_AI_PROMOTE_DAILY_LIMIT` (default 100). Process-local
+Rate limit: `QUINIO_SERVER_AI_PROMOTE_DAILY_LIMIT` (default 100). Process-local
 counter; pod restart resets — acceptable because promote has no LLM cost.
 
 Audit: emits a structured stdout line `event=ai.promote ...` with the source
@@ -1548,9 +1548,9 @@ Status codes (Lock #10 closes the opt-out question on 409):
 | `429` | `QuotaResponse` + `Retry-After` | Daily refresh cap exceeded. |
 | `502` | provider error object, or `{"detail":"..."}` | The model call failed; see [AI provider errors](#ai-provider-errors). Failures that are not the provider's keep the plain string. |
 | `503` | `{"error":"profile_requires_progress_data"}` | `PROGRESS_ENABLED=false`. |
-| `504` | provider error object | No answer within `QUIRE_SERVER_AI_PROFILE_TIMEOUT_S`. |
+| `504` | provider error object | No answer within `QUINIO_SERVER_AI_PROFILE_TIMEOUT_S`. |
 
-Rate limit: `QUIRE_SERVER_AI_PROFILE_REFRESH_DAILY_LIMIT` (default 3). Stored
+Rate limit: `QUINIO_SERVER_AI_PROFILE_REFRESH_DAILY_LIMIT` (default 3). Stored
 on `ai_usage_daily.profile_count`; resets at UTC midnight. **Weight = 0**
 in the low-data short-circuit (`stats.finished_count == 0`) so a user with
 no finished books still receives a stats-only payload even at quota cap.
@@ -1770,7 +1770,7 @@ Each question is one generation: it counts once against the reader's
 against the monthly allowance. It is not a regeneration. It waits for the
 process-wide `AI_RATE_PER_MIN` bucket like every model call. On top, each
 reader may ask at most `questions_per_minute` questions per minute
-(`QUIRE_SERVER_AI_DISCUSS_RATE_PER_MIN`, default 10, counted per server
+(`QUINIO_SERVER_AI_DISCUSS_RATE_PER_MIN`, default 10, counted per server
 process). Each answered question writes one `ai_generation_log` row of
 kind `discuss`, with the model, the prompt version, the latency and
 nothing of the content.
@@ -1797,8 +1797,8 @@ the model call.
 | Status | Body | When |
 |---|---|---|
 | 401 | | Not authenticated. |
-| 404 | | AI is off (`QUIRE_SERVER_AI_ENABLED=false`): `/ai/v1` is not mounted. |
-| 413 | | The body is larger than `QUIRE_SERVER_MAX_REQUEST_BYTES` (default 1 MiB), refused before it is read. |
+| 404 | | AI is off (`QUINIO_SERVER_AI_ENABLED=false`): `/ai/v1` is not mounted. |
+| 413 | | The body is larger than `QUINIO_SERVER_MAX_REQUEST_BYTES` (default 1 MiB), refused before it is read. |
 | 422 | `{"detail": {"code": ..., "field": ..., "limit": ...}}` | A value over a limit or a malformed conversation; see below. Nothing is counted. |
 | 422 | `{"detail": [...]}` (FastAPI validation list) | The body is not JSON of the shape above: unparseable JSON (`type` `json_invalid`), a missing or mistyped field (an `n` must be a JSON integer, not `"1"` or `1.0`), an unknown field, a `role` other than `reader` or `assistant`, or a `provider` that is not a lowercase id. Each item has `type`, `loc` and `msg` only: the values sent are never echoed back. |
 | 503 | `{"detail": "ai_disabled"}` | AI is on but no provider is configured (`configured` is false). |
@@ -1841,7 +1841,7 @@ Operational visibility for AI provider + retrieval reachability. **Unauthenticat
 by design — operators and the Android Settings status row poll it without going
 through Basic auth (consistent with the always-on root `/health` and `/readyz`
 probes; nothing in the body is more sensitive than `/ai/v1/config` already
-exposes). Mounted only when `QUIRE_SERVER_AI_ENABLED=true`.
+exposes). Mounted only when `QUINIO_SERVER_AI_ENABLED=true`.
 
 Snapshot semantics:
 
@@ -1866,7 +1866,7 @@ Snapshot semantics:
 }
 ```
 
-`retrieval_sources` is seeded from `QUIRE_SERVER_AI_SOURCES` so the UI always
+`retrieval_sources` is seeded from `QUINIO_SERVER_AI_SOURCES` so the UI always
 has a row per configured source even before the first call. `model_id` is the
 most recently observed model on a successful chat completion (not necessarily
 equal to `AI_MODEL`; see `/ai/v1/config` for the configured value). On
@@ -1904,7 +1904,7 @@ missing and tidy what is messy. It runs in two steps:
    is free.
 
 The endpoints are mounted only when AI is on
-(`QUIRE_SERVER_AI_ENABLED=true`) and `QUIRE_SERVER_DETAILS_ENABLED` is
+(`QUINIO_SERVER_AI_ENABLED=true`) and `QUINIO_SERVER_DETAILS_ENABLED` is
 true (the default); otherwise every path answers **404**. Clients check
 `details_supported` in [`GET /ai/v1/config`](#get-aiv1config), or
 `capabilities.book_details` in a browser session. They use the same
@@ -2129,12 +2129,12 @@ is filled only from the edition of the book's own ISBN.
 |---|---|---|
 | 200 | the response above | Success. On `/lookup` also when the tidy could not run; see `tidy`. |
 | 401 | | Not authenticated. |
-| 404 | | The feature is off (`QUIRE_SERVER_DETAILS_ENABLED=false`) or AI is off. |
+| 404 | | The feature is off (`QUINIO_SERVER_DETAILS_ENABLED=false`) or AI is off. |
 | 409 | `{"detail": "ai_not_opted_in"}` | The reader has not opted in to AI. |
 | 409 | `{"detail": "ai_provider_unavailable"}` | The reader picked a provider this server no longer has. |
 | 409 | `{"detail": "cover_art_unavailable"}` | `cover_choice` is `"paint"` and this server paints no artwork (`cover_painting_supported` is false). Checked first, so it costs nothing. Ask again with `"draw"`. |
 | 422 | | The body fails validation (an unknown `cover_choice` included), or no canonical identity resolves. |
-| 429 | `{"detail": "details_rate_limited"}`, `Retry-After` | The reader made more than `QUIRE_SERVER_DETAILS_LOOKUP_RATE_PER_MIN` lookups and tidies together in the last minute (counted per server process). Checked before Open Library or the model is reached, so it costs nothing. The `detail` code is stable. |
+| 429 | `{"detail": "details_rate_limited"}`, `Retry-After` | The reader made more than `QUINIO_SERVER_DETAILS_LOOKUP_RATE_PER_MIN` lookups and tidies together in the last minute (counted per server process). Checked before Open Library or the model is reached, so it costs nothing. The `detail` code is stable. |
 | 429 | quota body, `Retry-After` | `/tidy` only: the daily allowance or the regeneration limit is spent ([quota model](#quota-model)), or the hosted monthly allowance (`{"detail": "monthly_ai_quota_exhausted"}`). |
 | 502, 504 | [provider error](#ai-provider-errors) | `/tidy` only: the model call failed. |
 | 503 | `{"detail": "ai_disabled"}` | AI is on but no provider is configured. Also when the hosted allowance service cannot answer. |
@@ -2163,7 +2163,7 @@ already holds keeps working.
 
 Response headers: `Content-Type: image/png` (or `image/jpeg`), `ETag`,
 `Cache-Control: private, max-age=31536000, immutable` for an address with
-`?v=` (`private, no-cache` without one), and `X-Quire-Cover: generated`, which marks the image as drawn by the server
+`?v=` (`private, no-cache` without one), and `X-Quinio-Cover: generated`, which marks the image as drawn by the server
 rather than a real cover.
 
 | Status | When |
@@ -2173,11 +2173,11 @@ rather than a real cover.
 | 401 | Not authenticated. |
 | 404 | `{"detail": "cover_not_found"}`: no record has this key, or `?v=` names a cover since redrawn (look the book up again for the new address). Also when the feature or AI is off. |
 | 409 | `{"detail": "ai_not_opted_in"}`: the reader has not opted in to AI. |
-| 429 | `{"detail": "cover_rate_limited"}` with `Retry-After`: the reader fetched more than `QUIRE_SERVER_DETAILS_COVER_RATE_PER_MIN` covers in the last minute (counted per server process; a `304` does not count). |
+| 429 | `{"detail": "cover_rate_limited"}` with `Retry-After`: the reader fetched more than `QUINIO_SERVER_DETAILS_COVER_RATE_PER_MIN` covers in the last minute (counted per server process; a `304` does not count). |
 
 ### Painted cover artwork
 
-Off by default (`QUIRE_SERVER_COVER_ART_ENABLED`, see
+Off by default (`QUINIO_SERVER_COVER_ART_ENABLED`, see
 [configuration](configuration.md#quire_server_cover_art_enabled)). When an
 operator turns it on, an image model paints a background for generated
 covers: an illustration with no text, made from the record's title,
@@ -2208,7 +2208,7 @@ picture they chose.
 A painting that fails (the provider refused, timed out or answered with no
 usable image) is not retried on every lookup: after a timeout or a busy or
 unavailable provider a later lookup may try again a day later, otherwise
-after 30 days. The server paints at most `QUIRE_SERVER_COVER_ART_DAILY_BUDGET`
+after 30 days. The server paints at most `QUINIO_SERVER_COVER_ART_DAILY_BUDGET`
 covers a day in all; a `"paint"` request made once the day's budget is
 spent, or for a book whose painting failed and may not be tried again yet,
 answers with the drawn cover and `painting: false`, `painted: false`. None
@@ -2231,18 +2231,18 @@ running `quire-convert` from `converter/` (Calibre, Poppler, EPUBCheck). It
 uses no model and sends nothing off the server, so it works with AI switched
 off. Setup is in [PDF conversion](configuration.md#pdf-conversion).
 
-Who can call it: any login the server accepts (a Quire account session,
+Who can call it: any login the server accepts (a Quinio account session,
 Bearer token or browser cookie, or a Calibre-Web Basic login). Cookie
 sessions send `X-CSRF-Token` on `POST` and `PUT` as everywhere else, and
-`X-Quire-Account` is checked on `/convert/v1/` like on `/library/v1/`.
+`X-Quinio-Account` is checked on `/convert/v1/` like on `/library/v1/`.
 
-The routes exist only while `QUIRE_SERVER_CONVERT_ENABLED` is on and the job
+The routes exist only while `QUINIO_SERVER_CONVERT_ENABLED` is on and the job
 folder is usable; otherwise every one of them is `404 {"detail": "Not Found"}`.
 Clients find out with any of:
 
 - `GET /convert/v1/capabilities`: `200` when conversion is on (any login).
 - `capabilities.pdf_conversion` in `GET /auth/v1/me` (browser sessions and
-  Quire accounts). A Calibre-Web browser session (`/quire/v1/session`)
+  Quinio accounts). A Calibre-Web browser session (`/quire/v1/session`)
   carries no capabilities, so a client signed in that way asks
   `GET /convert/v1/capabilities`.
 - `conversion_supported` in `GET /ai/v1/config`, when AI is on.
@@ -2501,4 +2501,4 @@ with the job, also when it is already `acknowledged`, `cancelled` or
 its checksums, sizes, states and summary (no PDF or EPUB). Purging an account
 deletes its jobs. While conversion is on, the server clears their files on
 its next pass; while it is off, they stay until it is on again or the
-folder is deleted (see `QUIRE_SERVER_CONVERT_ENABLED`).
+folder is deleted (see `QUINIO_SERVER_CONVERT_ENABLED`).

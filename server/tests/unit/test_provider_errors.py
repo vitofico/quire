@@ -8,16 +8,16 @@ import json
 
 import pytest
 
-from quire_server.core.ai.client import (
+from quinio_server.core.ai.client import (
     ProviderError,
     ProviderParseError,
     ProviderRejected,
     ProviderTimeout,
     ProviderUnreachable,
 )
-from quire_server.core.ai.provider_errors import ProviderErrorInfo, describe
+from quinio_server.core.ai.provider_errors import ProviderErrorInfo, describe
 
-TIMEOUT_HINT = "Raise QUIRE_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model."
+TIMEOUT_HINT = "Raise QUINIO_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model."
 
 
 def test_timeout_is_504_and_names_the_timeout_variable():
@@ -36,11 +36,11 @@ def test_timeout_rounds_seconds_up_and_can_name_the_profile_variable():
         ProviderTimeout("x"),
         timeout_s=89.2,
         model="m",
-        timeout_var="QUIRE_SERVER_AI_PROFILE_TIMEOUT_S",
+        timeout_var="QUINIO_SERVER_AI_PROFILE_TIMEOUT_S",
     )
     assert info.message == "The AI provider did not answer within 90 seconds."
     assert info.hint == (
-        "Raise QUIRE_SERVER_AI_PROFILE_TIMEOUT_S for slow local models, or pick a faster model."
+        "Raise QUINIO_SERVER_AI_PROFILE_TIMEOUT_S for slow local models, or pick a faster model."
     )
 
 
@@ -50,8 +50,8 @@ def test_unreachable_is_502():
     assert info.http_status == 502
     assert info.message == "The server could not reach the AI provider."
     assert info.hint == (
-        "Check QUIRE_SERVER_AI_BASE_URL and that the provider is running and reachable "
-        "from the quire-server container."
+        "Check QUINIO_SERVER_AI_BASE_URL and that the provider is running and reachable "
+        "from the quinio-server container."
     )
     assert info.provider_status is None
 
@@ -62,7 +62,7 @@ def test_rejected_credentials_hint_the_api_key(status):
     assert info.code == "provider_rejected"
     assert info.http_status == 502
     assert info.message == "The AI provider rejected the server's credentials."
-    assert info.hint == "Check QUIRE_SERVER_AI_API_KEY."
+    assert info.hint == "Check QUINIO_SERVER_AI_API_KEY."
     assert info.provider_status == status
 
 
@@ -72,14 +72,15 @@ def test_rejected_404_hints_the_model():
     )
     assert info.message == "The AI provider does not know the configured model."
     assert (
-        info.hint == "Check QUIRE_SERVER_AI_MODEL; for a local Ollama, run: ollama pull llama3.1:8b"
+        info.hint
+        == "Check QUINIO_SERVER_AI_MODEL; for a local Ollama, run: ollama pull llama3.1:8b"
     )
     assert info.provider_status == 404
 
 
 def test_rejected_404_without_a_model_name():
     info = describe(ProviderRejected(404, "x"), timeout_s=1.0, model=None)
-    assert info.hint == "Check QUIRE_SERVER_AI_MODEL; for a local Ollama, run: ollama pull <model>"
+    assert info.hint == "Check QUINIO_SERVER_AI_MODEL; for a local Ollama, run: ollama pull <model>"
 
 
 def test_rejected_other_status_points_at_provider_logs():

@@ -1,8 +1,8 @@
 import hashlib
 import json
 
-from quire_server.api.ai_schemas import AiStyle, Citation, MetadataBundle
-from quire_server.core.ai.prompts import (
+from quinio_server.api.ai_schemas import AiStyle, Citation, MetadataBundle
+from quinio_server.core.ai.prompts import (
     PROMPT_VERSION,
     SYSTEM_PROMPT,
     _normalize_book_language,

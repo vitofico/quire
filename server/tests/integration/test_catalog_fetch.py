@@ -19,10 +19,10 @@ import httpx
 import pytest
 from sqlalchemy import update
 
-from quire_server.api import catalogs as catalogs_api
-from quire_server.core import catalog_proxy
-from quire_server.db import session as db_session
-from quire_server.db.models import AccountCatalog
+from quinio_server.api import catalogs as catalogs_api
+from quinio_server.core import catalog_proxy
+from quinio_server.db import session as db_session
+from quinio_server.db.models import AccountCatalog
 
 from .test_catalogs_api import KEYS, PASSWORD, bearer, path
 
@@ -441,7 +441,7 @@ async def test_switched_off_it_is_a_404_and_bootstrap_says_so(
     client_factory, app, session, monkeypatch
 ):
     origin = "https://reader.example.test"
-    monkeypatch.setenv("QUIRE_IDENTITY_PUBLIC_URL", origin)
+    monkeypatch.setenv("QUINIO_IDENTITY_PUBLIC_URL", origin)
     async with Catalog() as upstream:
         upstream.route("/opds")
         for enabled in (True, False):
@@ -629,7 +629,7 @@ async def test_a_catalog_that_keeps_refusing_its_login_is_left_alone(client_fact
 async def test_a_browser_session_reads_no_login_and_names_its_account(
     client_factory, app, session, monkeypatch
 ):
-    monkeypatch.setenv("QUIRE_IDENTITY_PUBLIC_URL", "https://reader.example.test")
+    monkeypatch.setenv("QUINIO_IDENTITY_PUBLIC_URL", "https://reader.example.test")
     async with (
         Catalog() as upstream,
         proxied(client_factory, web_native_auth_enabled="true") as client,

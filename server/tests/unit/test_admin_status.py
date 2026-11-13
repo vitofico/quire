@@ -7,15 +7,15 @@ import re
 
 import pytest
 
-from quire_server.api.admin import (
+from quinio_server.api.admin import (
     MASK,
     SECRET_SETTINGS,
     UNPARSEABLE_URL,
     URL_SETTINGS,
     settings_view,
 )
-from quire_server.api.admin_page import render_page
-from quire_server.config import Settings, admin_user_ids
+from quinio_server.api.admin_page import render_page
+from quinio_server.config import Settings, admin_user_ids
 
 
 def _rows(settings: Settings) -> dict[str, dict]:
@@ -31,17 +31,18 @@ def test_settings_view_masks_secrets_and_url_passwords():
     settings = Settings(
         ai_api_key="sk-live-123",
         ai_token_secrets={"k1": "s" * 32},
-        database_url="postgresql+asyncpg://quire:hunter2@db:5432/quire",
+        database_url="postgresql+asyncpg://quinio:hunter2@db:5432/quinio",
         ai_base_url="http://user:p%40ss@ollama:11434/v1",
     )
     rows = _rows(settings)
 
-    assert rows["QUIRE_SERVER_AI_API_KEY"]["value"] == MASK
-    assert rows["QUIRE_SERVER_AI_TOKEN_SECRETS"]["value"] == MASK
+    assert rows["QUINIO_SERVER_AI_API_KEY"]["value"] == MASK
+    assert rows["QUINIO_SERVER_AI_TOKEN_SECRETS"]["value"] == MASK
     assert (
-        rows["QUIRE_SERVER_DATABASE_URL"]["value"] == "postgresql+asyncpg://quire:***@db:5432/quire"
+        rows["QUINIO_SERVER_DATABASE_URL"]["value"]
+        == "postgresql+asyncpg://quinio:***@db:5432/quinio"
     )
-    assert rows["QUIRE_SERVER_AI_BASE_URL"]["value"] == "http://user:***@ollama:11434/v1"
+    assert rows["QUINIO_SERVER_AI_BASE_URL"]["value"] == "http://user:***@ollama:11434/v1"
     dumped = json.dumps(settings_view(settings))
     for secret in ("sk-live-123", "s" * 32, "hunter2", "p%40ss"):
         assert secret not in dumped
@@ -51,15 +52,16 @@ def test_settings_view_masks_query_values_and_fragments():
     rows = _rows(
         Settings(
             ai_base_url="https://api.example/v1?key=AIzaSecret&region=eu#token=frag",
-            database_url="postgresql+asyncpg://quire@db/quire?password=hunter2",
+            database_url="postgresql+asyncpg://quinio@db/quinio?password=hunter2",
         )
     )
 
     assert (
-        rows["QUIRE_SERVER_AI_BASE_URL"]["value"] == "https://api.example/v1?key=***&region=***#***"
+        rows["QUINIO_SERVER_AI_BASE_URL"]["value"]
+        == "https://api.example/v1?key=***&region=***#***"
     )
-    assert rows["QUIRE_SERVER_DATABASE_URL"]["value"] == (
-        "postgresql+asyncpg://quire@db/quire?password=***"
+    assert rows["QUINIO_SERVER_DATABASE_URL"]["value"] == (
+        "postgresql+asyncpg://quinio@db/quinio?password=***"
     )
 
 
@@ -68,43 +70,45 @@ def test_settings_view_hides_url_settings_it_cannot_parse():
         Settings(
             ai_base_url="http://[broken",
             cwa_base_url="calibre:secret@cwa:8083",
-            database_url="//quire:hunter2@db/quire",
+            database_url="//quinio:hunter2@db/quinio",
         )
     )
 
     for name in ("AI_BASE_URL", "CWA_BASE_URL", "DATABASE_URL"):
-        assert rows[f"QUIRE_SERVER_{name}"]["value"] == UNPARSEABLE_URL, name
+        assert rows[f"QUINIO_SERVER_{name}"]["value"] == UNPARSEABLE_URL, name
 
 
 def test_settings_view_masks_a_password_containing_an_at_sign():
-    rows = _rows(Settings(database_url="postgresql+asyncpg://quire:hun@ter2@db/quire"))
+    rows = _rows(Settings(database_url="postgresql+asyncpg://quinio:hun@ter2@db/quinio"))
 
-    assert rows["QUIRE_SERVER_DATABASE_URL"]["value"] == "postgresql+asyncpg://quire:***@db/quire"
+    assert (
+        rows["QUINIO_SERVER_DATABASE_URL"]["value"] == "postgresql+asyncpg://quinio:***@db/quinio"
+    )
 
 
 def test_settings_view_leaves_unset_secrets_null_and_plain_urls_alone():
     rows = _rows(Settings(ai_api_key=None, cwa_base_url="http://calibre-web:8083"))
 
-    assert rows["QUIRE_SERVER_AI_API_KEY"]["value"] is None
-    assert rows["QUIRE_SERVER_AI_TOKEN_SECRETS"]["value"] is None
-    assert rows["QUIRE_SERVER_CWA_BASE_URL"]["value"] == "http://calibre-web:8083"
+    assert rows["QUINIO_SERVER_AI_API_KEY"]["value"] is None
+    assert rows["QUINIO_SERVER_AI_TOKEN_SECRETS"]["value"] is None
+    assert rows["QUINIO_SERVER_CWA_BASE_URL"]["value"] == "http://calibre-web:8083"
 
 
 def test_settings_view_says_which_values_were_set():
     rows = _rows(Settings(ai_model="llama3.2"))
 
-    assert rows["QUIRE_SERVER_AI_MODEL"] == {
-        "name": "QUIRE_SERVER_AI_MODEL",
+    assert rows["QUINIO_SERVER_AI_MODEL"] == {
+        "name": "QUINIO_SERVER_AI_MODEL",
         "value": "llama3.2",
         "source": "set",
     }
-    assert rows["QUIRE_SERVER_AI_TIMEOUT_S"]["source"] == "default"
+    assert rows["QUINIO_SERVER_AI_TIMEOUT_S"]["source"] == "default"
 
 
 def test_settings_view_lists_every_setting():
     names = [row["name"] for row in settings_view(Settings())]
 
-    assert names == [f"QUIRE_SERVER_{name.upper()}" for name in Settings.model_fields]
+    assert names == [f"QUINIO_SERVER_{name.upper()}" for name in Settings.model_fields]
 
 
 def test_every_url_setting_is_masked():
@@ -181,13 +185,13 @@ def test_background_choice_is_independent_and_validated():
 def test_background_preference_cookie_survives_page_actions():
     from starlette.requests import Request
 
-    from quire_server.api.admin import _page_response
+    from quinio_server.api.admin import _page_response
 
     request = Request(
         {
             "type": "http",
             "method": "GET",
-            "path": "/quire-admin",
+            "path": "/quinio-admin",
             "scheme": "https",
             "query_string": b"background=plain",
             "headers": [],
@@ -203,7 +207,7 @@ def test_background_preference_cookie_survives_page_actions():
         {
             "type": "http",
             "method": "POST",
-            "path": "/quire-admin/probe",
+            "path": "/quinio-admin/probe",
             "scheme": "https",
             "query_string": b"",
             "headers": [(b"cookie", b"quire_background_style=plain")],
@@ -218,7 +222,7 @@ def test_render_page_says_when_the_provider_was_never_checked():
     page = render_page(_status())
 
     assert "Not checked since the server started." in page
-    assert 'action="/quire-admin/probe"' in page
+    assert 'action="/quinio-admin/probe"' in page
     assert "llama3.2" in page
     assert "waits up to 120 seconds" in page
 
@@ -239,7 +243,7 @@ def test_render_page_shows_a_failed_probe_with_its_hint():
         "error": {
             "code": "provider_rejected",
             "message": "The AI provider does not know the configured model.",
-            "hint": "Check QUIRE_SERVER_AI_MODEL; for a local Ollama, run: ollama pull llama3.2",
+            "hint": "Check QUINIO_SERVER_AI_MODEL; for a local Ollama, run: ollama pull llama3.2",
             "provider_status": 404,
         },
     }
@@ -263,7 +267,7 @@ def test_render_page_flags_missing_migrations_and_disabled_ai():
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
-        ("environment", "The key comes from <code>QUIRE_SERVER_CATALOG_KEYS</code>"),
+        ("environment", "The key comes from <code>QUINIO_SERVER_CATALOG_KEYS</code>"),
         ("file", "Back that file up together with the database"),
         ("none", "Off: the server has no key"),
     ],

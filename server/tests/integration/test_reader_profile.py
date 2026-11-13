@@ -8,7 +8,7 @@ Covers:
  * `GET /ai/v1/profile` cache-only semantics: 404 missing, 200 present,
    200 even for opted-out callers (no opt-in gate on the read endpoint).
  * `POST /ai/v1/profile/refresh` daily cap follows
-   `QUIRE_SERVER_AI_PROFILE_REFRESH_DAILY_LIMIT`, with 0 turning it off.
+   `QUINIO_SERVER_AI_PROFILE_REFRESH_DAILY_LIMIT`, with 0 turning it off.
  * Terminal-state invariant: DB check constraint, push write path clears
    the opposite flag, push preserves percent on the abandon transition,
    pull defensive read drops `abandoned_at` when both are set on a
@@ -30,14 +30,14 @@ import pytest
 from sqlalchemy import inspect, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
-from quire_server.api.ai_schemas import (
+from quinio_server.api.ai_schemas import (
     AuthorCount,
     ReaderProfilePayload,
     ReaderStats,
 )
-from quire_server.core.ai.client import AIClient
-from quire_server.core.ai.service import _compute_reader_stats
-from quire_server.db.models import (
+from quinio_server.core.ai.client import AIClient
+from quinio_server.core.ai.service import _compute_reader_stats
+from quinio_server.db.models import (
     AIUsageDaily,
     BookInsight,
     BookTheme,
@@ -390,7 +390,7 @@ async def test_refresh_profile_returns_envelope_shape(client_factory, configure_
 
 
 # ---------------------------------------------------------------------------
-# Daily refresh cap follows QUIRE_SERVER_AI_PROFILE_REFRESH_DAILY_LIMIT
+# Daily refresh cap follows QUINIO_SERVER_AI_PROFILE_REFRESH_DAILY_LIMIT
 # ---------------------------------------------------------------------------
 
 
@@ -552,7 +552,7 @@ async def test_refresh_profile_offers_unread_works_by_top_authors(client_factory
 
 
 async def test_refresh_profile_skips_discovery_without_openlibrary(client_factory, app, session):
-    """``QUIRE_SERVER_AI_SOURCES`` without ``openlibrary`` keeps the profile
+    """``QUINIO_SERVER_AI_SOURCES`` without ``openlibrary`` keeps the profile
     off Open Library too, as it does card retrieval.
     """
     async with client_factory(
@@ -783,7 +783,7 @@ async def test_pull_progress_defensive_read_when_both_set(
     await session.commit()
 
     try:
-        caplog.set_level(logging.WARNING, logger="quire_server.api.progress")
+        caplog.set_level(logging.WARNING, logger="quinio_server.api.progress")
         async with AsyncClient(
             transport=ASGITransport(app=app_under_test), base_url="http://test"
         ) as c:

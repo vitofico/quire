@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Forward-only deploy migrator (PR-A).
 
-Reads QUIRE_SERVER_PROGRESS_ENABLED / QUIRE_SERVER_AI_ENABLED through the
+Reads QUINIO_SERVER_PROGRESS_ENABLED / QUINIO_SERVER_AI_ENABLED through the
 server's own settings (``read_modes``), then:
   1. Always upgrades the unlabeled backbone to its tip (e.g. 0004 today).
   2. Per enabled+materialized branch: runs `alembic upgrade <branch>@head`.
@@ -31,7 +31,7 @@ from alembic.config import Config
 from alembic.script import ScriptDirectory
 from pydantic import ValidationError
 
-from quire_server.config import get_settings
+from quinio_server.config import get_settings
 
 logging.basicConfig(level=logging.INFO, format="[migrate] %(message)s")
 logger = logging.getLogger("migrate")
@@ -110,7 +110,7 @@ def run_migrations(cfg: Config, *, progress_enabled: bool, ai_enabled: bool) -> 
 
     # Phase 0, task S-1: ``auth`` is foundational, not a feature. It carries
     # NativeAuth tables that must exist whether or not the deployment has
-    # ``QUIRE_SERVER_AUTH_BACKEND=native`` set, so a flip between backends
+    # ``QUINIO_SERVER_AUTH_BACKEND=native`` set, so a flip between backends
     # is config-only (no schema migration). Always upgrade when the label
     # exists.
     if "auth" in labels:

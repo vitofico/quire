@@ -8,7 +8,7 @@ import json
 import pytest
 from sqlalchemy import select
 
-from quire_server.db.models import AIGenerationLog, BookInsight
+from quinio_server.db.models import AIGenerationLog, BookInsight
 
 from .test_ai_auth_modes import _AUD, _ISS, _SECRET_1, _good_claims, _sign_token
 

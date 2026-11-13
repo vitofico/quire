@@ -10,8 +10,8 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from quire_server.config import get_settings
-from quire_server.db.models import AIGenerationLog, BookInsight
+from quinio_server.config import get_settings
+from quinio_server.db.models import AIGenerationLog, BookInsight
 
 from .deployment_shapes import assert_partial_schema
 
@@ -33,7 +33,7 @@ async def test_ai_only_lookup_without_progress_tables(
         "AI_MODEL": "ai-only-fixture",
         "AI_SOURCES": "",
     }.items():
-        monkeypatch.setenv(f"QUIRE_SERVER_{key}", value)
+        monkeypatch.setenv(f"QUINIO_SERVER_{key}", value)
     get_settings.cache_clear()
 
     model_calls = []

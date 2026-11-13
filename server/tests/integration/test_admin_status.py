@@ -15,12 +15,12 @@ import json
 import httpx
 import pytest
 
-from quire_server.core.ai.client import AIClient
+from quinio_server.core.ai.client import AIClient
 
-STATUS = "/quire-admin/v1/status"
-PROBE = "/quire-admin/v1/ai/probe"
-PAGE = "/quire-admin"
-PAGE_PROBE = "/quire-admin/probe"
+STATUS = "/quinio-admin/v1/status"
+PROBE = "/quinio-admin/v1/ai/probe"
+PAGE = "/quinio-admin"
+PAGE_PROBE = "/quinio-admin/probe"
 
 AI_ENV = {"ai_enabled": "true", "ai_base_url": "http://fake/v1", "ai_model": "test-model"}
 
@@ -111,7 +111,7 @@ async def test_a_user_outside_the_allowlist_is_refused(admin_client, basic_heade
         r = await client.get(STATUS, headers={"Authorization": basic_header("bob", "bobpass")})
 
     assert r.status_code == 403
-    assert "QUIRE_SERVER_ADMIN_USERS" in r.json()["detail"]
+    assert "QUINIO_SERVER_ADMIN_USERS" in r.json()["detail"]
 
 
 # ---------------------------------------------------------------------------
@@ -140,13 +140,13 @@ async def test_status_reports_what_the_server_runs_with(admin_client, alice):
         "progress_008",
     ]
     rows = {row["name"]: row for row in body["settings"]}
-    assert rows["QUIRE_SERVER_ADMIN_USERS"] == {
-        "name": "QUIRE_SERVER_ADMIN_USERS",
+    assert rows["QUINIO_SERVER_ADMIN_USERS"] == {
+        "name": "QUINIO_SERVER_ADMIN_USERS",
         "value": "Alice",
         "source": "set",
     }
-    assert rows["QUIRE_SERVER_AI_API_KEY"]["value"] == "***"
-    assert ":***@" in rows["QUIRE_SERVER_DATABASE_URL"]["value"]
+    assert rows["QUINIO_SERVER_AI_API_KEY"]["value"] == "***"
+    assert ":***@" in rows["QUINIO_SERVER_DATABASE_URL"]["value"]
 
 
 async def test_status_embeds_the_ai_health_snapshot(admin_client, alice):
@@ -207,7 +207,7 @@ async def test_probe_explains_a_provider_that_refuses(admin_client, app, alice):
     assert body["ok"] is False
     assert body["error"]["code"] == "provider_rejected"
     assert body["error"]["provider_status"] == 404
-    assert "QUIRE_SERVER_AI_MODEL" in body["error"]["hint"]
+    assert "QUINIO_SERVER_AI_MODEL" in body["error"]["hint"]
     health = status.json()["ai"]["health"]
     assert health["provider_reachable"] is False
     assert health["last_failure_class"] == "ProviderRejected"
@@ -224,7 +224,7 @@ async def test_probe_gives_up_at_the_configured_timeout(admin_client, app, alice
     assert body["ok"] is False
     assert body["error"]["code"] == "provider_timeout"
     assert body["elapsed_ms"] < 3000
-    assert "QUIRE_SERVER_AI_TIMEOUT_S" in body["error"]["hint"]
+    assert "QUINIO_SERVER_AI_TIMEOUT_S" in body["error"]["hint"]
     assert status.json()["ai"]["health"]["last_failure_class"] == "ProviderTimeout"
 
 
@@ -262,8 +262,21 @@ async def test_page_renders_the_status_for_an_admin(admin_client, alice):
     assert r.headers["content-security-policy"].startswith("default-src 'none'")
     assert r.headers["cache-control"] == "no-store"
     assert "Build <code>dev</code>" in r.text
-    assert 'action="/quire-admin/probe"' in r.text
+    assert 'action="/quinio-admin/probe"' in r.text
     assert "sk-test-secret" not in r.text
+
+
+async def test_page_still_answers_on_the_path_it_had_as_quire(admin_client, alice):
+    """A reverse proxy set up before the rename forwards only this path."""
+    async with admin_client(admin_users="alice", **AI_ENV) as client:
+        r = await client.get("/quire-admin", headers=alice)
+        status = await client.get("/quire-admin/v1/status", headers=alice)
+
+    assert r.status_code == 200
+    assert 'action="/quire-admin/probe"' in r.text
+    assert "/quinio-admin" not in r.text
+    assert "Path=/quire-admin" in r.headers["set-cookie"]
+    assert status.status_code == 200
 
 
 async def test_page_button_shows_the_probe_result(admin_client, app, alice):

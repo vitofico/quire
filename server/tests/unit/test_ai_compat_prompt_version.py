@@ -1,14 +1,14 @@
 """PR-ε / Lock #19 — unit tests for ``_resolve_prompt_version``.
 
-The helper lives in ``quire_server.core.ai._compat`` so importing it stays
+The helper lives in ``quinio_server.core.ai._compat`` so importing it stays
 inside the AI lazy-import boundary (coordinator §3.18). These tests do not
 need the database fixture.
 """
 
 from __future__ import annotations
 
-from quire_server.core.ai._compat import _resolve_prompt_version
-from quire_server.core.ai.prompts import PROMPT_VERSION
+from quinio_server.core.ai._compat import _resolve_prompt_version
+from quinio_server.core.ai.prompts import PROMPT_VERSION
 
 
 def test_resolve_prompt_version_legacy_default_uses_constant():

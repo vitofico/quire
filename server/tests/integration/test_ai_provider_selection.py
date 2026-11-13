@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from quire_server.core.ai.health_state import AiHealthState
+from quinio_server.core.ai.health_state import AiHealthState
 
 pytestmark = pytest.mark.requires_ai
 
@@ -90,14 +90,14 @@ async def test_provider_selection(client_factory, app, configure_ai, monkeypatch
 
 
 def test_provider_clones_share_limits_and_locks(monkeypatch):
-    from quire_server.config import get_settings
-    from quire_server.main import create_app
+    from quinio_server.config import get_settings
+    from quinio_server.main import create_app
 
-    monkeypatch.setenv("QUIRE_SERVER_AI_BASE_URL", "http://default/v1")
-    monkeypatch.setenv("QUIRE_SERVER_AI_MODEL", "haiku")
+    monkeypatch.setenv("QUINIO_SERVER_AI_BASE_URL", "http://default/v1")
+    monkeypatch.setenv("QUINIO_SERVER_AI_MODEL", "haiku")
     monkeypatch.setenv("TEST_OPENAI_KEY", "synthetic-provider-key")
     monkeypatch.setenv(
-        "QUIRE_SERVER_AI_PROVIDERS",
+        "QUINIO_SERVER_AI_PROVIDERS",
         json.dumps(
             [
                 {

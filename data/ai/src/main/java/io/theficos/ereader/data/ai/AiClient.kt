@@ -25,7 +25,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 
 /**
- * REST client for the AI endpoints on quire-server.
+ * REST client for the AI endpoints on quinio-server.
  *
  * Auth: relies on the OkHttpClient already having AccountAuthInterceptor wired
  * (the same one used by :data:sync). The interceptor emits Basic or Bearer
@@ -379,7 +379,7 @@ class AiClient(
     }
 
     companion object {
-        /** Server default for QUIRE_SERVER_AI_TIMEOUT_S, assumed when the server does not advertise one. */
+        /** Server default for QUINIO_SERVER_AI_TIMEOUT_S, assumed when the server does not advertise one. */
         const val DEFAULT_GENERATION_TIMEOUT_S = 120
 
         /** A details record key: a SHA-256 in hex. */

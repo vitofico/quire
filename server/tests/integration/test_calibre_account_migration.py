@@ -6,10 +6,10 @@ import httpx
 import pytest
 from sqlalchemy import select, text
 
-from quire_server.api.calibre_migration import MigrationError, provision
-from quire_server.core.auth import CalibreAuthValidator
-from quire_server.core.auth_backend import CalibreWebBasicAuth
-from quire_server.db.models import CalibreAccountBinding, LibraryItem
+from quinio_server.api.calibre_migration import MigrationError, provision
+from quinio_server.core.auth import CalibreAuthValidator
+from quinio_server.core.auth_backend import CalibreWebBasicAuth
+from quinio_server.db.models import CalibreAccountBinding, LibraryItem
 
 PASSWORD = "fixture-new-password"
 SERVICE = "fixture-service-token-32-characters"
@@ -28,8 +28,8 @@ async def test_existing_data_survives_binding_and_basic_cannot_reclaim_scope(
     client_factory, app, session, cwa_transport, basic_header, monkeypatch
 ):
     origin = "https://quire.example.test"
-    monkeypatch.setenv("QUIRE_IDENTITY_PUBLIC_URL", origin)
-    monkeypatch.setenv("QUIRE_IDENTITY_SERVICE_TOKEN", SERVICE)
+    monkeypatch.setenv("QUINIO_IDENTITY_PUBLIC_URL", origin)
+    monkeypatch.setenv("QUINIO_IDENTITY_SERVICE_TOKEN", SERVICE)
     async with (
         client_factory(
             auth_backend="transition",

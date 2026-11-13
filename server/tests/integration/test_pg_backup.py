@@ -8,7 +8,7 @@ from sqlalchemy import select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from quire_server.db.models import Document, NativeSession, NativeUser
+from quinio_server.db.models import Document, NativeSession, NativeUser
 from scripts import pg_backup
 from scripts.migrate import run_migrations
 

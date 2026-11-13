@@ -34,7 +34,7 @@ import io.theficos.quire.R
  * monetization spec:
  *
  *   1. **Connect to my server** — primary action. Goes to [ConnectServerScreen],
- *      which auto-detects calibre-web vs `quire_server` Native auth.
+ *      which auto-detects calibre-web vs `quinio_server` Native auth.
  *   2. **Sign in to Quinio Cloud** — secondary. Quinio Cloud is not built yet
  *      so this leads to a "coming soon" placeholder.
  *   3. **Skip — use offline only** — small text link at the bottom. Persists

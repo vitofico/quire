@@ -152,11 +152,11 @@ async def test_concurrent_principals_guessed_id_and_read_only(app_under_test, se
 async def test_native_bearer_cookie_rejection_and_revocation(
     managed_app_factory, monkeypatch, postgres_url, session
 ):
-    from quire_server.config import get_settings
+    from quinio_server.config import get_settings
 
-    monkeypatch.setenv("QUIRE_SERVER_AUTH_BACKEND", "native")
-    monkeypatch.setenv("QUIRE_SERVER_AI_ENABLED", "false")
-    monkeypatch.setenv("QUIRE_SERVER_DATABASE_URL", postgres_url)
+    monkeypatch.setenv("QUINIO_SERVER_AUTH_BACKEND", "native")
+    monkeypatch.setenv("QUINIO_SERVER_AI_ENABLED", "false")
+    monkeypatch.setenv("QUINIO_SERVER_DATABASE_URL", postgres_url)
     get_settings.cache_clear()
     app = managed_app_factory()
     backend = app.state.auth_backend
@@ -175,7 +175,7 @@ async def test_native_bearer_cookie_rejection_and_revocation(
             client.cookies.set("quire-session", token)
             assert (await client.get("/mcp")).status_code == 401
             assert (await client.post("/mcp", json={})).status_code in {401, 403}
-            from quire_server.core.native_auth import hash_session_token
+            from quinio_server.core.native_auth import hash_session_token
 
             await backend.revoke(hash_session_token(token))
             client.headers["authorization"] = f"Bearer {token}"
@@ -207,7 +207,7 @@ async def test_transport_security_stateless_replay_and_body_limit(app_under_test
 
 
 async def test_cancelled_sdk_call_cleans_up_request(app_under_test, monkeypatch, session):
-    from quire_server import mcp
+    from quinio_server import mcp
 
     started, finished = asyncio.Event(), asyncio.Event()
 
@@ -262,7 +262,7 @@ async def shelve(app, content_hash, title, metadata_id=None, **progress):
 
 @pytest.mark.requires_ai
 async def test_books_library_batches_and_details(app_under_test, session):
-    from quire_server.db.models import BookDetails, BookDetailsReader
+    from quinio_server.db.models import BookDetails, BookDetailsReader
 
     doc = {"metadata_id": None, "content_hash": "dune-file", "identity_hash_version": 1}
     older = highlight(document=doc, text="Fear is the mind-killer.", comment="my note")

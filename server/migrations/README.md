@@ -121,10 +121,10 @@ The container entrypoint runs `python /app/scripts/migrate.py`, not
 
 1. Always upgrades the unlabeled backbone (today: `0004`).
 2. Upgrades the foundational `auth`, `catalogs` and `convert` branches when present.
-3. For each enabled+materialized feature branch (per `QUIRE_SERVER_PROGRESS_ENABLED` and
-   `QUIRE_SERVER_AI_ENABLED`), runs `alembic upgrade <branch>@head`.
+3. For each enabled+materialized feature branch (per `QUINIO_SERVER_PROGRESS_ENABLED` and
+   `QUINIO_SERVER_AI_ENABLED`), runs `alembic upgrade <branch>@head`.
 
-So a sync-only deploy with `QUIRE_SERVER_AI_ENABLED=false` never advances the
+So a sync-only deploy with `QUINIO_SERVER_AI_ENABLED=false` never advances the
 DB past `0004` on the AI side, regardless of what ai migrations exist in the
 script directory.
 

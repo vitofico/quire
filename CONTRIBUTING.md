@@ -11,7 +11,7 @@ project; please read this before opening a PR.
 - **No telemetry, ever.** Crash reporting, usage analytics, performance
   pingbacks — all out of scope.
 - **One credential.** The architecture relies on calibre-web Basic auth
-  end-to-end for anything that touches quire-server. PRs that add a second
+  end-to-end for anything that touches quinio-server. PRs that add a second
   IdP for the sync server should open a discussion first. Generic OPDS
   catalogs (issue #101) are the deliberate exception: they authenticate
   however their server does, and in exchange they get no server-backed
@@ -97,7 +97,7 @@ Common gitmoji used here: `:sparkles:` (feat), `:bug:` (fix),
 
 ## Identity rules — Kotlin / Python parity
 
-`core/identity` (Kotlin) and `server/quire_server/core/identity.py`
+`core/identity` (Kotlin) and `server/quinio_server/core/identity.py`
 implement the same normalization. They share fixtures (`core/identity/
 src/test/resources/identity/`). **If you change one, change the other
 in the same PR**, and update the fixtures.
@@ -144,9 +144,9 @@ in the same PR**, and update the fixtures.
 When bumping any cache-key dimension, move all three forward in the same
 PR (or document why one was skipped):
 
-- **`quire_server/core/ai/prompts.py::PROMPT_VERSION`** — string. Currently
+- **`quinio_server/core/ai/prompts.py::PROMPT_VERSION`** — string. Currently
   `"4"` (PR3, 2026-05-17). Bump when prompt bytes change.
-- **`quire_server/api/ai_schemas.py::BookInsightPayload.schema_version`** —
+- **`quinio_server/api/ai_schemas.py::BookInsightPayload.schema_version`** —
   int. Currently `3` (PR3). Bump when payload shape changes.
 - **Android Room schema version** in
   `data/local/src/main/java/io/theficos/ereader/data/local/db/EReaderDatabase.kt`

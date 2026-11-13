@@ -4,9 +4,9 @@ import argparse
 import asyncio
 import getpass
 
-from quire_server.config import get_settings
-from quire_server.core.auth_backend import NativeAuth
-from quire_server.db.session import make_engine, make_session_factory
+from quinio_server.config import get_settings
+from quinio_server.core.auth_backend import NativeAuth
+from quinio_server.db.session import make_engine, make_session_factory
 
 
 async def create(email, password):

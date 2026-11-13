@@ -448,7 +448,7 @@ class LibraryViewModelTest {
         store.useCatalog(AccountCredentials.OpdsOnly("https://feed.example/opds"))
         val restoreVm = vmWith(store)
         restoreVm.canRestore.test {
-            // An OPDS catalog has no quire-server behind it, so the restore
+            // An OPDS catalog has no quinio-server behind it, so the restore
             // prompt it would gate could only ever fail. See issue #101.
             assertThat(awaitItem()).isFalse()
             advanceUntilIdle()

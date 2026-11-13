@@ -10,10 +10,10 @@ import pytest
 from PIL import Image
 from sqlalchemy import select
 
-from quire_server.core.ai.client import AIClient
-from quire_server.core.ai.retrieval import OpenLibraryBook, Retriever
-from quire_server.core.ai.service import InsightOrchestrator
-from quire_server.db.models import AIGenerationLog, AIUsageDaily, BookDetails
+from quinio_server.core.ai.client import AIClient
+from quinio_server.core.ai.retrieval import OpenLibraryBook, Retriever
+from quinio_server.core.ai.service import InsightOrchestrator
+from quinio_server.db.models import AIGenerationLog, AIUsageDaily, BookDetails
 
 pytestmark = pytest.mark.requires_ai
 

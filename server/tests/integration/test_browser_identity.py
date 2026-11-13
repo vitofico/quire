@@ -11,7 +11,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from sqlalchemy import select, text
 
-from quire_server.db.models import Highlight, HighlightSyncState, LibraryItem, NativeUser
+from quinio_server.db.models import Highlight, HighlightSyncState, LibraryItem, NativeUser
 
 PASSWORD = "synthetic-password"  # pragma: allowlist secret
 SECOND_PASSWORD = "second-password"  # pragma: allowlist secret
@@ -21,11 +21,11 @@ SERVICE = "synthetic-account-service-token-00000000"
 
 
 def configure(monkeypatch, **values):
-    monkeypatch.setenv("QUIRE_IDENTITY_PUBLIC_URL", ORIGIN)
-    monkeypatch.setenv("QUIRE_SERVER_WEB_NATIVE_AUTH_ENABLED", "true")
-    monkeypatch.setenv("QUIRE_IDENTITY_SERVICE_TOKEN", SERVICE)
+    monkeypatch.setenv("QUINIO_IDENTITY_PUBLIC_URL", ORIGIN)
+    monkeypatch.setenv("QUINIO_SERVER_WEB_NATIVE_AUTH_ENABLED", "true")
+    monkeypatch.setenv("QUINIO_IDENTITY_SERVICE_TOKEN", SERVICE)
     for key, value in values.items():
-        monkeypatch.setenv("QUIRE_IDENTITY_" + key.upper(), value)
+        monkeypatch.setenv("QUINIO_IDENTITY_" + key.upper(), value)
 
 
 async def signin(client, app, email="synthetic-browser@example.test"):
@@ -135,7 +135,7 @@ async def test_browser_identity_binding_and_shared_session(
         second = (await client.get("/auth/v1/me")).json()
         assert second["user"]["id"] == response.json()["account_id"]
         headers = {
-            "X-Quire-Account": first["user"]["id"].encode().hex(),
+            "X-Quinio-Account": first["user"]["id"].encode().hex(),
             "Origin": ORIGIN,
             "X-CSRF-Token": second["csrf_token"],
         }
@@ -259,7 +259,7 @@ async def test_oidc_callback_issuer_subject_mapping_and_replay(
                 query = parse_qs(urlsplit(start.headers["location"]).query)
                 assert query["prompt"] == ["login"] and query["max_age"] == ["0"]
                 nonce[0] = query["nonce"][0]
-                from quire_server.core.native_auth import hash_session_token
+                from quinio_server.core.native_auth import hash_session_token
 
                 digest = hash_session_token(client.cookies.get("__Host-quire-session"))
                 if scenario in {"revoked", "expired"}:
@@ -349,7 +349,7 @@ async def private_rows(session, account):
 
 
 async def test_purge_accounts_for_every_account_keyed_table(session):
-    from quire_server.api.account_lifecycle import PRIVATE
+    from quinio_server.api.account_lifecycle import PRIVATE
 
     tables = set(
         await session.scalars(
@@ -645,7 +645,7 @@ async def test_deletion_proof_requires_password_and_same_live_session_once(
         assert (await client.post(consumed, headers=csrf, json={"proof": proof})).status_code == 401
 
 
-@pytest.mark.parametrize("endpoint", ["/quire-admin/probe", "/quire-admin/settings"])
+@pytest.mark.parametrize("endpoint", ["/quinio-admin/probe", "/quinio-admin/settings"])
 async def test_native_admin_forms_require_same_origin_csrf(
     client_factory, app, monkeypatch, session, endpoint
 ):
@@ -657,7 +657,7 @@ async def test_native_admin_forms_require_same_origin_csrf(
     ) as client:
         me, _ = await signin(client, app)
         app.state.admin_users = {me["user"]["id"].lower()}
-        page = await client.get("/quire-admin")
+        page = await client.get("/quinio-admin")
         assert page.status_code == 200
         fields = re.findall(r'name="csrf_token" value="([^"]+)"', page.text)
         # Probe, save, and the separate reset form all carry the browser proof.

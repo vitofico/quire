@@ -1,4 +1,4 @@
-from quire_server.core.affinity import (
+from quinio_server.core.affinity import (
     AFFINITY_VERSION,
     normalize_author,
     normalize_series,

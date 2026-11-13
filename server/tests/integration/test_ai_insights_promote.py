@@ -18,7 +18,7 @@ import logging
 import pytest
 from sqlalchemy import func, select
 
-from quire_server.db.models import (
+from quinio_server.db.models import (
     AIGenerationLog,
     BookInsight,
     BookTheme,
@@ -378,7 +378,7 @@ async def test_promote_not_opted_in_returns_409_ai_not_opted_in(
 
 async def test_promote_rate_limit(client_factory, configure_ai, app, session, monkeypatch):
     """101st call hits the daily limit and returns 429 with Retry-After."""
-    monkeypatch.setenv("QUIRE_SERVER_AI_PROMOTE_DAILY_LIMIT", "2")
+    monkeypatch.setenv("QUINIO_SERVER_AI_PROMOTE_DAILY_LIMIT", "2")
     async with client_factory(
         ai_enabled=True,
         ai_base_url="http://x",
@@ -436,7 +436,7 @@ async def test_promote_emits_stdout_audit_and_db_row(
         # Snapshot ai_generation_log BEFORE the promote so we can assert on the
         # delta (other ops emit their own rows).
         pre = set((await session.execute(select(AIGenerationLog.id))).scalars().all())
-        with caplog.at_level(logging.INFO, logger="quire_server.core.ai.service"):
+        with caplog.at_level(logging.INFO, logger="quinio_server.core.ai.service"):
             r = await client.post(
                 "/ai/v1/insights/promote",
                 headers=_basic_header("alice"),

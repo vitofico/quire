@@ -29,16 +29,16 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from quire_server.api.ai_schemas import DocumentIdentity, MetadataBundle
-from quire_server.core.ai.identity import (
+from quinio_server.api.ai_schemas import DocumentIdentity, MetadataBundle
+from quinio_server.core.ai.identity import (
     CanonicalIdentity,
     register_alias,
 )
-from quire_server.core.ai.service import (
+from quinio_server.core.ai.service import (
     IdentityUnresolvable,
     InsightOrchestrator,
 )
-from quire_server.db.models import BookInsight, InsightIdentityAlias
+from quinio_server.db.models import BookInsight, InsightIdentityAlias
 
 # ---- Fakes (mirror of test_ai_service.py) ----------------------------------
 
