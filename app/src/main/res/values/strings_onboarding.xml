@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="onboarding_quire_cloud_is_coming_soon">"Quire Cloud is coming soon"</string>
-    <string name="onboarding_we_re_not_ready_to_take_cloud">"We\'re not ready to take cloud sign-ups yet. For now, you can connect to a self-hosted calibre-web or quire_server, or use Quire entirely offline."</string>
-    <string name="onboarding_paste_the_url_of_your_calibre_web">"Paste the URL of your calibre-web or Quire server. We\'ll figure out which one it is."</string>
+    <string name="onboarding_quire_cloud_is_coming_soon">"Quinio Cloud is coming soon"</string>
+    <string name="onboarding_we_re_not_ready_to_take_cloud">"We\'re not ready to take cloud sign-ups yet. For now, you can connect to a self-hosted calibre-web or quire_server, or use Quinio entirely offline."</string>
+    <string name="onboarding_paste_the_url_of_your_calibre_web">"Paste the URL of your calibre-web or Quinio server. We\'ll figure out which one it is."</string>
     <string name="onboarding_we_couldn_t_recognize_that_server">"We couldn\'t recognize that server"</string>
     <string name="onboarding_check_the_url_including_any_subpath_and">"Check the URL (including any subpath) and try again."</string>
-    <string name="onboarding_quire_can_browse_download_and_read_from">"Quire can browse, download and read from this catalog, and it will remember your place on this device."</string>
-    <string name="onboarding_reading_progress_won_t_sync_between_devices">"Reading progress won\'t sync between devices, and the AI features stay off: both of those need a Quire server, which this catalog doesn\'t provide."</string>
+    <string name="onboarding_quire_can_browse_download_and_read_from">"Quinio can browse, download and read from this catalog, and it will remember your place on this device."</string>
+    <string name="onboarding_reading_progress_won_t_sync_between_devices">"Reading progress won\'t sync between devices, and the AI features stay off: both of those need a Quinio server, which this catalog doesn\'t provide."</string>
     <string name="onboarding_if_this_is_a_calibre_web_server">"If this is a calibre-web server, go back and enter its address instead of the feed URL, and you\'ll get sync too."</string>
     <string name="onboarding_this_catalog_asked_for_a_username_and">"This catalog asked for a username and password."</string>
     <string name="onboarding_two_account_types_detected">"Two account types detected"</string>
-    <string name="onboarding_this_url_looks_like_both_a_calibre">"This URL looks like both a calibre-web and a Quire server. Which account do you want to use?"</string>
+    <string name="onboarding_this_url_looks_like_both_a_calibre">"This URL looks like both a calibre-web and a Quinio server. Which account do you want to use?"</string>
     <string name="onboarding_calibre_web_username_password">"calibre-web (username + password)"</string>
-    <string name="onboarding_quire_server_email_password">"Quire server (email + password)"</string>
-    <string name="onboarding_that_url_answered_but_it_isn_t">"That URL answered, but it isn\'t an OPDS catalog with anything Quire can show."</string>
+    <string name="onboarding_quire_server_email_password">"Quinio server (email + password)"</string>
+    <string name="onboarding_that_url_answered_but_it_isn_t">"That URL answered, but it isn\'t an OPDS catalog with anything Quinio can show."</string>
     <string name="onboarding_the_catalog_rejected_those_credentials">"The catalog rejected those credentials."</string>
     <string name="onboarding_server_error_try_again_later">"Server error %1$s. Try again later."</string>
     <string name="onboarding_unexpected_response_from_the_catalog">"Unexpected response %1$s from the catalog."</string>
@@ -31,7 +31,7 @@
     <string name="onboarding_the_server_redirected_us_somewhere_unexpected_try">"The server redirected us somewhere unexpected. Try the redirect\'s final URL directly."</string>
     <string name="onboarding_couldn_t_reach_the_server">"Couldn\'t reach the server: %1$s"</string>
     <string name="onboarding_how_would_you_like_to_read">"How would you like to read?"</string>
-    <string name="onboarding_skip_and_use_quire_offline_only">"Skip and use Quire offline only"</string>
+    <string name="onboarding_skip_and_use_quire_offline_only">"Skip and use Quinio offline only"</string>
     <string name="onboarding_pairing_help">"Or open your server account in a browser, choose Connect a phone, and paste its one-use ticket here."</string>
     <string name="onboarding_pairing_ticket">"One-use pairing ticket"</string>
     <string name="onboarding_connect_phone">"Connect phone"</string>

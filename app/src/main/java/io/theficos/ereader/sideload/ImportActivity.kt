@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
  *
  * Manifest config: `taskAffinity=""` + `excludeFromRecents="true"` keeps the
  * import flow out of the user's MainActivity task stack and out of recents,
- * so a user who shared a book from another app doesn't end up with Quire
+ * so a user who shared a book from another app doesn't end up with Quinio
  * sitting in their multitasker switcher.
  *
  * UI: deliberately minimal — a toast on completion. Spec forbids any

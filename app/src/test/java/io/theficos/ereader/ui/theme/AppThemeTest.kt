@@ -30,7 +30,7 @@ class AppThemeTest {
         }
     }
 
-    @Test fun `the defaults are Quire's own palettes, following the system`() {
+    @Test fun `the defaults are Quinio's own palettes, following the system`() {
         assertThat(AppTheme()).isEqualTo(AppTheme(ThemeMode.SYSTEM, Palette.PAPER, Palette.INK))
     }
 

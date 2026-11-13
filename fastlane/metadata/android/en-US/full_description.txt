@@ -1,9 +1,11 @@
-Quire is a native Android EPUB reader for people who self-host
+Quinio is a native Android EPUB reader for people who self-host
 calibre-web.
+
+Formerly known as Quire.
 
 It browses your library over OPDS, downloads books on demand, renders
 them with Readium, and syncs reading progress (and later bookmarks) to
-a small companion server you run yourself (Quire Server, included).
+a small companion server you run yourself (Quinio Server, included).
 
 Features:
 - OPDS catalog browsing and search
@@ -20,9 +22,9 @@ Privacy:
 Source code, server, and documentation:
 https://github.com/vitofico/quire
 
-Optional AI features (off by default): when your Quire Server administrator
+Optional AI features (off by default): when your Quinio Server administrator
 configures an AI endpoint (such as a self-hosted Ollama or a third-party
-provider) and you opt in from Settings, Quire shows generated book
+provider) and you opt in from Settings, Quinio shows generated book
 insights — author, summary, series, themes, craft notes, comparative
 anchors, curiosities about the book and its author, and book-club style
 discussion prompts — grounded with

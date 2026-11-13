@@ -39,7 +39,7 @@ async def sdk_client(app, authorization):
         async with streamable_http_client("http://localhost/mcp", http_client=client) as streams:
             async with ClientSession(*streams) as session:
                 initialized = await session.initialize()
-                assert initialized.server_info.name == "Quire highlights"
+                assert initialized.server_info.name == "Quinio highlights"
                 yield session, client
 
 

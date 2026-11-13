@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Quire's source/APK identity and write deterministic release records."""
+"""Validate Quinio's source/APK identity and write deterministic release records."""
 
 import argparse
 import datetime

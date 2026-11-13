@@ -135,7 +135,7 @@ android {
         debug {
             isMinifyEnabled = false
             // Distinct package + label so a debug build installs side-by-side
-            // with a signed release "Quire" instead of failing on signature
+            // with a signed release "Quinio" instead of failing on signature
             // mismatch. Debug-only; release is unaffected.
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"

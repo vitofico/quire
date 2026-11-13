@@ -127,7 +127,7 @@ class AndroidReleaseTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             def git(*args):
-                return subprocess.run(["git", "-c", "user.name=Quire test", "-c", "user.email=test@example.test", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args], cwd=root, check=True, capture_output=True)
+                return subprocess.run(["git", "-c", "user.name=Quinio test", "-c", "user.email=test@example.test", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args], cwd=root, check=True, capture_output=True)
             git("init", "-q")
             (root / "gradle.properties").write_text(properties())
             (root / ".gitignore").write_text("/build/\n")

@@ -1,6 +1,6 @@
-# Quire Server
+# Quinio Server
 
-Quire sync server. FastAPI + Postgres. Source of truth for synced reading state.
+Quinio sync server. FastAPI + Postgres. Source of truth for synced reading state.
 The Android reader’s memory bookmarks and optional notes remain device-local;
 progress sync, highlight sync and the read-only APIs below do not receive them.
 
@@ -128,7 +128,7 @@ fixture is `tests/fixtures/highlight-sync.json`.
 
 ### Read-only Agent/MCP access
 
-Quire Server exposes a remote Streamable HTTP MCP endpoint at `/mcp` and
+Quinio Server exposes a remote Streamable HTTP MCP endpoint at `/mcp` and
 read-only REST queries at `/agent/v1/highlights`. Clients can list, search and
 retrieve their own stored, synced highlights with book attribution. They cannot
 read device-local memory bookmarks or their notes. Both surfaces follow
@@ -139,7 +139,7 @@ in `.env`, restart the server, and configure a header-capable MCP client with
 `https://books.example.com/mcp` and its existing Basic or native Bearer
 Authorization header. No OAuth discovery or browser-cookie login is provided
 by this MCP endpoint. The reference Caddy routes are included; other reverse
-proxies must forward `/mcp` and `/agent/*` to Quire Server with Host preserved.
+proxies must forward `/mcp` and `/agent/*` to Quinio Server with Host preserved.
 
 See [Agent and MCP access](../docs/agent-access.md) for authentication, tools,
 preview limits, pagination and REST examples.
@@ -182,8 +182,8 @@ quire-server listens on `${QUIRE_SERVER_PORT:-8000}`. Every `QUIRE_SERVER_*`
 line in `.env` reaches the server, including the AI provider block, so the
 minimal compose supports every deploy mode. The exception is
 `QUIRE_SERVER_DATABASE_URL`, pinned by the compose file to the bundled
-Postgres; edit the compose file to use an external database. Point Quire's
-"sync URL" at it and Quire's "OPDS URL" at your existing calibre-web. Two
+Postgres; edit the compose file to use an external database. Point Quinio's
+"sync URL" at it and Quinio's "OPDS URL" at your existing calibre-web. Two
 URLs to configure in the app; you handle TLS yourself if exposing to the
 internet.
 
@@ -415,7 +415,7 @@ If you want a cleaner 404 surface, drop the `/ai/*` token from the
 Caddyfile's `@quire` matcher so those paths fall through to
 calibre-web (which also 404s — same outcome, different actor).
 
-**AI only** (future hosted Quire Cloud AI — no calibre-web in the
+**AI only** (future hosted Quinio Cloud AI — no calibre-web in the
 stack). The full edit set for `docker-compose.full.yml` + `caddy/Caddyfile`:
 
 1. Delete the entire `calibre-web:` service block.
@@ -734,8 +734,8 @@ schema and the load-bearing DISTINCT-ON CTE rationale.
 
 ## License
 
-Quire Server is licensed under the GNU Affero General Public License,
+Quinio Server is licensed under the GNU Affero General Public License,
 version 3 only ([`LICENSE`](LICENSE)). If you run a modified version as a
 network service, the AGPL requires you to offer its users the corresponding
-source. The Quire Android app is licensed separately under Apache-2.0 (see
+source. The Quinio Android app is licensed separately under Apache-2.0 (see
 the [root `LICENSE`](../LICENSE)).

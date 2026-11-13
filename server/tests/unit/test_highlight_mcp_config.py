@@ -70,7 +70,7 @@ async def test_remote_origin_and_no_sdk_tracing(monkeypatch):
     from quire_server.mcp import mount_highlight_mcp
 
     def forbidden_span(*args, **kwargs):
-        raise AssertionError("Quire must not create telemetry spans")
+        raise AssertionError("Quinio must not create telemetry spans")
 
     monkeypatch.setattr(_otel, "otel_span", forbidden_span)
 

@@ -3,7 +3,7 @@ package io.theficos.ereader.auth
 import java.security.MessageDigest
 
 /**
- * Configured Quire service and catalog credentials.
+ * Configured Quinio service and catalog credentials.
  *
  * Three concrete shapes:
  * - [Basic]: `username` + `password` (calibre-web style). Emits
@@ -54,7 +54,7 @@ sealed class AccountCredentials {
     }
 
     /**
-     * NativeAuth (`quire_server` / Quire Cloud) bearer-token credentials.
+     * NativeAuth (`quire_server` / Quinio Cloud) bearer-token credentials.
      *
      * [expiresAtEpochMs] is the absolute expiry of the session token, in
      * Unix epoch milliseconds, as reported by the server's

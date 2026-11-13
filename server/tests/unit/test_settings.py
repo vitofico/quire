@@ -246,7 +246,7 @@ def test_config_warnings_both_modes_off():
 # --- AI retrieval source names ----------------------------------------------
 
 UNKNOWN_SOURCE_WARNING = (
-    "QUIRE_SERVER_AI_SOURCES contains a name Quire does not recognise, so that name is "
+    "QUIRE_SERVER_AI_SOURCES contains a name Quinio does not recognise, so that name is "
     "ignored; the known names are wikipedia and openlibrary"
 )
 

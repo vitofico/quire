@@ -11,7 +11,7 @@ import org.readium.r2.shared.ExperimentalReadiumApi
 private const val READER_FONTS_DIR = "fonts"
 
 /**
- * One font file Quire bundles for the reader.
+ * One font file Quinio bundles for the reader.
  *
  * [weights] is the span of `font-weight` the file answers for: the whole axis of a variable font,
  * which draws regular through bold from one file, or the single weight of a static one.
@@ -36,7 +36,7 @@ internal fun staticFaces(name: String): List<BundledFontFace> = listOf(
 
 /**
  * OpenDyslexic's italic, bold and bold italic. The regular face ships inside Readium, which
- * declares it under the same family name after Quire's faces; a regular declared here would lose
+ * declares it under the same family name after Quinio's faces; a regular declared here would lose
  * to it and never be drawn.
  *
  * These are the 2.001 files that match Readium's regular. OpenDyslexic 3, the maintained release,

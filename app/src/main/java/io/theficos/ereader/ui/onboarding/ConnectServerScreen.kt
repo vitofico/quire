@@ -664,7 +664,7 @@ private fun ConnectServerScreenCalibrePreview() {
     }
 }
 
-@Preview(showBackground = true, name = "Result — Quire server")
+@Preview(showBackground = true, name = "Result — Quinio server")
 @Composable
 private fun ConnectServerScreenBearerPreview() {
     QuireTheme {

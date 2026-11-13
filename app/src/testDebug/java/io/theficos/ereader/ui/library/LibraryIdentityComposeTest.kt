@@ -27,14 +27,15 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], application = android.app.Application::class)
+// A 360dp phone: without the qualifier Robolectric lays out at 320dp and clips the 328dp header below.
+@Config(sdk = [33], application = android.app.Application::class, qualifiers = "w360dp-h640dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class LibraryIdentityComposeTest {
     @get:Rule val composeRule = createComposeRule()
 
     @Test fun normalPhoneKeepsTitleAndFiveActionsOnOneRow() {
         header(fontScale = 1f)
-        val title = composeRule.onNodeWithText("Quire").fetchSemanticsNode().boundsInRoot
+        val title = composeRule.onNodeWithText("Quinio").fetchSemanticsNode().boundsInRoot
         val first = composeRule.onNodeWithTag("action0").fetchSemanticsNode().boundsInRoot
         assertThat(title.right).isAtMost(first.left)
         assertThat(title.center.y).isWithin(1f).of(first.center.y)
@@ -43,7 +44,7 @@ class LibraryIdentityComposeTest {
 
     @Test fun largeTextMovesActionsBelowTitleWithoutShrinkingTargets() {
         header(fontScale = 2f)
-        val title = composeRule.onNodeWithText("Quire").fetchSemanticsNode().boundsInRoot
+        val title = composeRule.onNodeWithText("Quinio").fetchSemanticsNode().boundsInRoot
         val first = composeRule.onNodeWithTag("action0").fetchSemanticsNode().boundsInRoot
         assertThat(title.bottom).isAtMost(first.top)
         assertActionsFit()

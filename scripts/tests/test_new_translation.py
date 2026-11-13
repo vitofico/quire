@@ -20,7 +20,7 @@ class NewTranslationTest(unittest.TestCase):
         self.defaults.mkdir(parents=True)
         (self.defaults / "strings.xml").write_text(
             '<resources><!-- A label --><string name="title">Title</string>'
-            '<string name="brand" translatable="false">Quire</string>'
+            '<string name="brand" translatable="false">Quinio</string>'
             '<plurals name="books"><item quantity="one">%d book</item>'
             '<item quantity="other">%d books</item></plurals></resources>'
         )

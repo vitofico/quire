@@ -41,7 +41,7 @@ class ReaderThemeTest {
     }
 
     @Test fun `every theme knows the colour its page is painted`() {
-        // Quire paints the reader's margins itself (issue #97), in this colour, so it has to be
+        // Quinio paints the reader's margins itself (issue #97), in this colour, so it has to be
         // the one the page ends up being. For the three native schemes that is Readium's own
         // value, copied by hand — this is where a Readium upgrade that repaints a theme surfaces,
         // instead of as a mismatched band above and below the text.

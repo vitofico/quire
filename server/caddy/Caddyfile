@@ -1,4 +1,4 @@
-# Quire reference Caddyfile (full-stack compose).
+# Quinio reference Caddyfile (full-stack compose).
 #
 # Path-based routing puts quire-server's `/sync/*`, `/library/*`, `/catalogs/*`, `/ai/*`,
 # `/agent/*`, `/mcp`, `/quire`, `/quire-admin`, `/health`, and `/readyz` in front of calibre-web, with

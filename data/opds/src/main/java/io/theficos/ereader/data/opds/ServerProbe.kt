@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLException
 
 /**
- * Detects what kind of Quire-compatible server lives behind a base URL.
+ * Detects what kind of Quinio-compatible server lives behind a base URL.
  *
  * Phase 0 task A-2 — the first-launch onboarding flow probes the server the
  * user enters and routes them to the right credential-entry shape:
@@ -323,7 +323,7 @@ class ServerProbe(
 
     companion object {
         const val DEFAULT_PER_REQUEST_TIMEOUT_MS = 5_000L
-        const val USER_AGENT = "QuireAndroid/probe"
+        const val USER_AGENT = "QuinioAndroid/probe"
         const val SNIFF_BYTES = 256L * 1024
         const val ATOM_NS = "http://www.w3.org/2005/Atom"
 

@@ -12,7 +12,7 @@ two implementations:
 * ``CalibreWebBasicAuth`` — wraps the existing :class:`CalibreAuthValidator`.
   Default in OSS. Emits ``user_id`` as the lowercase CWA username (preserved
   byte-for-byte from the pre-refactor behavior).
-* ``NativeAuth`` — email/password + opaque session tokens. Used by Quire
+* ``NativeAuth`` — email/password + opaque session tokens. Used by Quinio
   Cloud. Emits ``user_id`` as ``"native:<users.id>"`` so user-scoped storage
   rows do not collide with the CalibreWeb namespace.
 

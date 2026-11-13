@@ -3,9 +3,9 @@ package io.theficos.ereader.auth
 /**
  * Authentication scheme tag attached to a configured account.
  *
- * - [BASIC]: HTTP Basic against a calibre-web instance (the original Quire path).
+ * - [BASIC]: HTTP Basic against a calibre-web instance (the original Quinio path).
  * - [BEARER]: bearer-token auth against a `quire_server` deployment running
- *   NativeAuth (the upcoming Quire Cloud / Native-auth self-host path).
+ *   NativeAuth (the upcoming Quinio Cloud / Native-auth self-host path).
  * - [OPDS]: a plain OPDS 1.x catalog at an arbitrary URL, with optional HTTP
  *   Basic credentials. Reader-only: there is no quire-server behind it, so
  *   sync, the library mirror and AI are unavailable. See issue #101.

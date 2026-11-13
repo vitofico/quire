@@ -17,7 +17,7 @@ import org.readium.r2.navigator.epub.EpubNavigatorFragment
 internal data class ReaderWebViewCandidate<T>(val view: T, val url: String?)
 data class VerifiedReaderScript(val documentUrl: String, val value: String)
 
-// Pinned Readium 3.0 WebViewServer.publicationBaseHref. Quire opens local EPUB assets;
+// Pinned Readium 3.0 WebViewServer.publicationBaseHref. Quinio opens local EPUB assets;
 // Readium resolves their relative reading-order hrefs against this exact server URL.
 private val READER_PUBLICATION_BASE = URI("https://readium/publication/")
 

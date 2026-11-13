@@ -23,10 +23,10 @@ import io.theficos.ereader.ui.theme.QuireTheme
 import io.theficos.quire.R
 
 /**
- * Placeholder for the deferred "Sign in to Quire Cloud" path.
+ * Placeholder for the deferred "Sign in to Quinio Cloud" path.
  *
  * Why pure static text:
- *   - Quire Cloud doesn't exist yet; touching `cloud.quire.app` would be
+ *   - Quinio Cloud doesn't exist yet; touching `cloud.quinio.app` would be
  *     dishonest UX and lock in a callsite we'd have to refactor later.
  *   - A mailto / notify-me link would require an email-collection backend
  *     we equally don't have.

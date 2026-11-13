@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_couldn_t_delete_reader_profile">"Couldn\'t delete reader profile: %1$s"</string>
-    <string name="settings_quire_server_url_optional">"Quire server URL (optional)"</string>
+    <string name="settings_quire_server_url_optional">"Quinio server URL (optional)"</string>
     <string name="settings_only_set_this_if_sync_ai_run">"Only set this if sync / AI run at a different address than your books."</string>
-    <string name="settings_connected_to_an_opds_catalog_your_place">"Connected to an OPDS catalog. Your place in a book is saved on this device only, and the AI features are off: both need a Quire server."</string>
+    <string name="settings_connected_to_an_opds_catalog_your_place">"Connected to an OPDS catalog. Your place in a book is saved on this device only, and the AI features are off: both need a Quinio server."</string>
     <string name="settings_configure_a_server_above_to_enable_sync">"Configure a server above to enable sync."</string>
     <string name="settings_re_pull_everything_on_the_next_sync">"Re-pull everything on the next sync. Your books and progress are kept."</string>
     <string name="settings_remove_all_downloaded_books">"Remove all downloaded books"</string>
@@ -14,7 +14,7 @@
     <string name="settings_delete_all_downloaded_books_from_this_device">"Delete all downloaded books from this device? Reading progress is preserved on the server and will sync back if you re-download."</string>
     <string name="settings_your_administrator_has_not_configured_an_ai">"Your administrator has not configured an AI endpoint on this server."</string>
     <string name="settings_enable_ai_features_for_this_account">"Enable AI features for this account"</string>
-    <string name="settings_when_enabled_quire_sends_the_title_author">"When enabled, Quire sends the title, author, and other EPUB metadata of books you open to %1$s (model %2$s) to generate insights."</string>
+    <string name="settings_when_enabled_quire_sends_the_title_author">"When enabled, Quinio sends the title, author, and other EPUB metadata of books you open to %1$s (model %2$s) to generate insights."</string>
     <string name="settings_external_sources_used">"External sources used: %1$s."</string>
     <string name="settings_nothing_is_sent_until_you_opt_in">"Nothing is sent until you opt in."</string>
     <string name="settings_how_book_insights_are_written">"How book insights are written."</string>

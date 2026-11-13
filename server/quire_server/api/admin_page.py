@@ -444,9 +444,9 @@ def render_page(
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        f"<title>Quire Server status</title><style>{_STYLE}</style></head>"
+        f"<title>Quinio Server status</title><style>{_STYLE}</style></head>"
         f'<body data-background-style="{background_style}"><main>'
-        "<header><h1>Quire Server</h1>"
+        "<header><h1>Quinio Server</h1>"
         f'<p class="meta">Build <code>{_e(status["version"])}</code>. '
         f"Serving {_e(serving)}.</p>"
         '<form class="appearance" method="get" action="/quire-admin">'

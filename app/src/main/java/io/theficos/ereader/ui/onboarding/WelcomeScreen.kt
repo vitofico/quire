@@ -35,7 +35,7 @@ import io.theficos.quire.R
  *
  *   1. **Connect to my server** — primary action. Goes to [ConnectServerScreen],
  *      which auto-detects calibre-web vs `quire_server` Native auth.
- *   2. **Sign in to Quire Cloud** — secondary. Quire Cloud is not built yet
+ *   2. **Sign in to Quinio Cloud** — secondary. Quinio Cloud is not built yet
  *      so this leads to a "coming soon" placeholder.
  *   3. **Skip — use offline only** — small text link at the bottom. Persists
  *      the `welcomeCompleted` flag so we don't re-prompt the user on every

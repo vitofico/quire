@@ -1,6 +1,6 @@
-# Translating Quire
+# Translating Quinio
 
-Quire welcomes translation fixes and new languages. English is the source
+Quinio welcomes translation fixes and new languages. English is the source
 language in `app/src/main/res/values/strings*.xml`. Spanish, Italian, French and
 German are included in `values-es/`, `values-it/`, `values-fr/` and `values-de/`.
 You can edit these XML files in any text editor; Android Studio, a server and an
@@ -62,12 +62,12 @@ languages when adding resources.
 - Escape straight apostrophes as `\'`, literal double quotes as `\"`, and XML
   characters such as `&` as `&amp;`. Typographic apostrophes such as `’` need no
   Android escaping.
-- Use concise buttons, sentence case and familiar verbs. Keep Quire,
+- Use concise buttons, sentence case and familiar verbs. Keep Quinio,
   calibre-web, OPDS, EPUB, ISBN, URLs, model identifiers and font names unchanged.
 - Keep privacy and deletion instructions precise. Distinguish removing a local
   downloaded file from deleting a library entry and its reading progress.
   Generic OPDS catalogs save progress on the device; sync and AI require a
-  Quire server. AI remains opt-in. Do not turn these distinctions into promises
+  Quinio server. AI remains opt-in. Do not turn these distinctions into promises
   the app does not make.
 
 ## Shared vocabulary
@@ -102,7 +102,7 @@ For a complete Android check:
 scripts/dgradle :app:assembleDebug test lint --no-watch-fs
 ```
 
-On Android 13 or newer, select the language in Android Settings → Apps → Quire →
+On Android 13 or newer, select the language in Android Settings → Apps → Quinio →
 Language. Older Android versions use the device's preferred supported language.
 Check welcome/setup, library, catalog, reader controls, scan results, insights
 and Settings, including one/many counts and larger font sizes. Restore the

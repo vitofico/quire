@@ -1,7 +1,7 @@
 # Highlights and quotes
 
-Highlights work offline with local EPUBs, OPDS downloads and books from a Quire
-Server. They are saved on the device immediately and sync through Quire Server
+Highlights work offline with local EPUBs, OPDS downloads and books from a Quinio
+Server. They are saved on the device immediately and sync through Quinio Server
 when an account and a compatible server are configured.
 
 Tap the centre of a reading page to show the controls, then choose **Highlight**.
@@ -36,30 +36,30 @@ fixed-layout EPUBs or other writing modes remain readable and selectable in the 
 The list shows the saved quotation independently of its location. Long quotations
 can be expanded with **Show full quote**, and the text can be selected and copied.
 If a location is unavailable in this edition, the quotation stays readable in the
-list. Quire does not guess a different occurrence of repeated text.
+list. Quinio does not guess a different occurrence of repeated text.
 
 Removing a downloaded book, including **Remove all books**, keeps its highlights.
 Downloading or importing the same book again restores them through its library
-identity. If an edition's chapter content changes, Quire keeps the saved quotation
+identity. If an edition's chapter content changes, Quinio keeps the saved quotation
 but does not guess a new location. A message explains when highlights cannot be
 shown in that edition. The list remains local to the current book; cross-book
 search is separate follow-up work.
 
 ## Sync across devices
 
-Highlights use the same Quire Server account and sync triggers as reading
+Highlights use the same Quinio Server account and sync triggers as reading
 progress, including **Sync now**. Saved passages, personal comments, colours and removals travel
 together. The server retains the quotation and its exact location even when
 that book has not been downloaded on another device. Download the same edition
 to draw its highlights in the reader.
 
 Existing highlights and passages saved before configuring an account join the
-first Quire account that successfully authenticates to the highlight endpoint.
+first Quinio account that successfully authenticates to the highlight endpoint.
 After that, their account binding is retained. Switching accounts or servers
 shows that account's passages and does not transfer another account's highlights.
 Returning to the original account restores access to its saved passages.
 Passages saved while using a generic OPDS account remain bound to that catalog
-and stay local when a Quire account is configured later.
+and stay local when a Quinio account is configured later.
 
 Offline edits remain pending until sync succeeds. Removing a highlight leaves a
 deletion record so another device can remove its copy too. Concurrent edits use

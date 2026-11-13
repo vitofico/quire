@@ -4,16 +4,16 @@ package io.theficos.ereader.data.opds
  * Recognising Android's refusal to send a request in the clear.
  *
  * Since Android 9 the platform blocks plain-http traffic unless an app opts
- * back in, and Quire keeps that default (see `res/xml/network_security_config`).
+ * back in, and Quinio keeps that default (see `res/xml/network_security_config`).
  * OkHttp surfaces the refusal as `java.net.UnknownServiceException: CLEARTEXT
  * communication to <host> not permitted by network security policy`, which is
  * exactly the string issue #101's tester was shown after typing an `http://`
- * catalog URL — a platform policy, reported as if Quire had broken.
+ * catalog URL — a platform policy, reported as if Quinio had broken.
  */
 
 /** User-facing copy for a blocked cleartext request. Quotes no URL: a catalog URL can carry an API key. */
 const val CLEARTEXT_BLOCKED_MESSAGE: String =
-    "Android blocks unencrypted http:// connections, so Quire can't reach this server. " +
+    "Android blocks unencrypted http:// connections, so Quinio can't reach this server. " +
         "Use its https:// address instead — a private certificate works as long as its CA is " +
         "installed on this device."
 

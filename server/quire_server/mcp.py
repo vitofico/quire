@@ -69,7 +69,7 @@ def mount_highlight_mcp(app: FastAPI, settings: Settings, session_factory) -> No
     # an operator enables application DEBUG logging: highlights stay private.
     logging.getLogger("mcp.server").setLevel(logging.WARNING)
     server = MCPServer(
-        "Quire highlights",
+        "Quinio highlights",
         instructions=(
             "Read the authenticated reader's highlights, with their own notes, and their"
             " library with reading progress and book details. Everything is read-only."
@@ -77,7 +77,7 @@ def mount_highlight_mcp(app: FastAPI, settings: Settings, session_factory) -> No
         ),
         subscriptions=False,
     )
-    # The SDK installs tracing by default. Quire has no telemetry; retain
+    # The SDK installs tracing by default. Quinio has no telemetry; retain
     # only its request-state security boundary through the public middleware
     # list, before registering any application handlers.
     server.middleware[:] = [

@@ -95,7 +95,7 @@ async def test_no_credentials_gets_a_login_challenge(admin_client, path):
         r = await client.get(path)
 
     assert r.status_code == 401
-    assert r.headers["www-authenticate"] == 'Basic realm="Quire Server", charset="UTF-8"'
+    assert r.headers["www-authenticate"] == 'Basic realm="Quinio Server", charset="UTF-8"'
 
 
 async def test_wrong_password_gets_a_login_challenge(admin_client, basic_header):

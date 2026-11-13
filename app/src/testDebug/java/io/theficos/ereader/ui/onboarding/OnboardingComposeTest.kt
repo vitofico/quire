@@ -31,7 +31,7 @@ class OnboardingComposeTest {
             )
         }
         composeRule.onNodeWithText("Connect to my server").assertIsDisplayed()
-        composeRule.onNodeWithText("Sign in to Quire Cloud").assertIsDisplayed()
+        composeRule.onNodeWithText("Sign in to Quinio Cloud").assertIsDisplayed()
         composeRule.onNodeWithText("Skip — use offline only").assertIsDisplayed()
     }
 
@@ -52,7 +52,7 @@ class OnboardingComposeTest {
         composeRule.setContent {
             CloudComingSoonScreen(onBack = {})
         }
-        composeRule.onNodeWithText("Quire Cloud is coming soon").assertIsDisplayed()
+        composeRule.onNodeWithText("Quinio Cloud is coming soon").assertIsDisplayed()
         composeRule.onNodeWithText("Back").assertIsDisplayed()
     }
 }

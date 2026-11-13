@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.Color
 // fields draw their border in outline, and secondary text is onSurfaceVariant. surfaceVariant is
 // never used as a container colour.
 
-/** Warm paper with an oxblood accent: Quire's own light palette. */
+/** Warm paper with an oxblood accent: Quinio's own light palette. */
 internal val PaperColors = lightColorScheme(
     primary = Color(0xFF7A2E2A),
     onPrimary = Color(0xFFF5EFE3),

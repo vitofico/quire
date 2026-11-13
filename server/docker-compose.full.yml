@@ -1,4 +1,4 @@
-# Quire full-stack reference compose.
+# Quinio full-stack reference compose.
 #
 # Brings up postgres + calibre-web + quire-server + Caddy with path-based
 # routing identical to the production Kubernetes ingress. Use this if

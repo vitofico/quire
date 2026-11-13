@@ -16,7 +16,7 @@ import java.security.GeneralSecurityException
 import java.util.UUID
 
 /**
- * Encrypted local storage for the Quire login and the device's list of saved catalogs.
+ * Encrypted local storage for the Quinio login and the device's list of saved catalogs.
  * A legacy record without a scheme is interpreted as a shared Basic account.
  * Writes are serialized with observable state updates; a change to the account and the
  * catalog list it implies is one transaction.
@@ -136,7 +136,7 @@ class CalibreCredentialStore(context: Context) {
     }
 
     /**
-     * Save a `quire_server` / Quire Cloud bearer-token account. The token is
+     * Save a `quire_server` / Quinio Cloud bearer-token account. The token is
      * stored as-is; callers must pass the raw token (no leading "Bearer ").
      * Blank values and tokens containing whitespace are rejected.
      *

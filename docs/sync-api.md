@@ -73,7 +73,7 @@ the implementation.
 
 ## Push model
 
-Phase 0 (2026-05-22) pins the data-flow shape that Quire Cloud will reuse:
+Phase 0 (2026-05-22) pins the data-flow shape that Quinio Cloud will reuse:
 **the Android client is the only thing that touches local EPUB files and
 the user's calibre-web instance.** The server consumes whatever the client
 chooses to push; the new `POST /library/v1/sync` endpoint exists to make

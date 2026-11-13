@@ -133,7 +133,7 @@ class MagicLinkStubResponse(BaseModel):
     detail: str = Field(
         default=(
             "magic-link delivery is not implemented in the OSS server; "
-            "Quire Cloud sends magic links from a separate control plane"
+            "Quinio Cloud sends magic links from a separate control plane"
         )
     )
 

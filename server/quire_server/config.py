@@ -266,7 +266,7 @@ class Settings(BaseSettings):
     #   * ``"calibreweb"`` (default, OSS) – wraps the existing
     #     :class:`CalibreAuthValidator`. ``Authorization: Basic ...``.
     #     ``user_id`` is the lowercase CWA username.
-    #   * ``"native"`` – Quire Cloud. Email/password + opaque bearer
+    #   * ``"native"`` – Quinio Cloud. Email/password + opaque bearer
     #     session tokens. ``user_id`` is ``"native:<NativeUser.id>"``.
     #     Mounts the ``/auth/v1/*`` router; CalibreWeb mode does not.
     #   * "transition" – native login plus Calibre Basic for unbound accounts.
@@ -513,7 +513,7 @@ def config_warnings(settings: Settings) -> list[str]:
             )
         if any(name not in KNOWN_AI_SOURCES for name in _ai_source_names(settings.ai_sources)):
             out.append(
-                "QUIRE_SERVER_AI_SOURCES contains a name Quire does not recognise, so that name "
+                "QUIRE_SERVER_AI_SOURCES contains a name Quinio does not recognise, so that name "
                 f"is ignored; the known names are {' and '.join(KNOWN_AI_SOURCES)}"
             )
     if settings.cover_art_enabled:

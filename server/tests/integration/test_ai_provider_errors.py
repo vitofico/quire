@@ -229,7 +229,7 @@ async def test_unparseable_output_returns_502_invalid_output(client_factory, app
     detail = r.json()["detail"]
     assert detail["code"] == "provider_invalid_output"
     assert detail["message"] == (
-        "The AI provider answered, but not in the structured format Quire needs."
+        "The AI provider answered, but not in the structured format Quinio needs."
     )
     assert "gpt-oss:120b-cloud" in detail["hint"]
 

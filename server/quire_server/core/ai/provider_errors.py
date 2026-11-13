@@ -116,7 +116,7 @@ def describe(
         return ProviderErrorInfo(
             code="provider_invalid_output",
             http_status=502,
-            message="The AI provider answered, but not in the structured format Quire needs.",
+            message="The AI provider answered, but not in the structured format Quinio needs.",
             hint=hint,
             provider_status=None,
         )

@@ -1,6 +1,6 @@
 # Agent and MCP access to highlights and library
 
-Quire Server provides read-only access to your synced highlights and library
+Quinio Server provides read-only access to your synced highlights and library
 through a remote MCP endpoint, and to the highlights through a REST API too.
 Highlight results include the saved quotation, your own note on it, semantic
 colour, book title and author, and timestamps. Library results include reading
@@ -27,12 +27,12 @@ The endpoint is `/mcp`, without a trailing slash. Configure these connection val
 | calibre-web authentication | `Authorization: Basic <base64(username:password)>` |
 | NativeAuth authentication | `Authorization: Bearer <existing-native-session-token>` |
 
-Use the account configured on that Quire Server deployment. Neither an MCP user ID
+Use the account configured on that Quinio Server deployment. Neither an MCP user ID
 nor a separate agent credential is accepted. Native sessions retain their existing
 expiry and revocation behavior. The endpoint requires a valid Authorization header
 on every request; browser cookies do not authenticate it.
 
-This integration uses Quire's existing authentication rather than an OAuth
+This integration uses Quinio's existing authentication rather than an OAuth
 registration/discovery flow. Clients that require OAuth discovery or direct
 cross-origin browser access need a separate integration. Do not configure the
 superseded SSE transport or point a stdio-only client at this URL.
@@ -50,7 +50,7 @@ only; local native/server-side clients can use `http://127.0.0.1:8000/mcp`.
 A supplied Origin header must match the configured public origin. This setting
 is independent of browser pairing and does not enable AI features.
 
-Your reverse proxy must forward `/mcp` and `/agent/*` to Quire Server, preserve
+Your reverse proxy must forward `/mcp` and `/agent/*` to Quinio Server, preserve
 Host, and provide HTTPS for public access. Both routes are included in the
 reference Caddyfile. Existing custom ingress rules may need these paths added;
 changing the server's environment alone does not update another proxy's routing.
@@ -188,10 +188,10 @@ Requests do not mutate highlights, tombstones, library, progress or sync
 revision state. Account
 isolation is enforced by the same server principal used by sync, independently
 of any MCP session ID. The transport is stateless and JSON responses are used.
-Quire disables the SDK's tracing middleware and configures no telemetry provider
+Quinio disables the SDK's tracing middleware and configures no telemetry provider
 or exporter. Do not enable verbose client/proxy body logging for private passages.
 
 Protocol framing and negotiation use the [official Python SDK](https://github.com/modelcontextprotocol/python-sdk).
 See its [ASGI deployment guide](https://py.sdk.modelcontextprotocol.io/run/asgi/) for
-transport background. Quire's existing-header authentication profile is documented
+transport background. Quinio's existing-header authentication profile is documented
 above; it does not implement the [MCP OAuth authorization flow](https://modelcontextprotocol.io/specification/latest/basic/authorization).

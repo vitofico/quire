@@ -88,7 +88,7 @@ class UiTextTest {
             val context = localeContext(locale)
             assertThat(uiText(R.string.common_reading_percent, 42).asString(context)).isEqualTo("42%")
             assertThat(context.getString(R.string.common_based_on)).endsWith(" ")
-            assertThat(context.getString(R.string.brand_name)).isEqualTo("Quire")
+            assertThat(context.getString(R.string.brand_name)).isEqualTo("Quinio")
         }
     }
     @Test fun `current book details keep status series and filter copy localized`() {

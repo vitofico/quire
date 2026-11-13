@@ -167,7 +167,7 @@ leave.
   address that only resolves inside a Kubernetes cluster
 - Example: `QUIRE_SERVER_CWA_BASE_URL=https://calibre.example.com`
 
-The address of your calibre-web. Quire has no accounts of its own: when the
+The address of your calibre-web. Quinio has no accounts of its own: when the
 app sends a username and password, the server asks calibre-web whether they
 are valid by requesting this address followed by
 [`QUIRE_SERVER_CWA_PROBE_PATH`](#quire_server_cwa_probe_path) (`/opds`) with
@@ -309,13 +309,13 @@ no way to create accounts yet.
 | Example | `https://books.example.com` |
 | Takes effect | Server restart |
 
-Set the public HTTPS origin through which clients reach Quire Server. An optional
+Set the public HTTPS origin through which clients reach Quinio Server. An optional
 port is allowed; paths, credentials, query strings and fragments are rejected.
 A trailing slash and an explicit standard port `:443` are normalized away.
 The accepted Host and supplied Origin must match the configured authority/origin.
 Loopback hosts remain available for local native/server-side clients.
 
-Add the value to `.env`, restart Quire Server, and have your reverse proxy
+Add the value to `.env`, restart Quinio Server, and have your reverse proxy
 forward `/mcp` and `/agent/*` to it with Host preserved. The reference Caddyfile
 includes these routes. Existing custom proxies or ingress rules need their own
 routing update; this setting does not configure them.
@@ -1496,7 +1496,7 @@ also need `QUIRE_SERVER_MAX_REQUEST_BYTES` raised.
 ### Login modes
 
 Readers can sign in with their calibre-web login or, in `transition` and
-`native` mode, with a Quire account. `server/.env.example` starts new
+`native` mode, with a Quinio account. `server/.env.example` starts new
 installations in `transition` with self-service migration on. A server whose
 `.env` does not name a mode keeps the `calibreweb` default, so an upgrade
 alone changes nothing. `server/README.md` ("AI auth mode") explains the token
@@ -1825,7 +1825,7 @@ listens, or at the firewall; the app would show `provider_unreachable`.
 
 ### CPU-only local models
 
-A model running on a CPU without a GPU works, but slowly. Quire's prompt is
+A model running on a CPU without a GPU works, but slowly. Quinio's prompt is
 a few thousand characters (the book's details, retrieved text and
 instructions), and on a CPU reading that prompt is most of the time. A quick
 answer in `ollama run` proves little, because that prompt is a few words.

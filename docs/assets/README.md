@@ -5,7 +5,7 @@ Captured on 2026-10-28 from the local Android development checkout based on
 the remaining frames are unaltered PNG captures. Android screenshot demo mode standardizes
 the clock and hides notification icons.
 The books were copied read-only from the owner's CWA library storage and imported
-through Quire's ordinary EPUB file picker on a disposable emulator. This did
+through Quinio's ordinary EPUB file picker on a disposable emulator. This did
 not change a production book, credential or account. No EPUBs or private
 connection details are included in the documentation assets.
 

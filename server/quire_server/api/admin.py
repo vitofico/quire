@@ -92,7 +92,7 @@ PAGE_HEADERS = {
 def _challenge() -> str:
     """The ``WWW-Authenticate`` value that makes a browser ask for a login."""
     if get_settings().auth_backend in {"calibreweb", "transition"}:
-        return 'Basic realm="Quire Server", charset="UTF-8"'
+        return 'Basic realm="Quinio Server", charset="UTF-8"'
     return "Bearer"
 
 
@@ -297,7 +297,7 @@ class _ProbeAnswer(BaseModel):
     ok: bool
 
 
-_PROBE_SYSTEM = "You are a connection check for Quire Server."
+_PROBE_SYSTEM = "You are a connection check for Quinio Server."
 _PROBE_USER = 'Reply with the JSON object {"ok": true}.'
 
 

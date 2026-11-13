@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes how the Quire Android app, the `quire-server` server, and
+This document describes how the Quinio Android app, the `quire-server` server, and
 calibre-web fit together. For the REST surface in detail, see
 [`sync-api.md`](sync-api.md).
 
@@ -8,7 +8,7 @@ calibre-web fit together. For the REST surface in detail, see
 
 | Component | What it does | Stack |
 |---|---|---|
-| **Quire** (Android) | Browses OPDS, downloads EPUBs, renders them, tracks progress, syncs. | Kotlin, Jetpack Compose, Readium Kotlin Toolkit, Room, WorkManager, OkHttp |
+| **Quinio** (Android) | Browses OPDS, downloads EPUBs, renders them, tracks progress, syncs. | Kotlin, Jetpack Compose, Readium Kotlin Toolkit, Room, WorkManager, OkHttp |
 | **quire-server** (server) | REST API for reading state. Single source of truth. | Python 3.12, FastAPI, SQLAlchemy 2 + Alembic, Postgres 16 |
 | **calibre-web** | OPDS catalog and book downloads. Unchanged. | Existing self-hosted instance |
 
@@ -18,7 +18,7 @@ lives there. (A planned read-only Calibre plugin will pull progress from
 
 ## Push-model architecture (Phase 0, 2026-05-22)
 
-Phase 0 pins the data-flow shape that the future Quire Cloud product will
+Phase 0 pins the data-flow shape that the future Quinio Cloud product will
 reuse. **The Android client is the only thing that touches local EPUB files
 and the user's calibre-web instance.** Everything the server knows about a
 book or a user's library, it knows because the client pushed it. The server
@@ -40,7 +40,7 @@ validation, which the operator can replace with `NativeAuth` (see
 │  (share /    │    on device      │   │
 │   import)    │                   ▼   │
 └──────────────┘            ┌──────────┴──────────┐
-                            │  Android: Quire     │
+                            │  Android: Quinio    │
                             │  - identity hash    │
                             │  - metadata extract │
                             │  - library mirror   │
@@ -293,7 +293,7 @@ This section describes the **default OSS authentication backend**
 (`CalibreWebBasicAuth`). Phase 0 introduced a thin
 [`AuthBackend` abstraction](#authbackend-abstraction-phase-0-2026-05-22)
 that lets the same `quire-server` codebase run under a different backend
-(`NativeAuth`) in Quire Cloud deployments. The self-hosted default
+(`NativeAuth`) in Quinio Cloud deployments. The self-hosted default
 behavior below is unchanged.
 
 One credential, one mental model. The user gives the Android app their
@@ -351,7 +351,7 @@ off. See issue #101 for the design discussion.
 
 ### Reading someone else's feed
 
-A catalog decorates its entries for its own UI, and Quire carries entry text
+A catalog decorates its entries for its own UI, and Quinio carries entry text
 into the library at download time, so `OpdsClient` normalises what it reads
 before anything downstream sees it:
 
@@ -407,7 +407,7 @@ Email + argon2id-hashed password + opaque session tokens. The user_id
 namespace is `"native:<NativeUser.id>"` so it cannot collide with
 CalibreWeb usernames. Configured via `QUIRE_SERVER_AUTH_BACKEND=native`.
 
-This backend exists to satisfy the future Quire Cloud product's identity
+This backend exists to satisfy the future Quinio Cloud product's identity
 layer — **it is deliberately minimum-viable, not a self-host-recommended
 path.** What ships:
 
@@ -531,7 +531,7 @@ Every inbound HTTP request passes through (innermost first):
 `book_insights` and `external_source_cache` are a **shared cache**: one row
 serves every tenant who requests the same identity + model + prompt_version +
 tone + language. The cross-tenant cache-hit property is load-bearing for
-hosted Quire Cloud AI economics, so those tables MUST NOT carry `user_id`,
+hosted Quinio Cloud AI economics, so those tables MUST NOT carry `user_id`,
 `tenant_id`, or any other principal column read for cache decisions.
 
 Per-call audit and (future) billing attribution live in **`ai_generation_log`**
@@ -810,4 +810,4 @@ source `promoted_on_download`).
 | 6 | Python FastAPI for the sync server | Fastest to write; traffic is trivial; deploys cleanly into the existing cluster. |
 | 7 | Bookmarks are the only synced reading artifact beyond progress | Smallest scope that's actually useful; record-level LWW is sufficient; matches the author's actual reading workflow. |
 | 8 | Calibre plugin as a later read-only consumer | Validates API shape; non-blocking; clean separation. |
-| 9 | Single image, three deploy modes (full / sync-only / AI-only) gated by env-var flags | One codebase, one container; lets the future hosted Quire Cloud AI ship the same image. Migrations branch per-domain so each mode applies only what it needs. |
+| 9 | Single image, three deploy modes (full / sync-only / AI-only) gated by env-var flags | One codebase, one container; lets the future hosted Quinio Cloud AI ship the same image. Migrations branch per-domain so each mode applies only what it needs. |

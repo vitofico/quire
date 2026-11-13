@@ -471,7 +471,7 @@ private fun ReaderScreenContent(
 /**
  * The page: the area a Readium column is laid out in, and the strip of margin around it.
  *
- * Quire owns the reader's insets (see `shouldApplyInsetsPadding` below), which means it owns the
+ * Quinio owns the reader's insets (see `shouldApplyInsetsPadding` below), which means it owns the
  * page's margins too. Turning Readium's inset padding off to stop it re-paginating the chapter
  * under the reader (issue #95) also took away the only path that ever applied any vertical
  * padding, so the text ran the full height of the screen and, on a phone with a punch-hole
@@ -614,7 +614,7 @@ private fun ReaderContent(
             paginationListener = paginationListener,
             configuration = EpubNavigatorFragment.Configuration(
                 selectionActionModeCallback = controller,
-                // Quire owns the reader's insets, so Readium must not also apply them.
+                // Quinio owns the reader's insets, so Readium must not also apply them.
                 //
                 // Left at its default (on), Readium pads its own page container by the
                 // system-bar insets whenever they are dispatched to its view. In full-screen

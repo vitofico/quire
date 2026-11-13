@@ -97,7 +97,7 @@ def test_parse_error_names_the_model():
     assert info.code == "provider_invalid_output"
     assert info.http_status == 502
     assert info.message == (
-        "The AI provider answered, but not in the structured format Quire needs."
+        "The AI provider answered, but not in the structured format Quinio needs."
     )
     assert info.hint == (
         "The model llama3.1:8b may be too small for structured JSON output; "

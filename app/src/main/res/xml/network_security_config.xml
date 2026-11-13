@@ -2,10 +2,10 @@
 <!--
   Trust user-installed CAs in addition to system CAs (issue #80).
 
-  Quire connects to arbitrary, user-configured servers (Calibre-web, OPDS,
+  Quinio connects to arbitrary, user-configured servers (Calibre-web, OPDS,
   sync, AI). Self-hosters commonly front those with a private/internal CA that
   lives in the device's *user* CA store. On API 24+ apps trust system CAs only
-  by default, so without this Quire fails such servers with
+  by default, so without this Quinio fails such servers with
   "Trust anchor for certification path not found" even though the browser
   (which does trust user CAs) connects fine.
 

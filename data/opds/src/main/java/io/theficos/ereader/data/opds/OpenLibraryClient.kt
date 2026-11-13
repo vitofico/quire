@@ -28,7 +28,7 @@ class OpenLibraryClient(
         // query on the bare path, which made every scan end in "No book found".
         val url = "$baseUrl/api/books.json?bibkeys=ISBN:$isbn13&jscmd=data"
         val req = Request.Builder().url(url)
-            .header("User-Agent", "QuireAndroid (book-scan)")
+            .header("User-Agent", "QuinioAndroid (book-scan)")
             .header("Accept", "application/json")
             .get().build()
         return runCatching {

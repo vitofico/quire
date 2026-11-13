@@ -7,7 +7,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  *
  * An OPDS catalog URL can itself be a credential: Kavita embeds a full-account
  * API key as a path segment, and other servers take one as a query parameter.
- * Quire interpolates fetch URLs into failure messages that reach the catalog
+ * Quinio interpolates fetch URLs into failure messages that reach the catalog
  * screen and logcat, so any such message must go through here first.
  *
  * The host and port survive because a reachability error the user cannot

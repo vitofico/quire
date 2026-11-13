@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
  *
  * Issue #97: turning off Readium's inset padding to stop it re-paginating the chapter under the
  * reader (#95) also took away the only thing that ever applied either, so the text ran the full
- * height of the screen and, on a phone with a centred camera, straight under it. Quire applies
+ * height of the screen and, on a phone with a centred camera, straight under it. Quinio applies
  * both now and reports what is left as the viewport — the height a Readium column is laid out in,
  * which is what the re-anchor machinery keys on.
  *

@@ -155,7 +155,7 @@ class Progress(Base):
 # ----------------------------------------------------------------------------
 # `book_insights` is a SHARED CACHE: one row serves every tenant who requests
 # the same identity+model+prompt+tone. The cross-tenant cache-hit property is
-# load-bearing for hosted Quire Cloud AI economics.
+# load-bearing for hosted Quinio Cloud AI economics.
 #
 # Therefore this table MUST NOT carry `user_id`, `tenant_id`, `subject`, or
 # any other principal column read for cache decisions. Per-call audit and

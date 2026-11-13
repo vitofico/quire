@@ -18,7 +18,7 @@ private const val DARK_SEPIA_BACKGROUND = 0xFF39322B.toInt()
  * `readium-advanced-on`), so they hold whether or not publisher styles are on.
  *
  * [pageBackground] is the colour the page ends up being painted, whoever decides it — Readium's
- * own appearance for the three native schemes, the override above for one that sets it. Quire
+ * own appearance for the three native schemes, the override above for one that sets it. Quinio
  * pads the page area itself (issue #97) and so has to paint the strip that padding exposes;
  * anything but the page's own colour reads as a band around the page instead of part of it.
  * A native scheme's value has to be kept in step with Readium by hand — ReaderThemeTest asserts
@@ -58,7 +58,7 @@ enum class ReaderTheme(
 
 /**
  * A reader font. [readium] is the family name the page's CSS asks for, and [bundledFaces] are the
- * files Quire ships for it, which [declareReaderFonts] declares under that same name. A family with
+ * files Quinio ships for it, which [declareReaderFonts] declares under that same name. A family with
  * a name but no files has to be one Readium bundles itself, or the page falls back to the default.
  *
  * The constant's name is what [ReaderPreferencesStore] saves, so renaming one needs an entry in
@@ -74,12 +74,12 @@ enum class ReaderFontFamily(
 
     /**
      * Charis SIL, SIL's extension of Bitstream Charter. The picker offered "Charter" until the
-     * fonts were bundled, but Charter itself isn't published by any source Quire takes fonts from,
+     * fonts were bundled, but Charter itself isn't published by any source Quinio takes fonts from,
      * so the label names the face the page actually draws. Saved as CHARTER before then.
      */
     CHARIS(ReadiumFontFamily("Charis SIL"), staticFaces("CharisSIL")),
 
-    /** Readium bundles and declares the regular face; Quire adds [openDyslexicStyledFaces]. */
+    /** Readium bundles and declares the regular face; Quinio adds [openDyslexicStyledFaces]. */
     OPEN_DYSLEXIC(ReadiumFontFamily.OPEN_DYSLEXIC, openDyslexicStyledFaces),
     ;
 

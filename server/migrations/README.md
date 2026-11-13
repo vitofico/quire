@@ -1,6 +1,6 @@
 # Migrations — branch label convention
 
-This directory holds Alembic migrations for the Quire Server. As of PR-A
+This directory holds Alembic migrations for the Quinio Server. As of PR-A
 (2026-05-16), feature migrations split into forward-only branches off the linear
 backbone `0001 → 0002 → 0003 → 0004`.
 
