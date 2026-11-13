@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="onboarding_quire_cloud_is_coming_soon">"Quinio Cloud arrive bientôt"</string>
-    <string name="onboarding_we_re_not_ready_to_take_cloud">"Les inscriptions au cloud ne sont pas encore ouvertes. Pour le moment, connectez-vous à un calibre-web ou quire_server autohébergé, ou utilisez Quinio entièrement hors ligne."</string>
+    <string name="onboarding_we_re_not_ready_to_take_cloud">"Les inscriptions au cloud ne sont pas encore ouvertes. Pour le moment, connectez-vous à un calibre-web ou serveur Quinio autohébergé, ou utilisez Quinio entièrement hors ligne."</string>
     <string name="onboarding_paste_the_url_of_your_calibre_web">"Collez l’URL de votre serveur calibre-web ou Quinio. Nous détecterons son type."</string>
     <string name="onboarding_we_couldn_t_recognize_that_server">"Ce serveur n’a pas pu être reconnu"</string>
     <string name="onboarding_check_the_url_including_any_subpath_and">"Vérifiez l’URL (y compris les sous-chemins) et réessayez."</string>
