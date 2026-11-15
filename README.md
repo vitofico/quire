@@ -253,6 +253,14 @@ With AI enabled and opted into, Quinio can provide:
   through Share or Copy. Nothing is saved, and only the selected passages, your
   notes on them (optional) and the books' titles and authors are sent.
 
+<p align="center">
+  <a href="docs/assets/readme-ai-opt-in.webp"><img src="docs/assets/readme-ai-opt-in.webp" alt="Quinio's AI settings: provider and source status, and the per-account opt-in that names the host and model before anything is sent." width="260"></a>
+  &nbsp;
+  <a href="docs/assets/readme-ai-insight.webp"><img src="docs/assets/readme-ai-insight.webp" alt="A generated insight for Pride and Prejudice: about the book, about the author, series placement and themes." width="260"></a>
+  &nbsp;
+  <a href="docs/assets/readme-ai-profile.webp"><img src="docs/assets/readme-ai-profile.webp" alt="A generated reader profile: reading counts, top authors and themes, and a narrative about the finished books." width="260"></a>
+</p>
+
 ISBN scanning also looks up a physical book through OpenLibrary. A compatible
 Quinio Server can return an already-owned check and a deterministic reader-affinity
 score based on your library, **without an LLM call**. A generated insight is
