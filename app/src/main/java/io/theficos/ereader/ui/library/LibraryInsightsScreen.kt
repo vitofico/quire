@@ -606,7 +606,10 @@ private fun relativeTime(iso: String): String =
         iso
     }
 
-private fun relativeFromNow(at: Instant, now: Instant = Instant.now()): String =
+// These are moments that already happened. The server stamps some of them, and
+// its clock can run slightly ahead of this device's: unclamped, that reads as
+// "In 0 minutes".
+internal fun relativeFromNow(at: Instant, now: Instant = Instant.now()): String =
     android.text.format.DateUtils.getRelativeTimeSpanString(
-        at.toEpochMilli(), now.toEpochMilli(), android.text.format.DateUtils.MINUTE_IN_MILLIS,
+        minOf(at, now).toEpochMilli(), now.toEpochMilli(), android.text.format.DateUtils.MINUTE_IN_MILLIS,
     ).toString()
