@@ -379,7 +379,7 @@ independent Quire accounts using the `transition` backend. Android uses separate
 connections for Quire sessions and OPDS catalog credentials. Bound readers have
 a native account ID for session management and retain their historical storage
 key for progress, library, highlights and personal AI data. See the
-[implementation plan](independent-login-plan.md) and [migration guide](independent-login-migration.md).
+[migration guide](independent-login-migration.md).
 
 The OSS server's primary authentication is now selected through a thin
 `AuthBackend` Protocol in `server/quire_server/core/auth_backend.py`. The
