@@ -10,6 +10,7 @@ from quinio_server.core.ai.prompts import (
 )
 
 # Append a new version when the prompts change so cached insights are regenerated.
+# pragma: allowlist nextline secret
 PROMPT_DIGESTS = {"9": "1f38ceedd828dadc49b9f991daa7516b97a2b1ea9f806488e99e376a72f42a55"}
 
 

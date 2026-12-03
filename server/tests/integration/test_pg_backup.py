@@ -75,7 +75,8 @@ async def backup_target(postgres_url, backup_archive):
                 user_id = await connection.scalar(
                     NativeUser.__table__.insert()
                     .values(
-                        email="backup-reader@example.invalid", password_hash="not-a-password-hash"
+                        email="backup-reader@example.invalid",
+                        password_hash="not-a-password-hash",  # pragma: allowlist secret
                     )
                     .returning(NativeUser.id)
                 )

@@ -11,7 +11,7 @@ from quinio_server.core.auth import CalibreAuthValidator
 from quinio_server.core.auth_backend import CalibreWebBasicAuth
 from quinio_server.db.models import CalibreAccountBinding, LibraryItem
 
-PASSWORD = "fixture-new-password"
+PASSWORD = "fixture-new-password"  # pragma: allowlist secret
 SERVICE = "fixture-service-token-32-characters"
 EMAIL = "native-reader@example.test"
 
@@ -235,7 +235,9 @@ async def test_reader_migrates_from_the_app_and_other_devices_claim(
         ).status_code == 401
         assert (await client.post("/auth/v1/migrate", json=account)).status_code == 401
         short = await client.post(
-            "/auth/v1/migrate", json={"email": EMAIL, "password": "short"}, headers=alice
+            "/auth/v1/migrate",
+            json={"email": EMAIL, "password": "short"},  # pragma: allowlist secret
+            headers=alice,
         )
         assert (short.status_code, short.json()["detail"]) == (409, "invalid_password")
         assert (await client.get("/library/v1/items", headers=alice)).status_code == 200

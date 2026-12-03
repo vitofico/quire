@@ -51,7 +51,7 @@ async def paint_with(
     await artist.provider.aclose()
     artist.provider = ImageProvider(
         base_url="https://art.example.test/v1",
-        api_key="test-key",
+        api_key="test-key",  # pragma: allowlist secret
         model="art-model",
         timeout_s=timeout_s,
         transport=httpx.MockTransport(handler),
