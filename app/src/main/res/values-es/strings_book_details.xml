@@ -26,8 +26,8 @@
     <string name="details_cover">"Portada"</string>
     <string name="details_cover_keep">"Mantener la portada del libro"</string>
     <string name="details_cover_find">"Buscar una portada"</string>
-    <string name="details_cover_find_hint">"De Open Library si tiene una; si no, la dibuja Quire."</string>
-    <string name="details_cover_draw">"Portada dibujada por Quire"</string>
+    <string name="details_cover_find_hint">"De Open Library si tiene una; si no, la dibuja Quinio."</string>
+    <string name="details_cover_draw">"Portada dibujada por Quinio"</string>
     <string name="details_cover_paint">"Una portada pintada"</string>
     <string name="details_cover_paint_hint">"Pintarla lleva un tiempo: se muestra la portada dibujada hasta que llegue."</string>
     <string name="details_apply">"Aplicar"</string>

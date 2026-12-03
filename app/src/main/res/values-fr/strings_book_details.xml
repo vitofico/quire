@@ -26,8 +26,8 @@
     <string name="details_cover">"Couverture"</string>
     <string name="details_cover_keep">"Garder la couverture du livre"</string>
     <string name="details_cover_find">"Trouver une couverture"</string>
-    <string name="details_cover_find_hint">"D’Open Library si elle en a une, sinon dessinée par Quire."</string>
-    <string name="details_cover_draw">"Couverture dessinée par Quire"</string>
+    <string name="details_cover_find_hint">"D’Open Library si elle en a une, sinon dessinée par Quinio."</string>
+    <string name="details_cover_draw">"Couverture dessinée par Quinio"</string>
     <string name="details_cover_paint">"Une couverture peinte"</string>
     <string name="details_cover_paint_hint">"La peinture prend un moment : la couverture dessinée s’affiche jusqu’à son arrivée."</string>
     <string name="details_apply">"Appliquer"</string>

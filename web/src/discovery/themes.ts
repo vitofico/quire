@@ -2,7 +2,7 @@ import type { Translate } from "./translation";
 
 /**
  * English names of the theme tags the server attaches to book insights, its controlled
- * vocabulary in server/quire_server/core/ai/themes.py. The tags stay English so they can be
+ * vocabulary in server/quinio_server/core/ai/themes.py. The tags stay English so they can be
  * counted across books; labels.ts translates the names.
  */
 export const themeNames: Record<string, string> = {

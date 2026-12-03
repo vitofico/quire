@@ -53,7 +53,7 @@ interface CatalogOptions {
 /** A failure a `request` already explained; shown as it is. */
 export class CatalogProblem extends Error {}
 
-/** Plain http is fine on Quire's own origin, or on an origin a `request` reaches for the browser. */
+/** Plain http is fine on Quinio's own origin, or on an origin a `request` reaches for the browser. */
 function safeUrl(href: string, base: string, relayed?: string): URL | null {
   if (!href.trim()) return null
   try {

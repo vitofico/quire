@@ -7,7 +7,7 @@ import { themeLabel, themeNames } from "./themes";
 
 describe("themeLabel", () => {
   it("names every tag of the server's vocabulary, in each app language", () => {
-    const source = readFileSync(resolve(process.cwd(), "../server/quire_server/core/ai/themes.py"), "utf8");
+    const source = readFileSync(resolve(process.cwd(), "../server/quinio_server/core/ai/themes.py"), "utf8");
     const block = source.split("CONTROLLED_THEMES")[1].split("{")[1].split("}")[0];
     const vocabulary = [...block.matchAll(/"([a-z_]+)"/g)].map((match) => match[1]).sort();
     expect(vocabulary.length).toBeGreaterThan(0);

@@ -2,13 +2,13 @@
 
 Eighth migration on the `ai` branch. Chains off `ai_007`.
 
-Issue #102: an admin can change a few AI settings on the `/quinio-admin`
+Issue #102: an admin can change a few AI settings on the `/quire-admin`
 page (the timeout, the rate limit, the two daily quotas and the retrieval
 sources) without editing `.env` and restarting. Each saved value is one row,
 keyed by the setting's field name (`ai_timeout_s`), holding the value as
 text. A setting given in the environment still wins over a row here; a
 setting with neither falls back to its code default. See
-`quinio_server/core/runtime_settings.py`.
+`quire_server/core/runtime_settings.py`.
 
 Schema additions:
 - `server_settings(key TEXT PRIMARY KEY, value TEXT NOT NULL,

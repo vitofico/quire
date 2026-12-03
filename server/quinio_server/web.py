@@ -1,4 +1,4 @@
-"""Serve the public Quire Web build alongside the existing API."""
+"""Serve the public Quinio Web build alongside the existing API."""
 
 import json
 import re
@@ -29,7 +29,7 @@ API_VERSION = re.compile(r"v\d+(?:/|$)", re.IGNORECASE)
 def install_web(
     app: FastAPI, dist: Path = WEB_DIST, *, enabled: bool = True, at_root: bool = False
 ) -> None:
-    """Serve the reader at ``/quire/``, or at ``/`` when the host is Quire's alone.
+    """Serve the reader at ``/quire/``, or at ``/`` when the host is Quinio's alone.
 
     Either way the build's files and the API stay under ``/quire/``: only the
     page's own address changes.

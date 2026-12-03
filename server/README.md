@@ -161,8 +161,8 @@ Two reference composes ship in this directory. Pick one:
 
 | File                       | Brings up                                             | Use when                                                                                  |
 | -------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `docker-compose.yml`       | postgres + quinio-server                                  | You already run calibre-web (and maybe TLS) elsewhere and only want the sync/AI server.   |
-| `docker-compose.full.yml`  | postgres + calibre-web + quinio-server + Caddy (TLS)      | You want the whole stack behind a single base URL with TLS, matching the production k8s ingress. |
+| `docker-compose.yml`       | postgres + quire-server                                   | You already run calibre-web (and maybe TLS) elsewhere and only want the sync/AI server.   |
+| `docker-compose.full.yml`  | postgres + calibre-web + quire-server + Caddy (TLS)      | You want the whole stack behind a single base URL with TLS, matching the production k8s ingress. |
 
 Both files need Docker Compose v2.24.0 or newer: they load `.env` with the
 long `env_file` syntax (`path` plus `required`), which older Compose
@@ -248,8 +248,8 @@ Alembic can read both revisions. With the full-stack Compose, run these
 commands from `server/`:
 
 ```bash
-docker compose -f docker-compose.full.yml stop quinio-server
-docker compose -f docker-compose.full.yml run --rm --no-deps quinio-server alembic downgrade progress@-1
+docker compose -f docker-compose.full.yml stop quire-server
+docker compose -f docker-compose.full.yml run --rm --no-deps quire-server alembic downgrade progress@-1
 ```
 
 Then pin the previous image, recreate Quinio Server, and verify you can pull
@@ -278,13 +278,13 @@ read.example.com {
     @browserAuth path /auth/v1/browser /auth/v1/browser/login /auth/v1/me /auth/v1/logout /auth/v1/oidc/start /auth/v1/oidc/callback
     @deviceAuth path /auth/v1/login /auth/v1/pairing /auth/v1/pairing/exchange /auth/v1/migrate /auth/v1/migrate/claim /auth/v1/account/export
     handle @browserAuth {
-        reverse_proxy quinio-server:8000
+        reverse_proxy quire-server:8000
     }
     handle @deviceAuth {
-        reverse_proxy quinio-server:8000
+        reverse_proxy quire-server:8000
     }
     handle @quire {
-        reverse_proxy quinio-server:8000
+        reverse_proxy quire-server:8000
     }
     handle {
         respond "Not found" 404
@@ -331,7 +331,7 @@ Routing inside the Caddy front-end (`caddy/Caddyfile`):
 
     @quinio path /quire /quire/* /sync/* /ai/* /library/* /catalogs/* /agent/* /mcp /mcp/* /quinio-admin /quinio-admin/* /quire-admin /quire-admin/* /health /readyz
     handle @quinio {
-        reverse_proxy quinio-server:8000
+        reverse_proxy quire-server:8000
     }
 
     handle {
@@ -658,7 +658,7 @@ locally, the same three calls work from inside the pod:
 
 ```sh
 AUTH=$(printf '%s' "$USER:$PASS" | base64)
-kubectl -n <namespace> exec -i deploy/quinio-server -- python3 - "$AUTH" <<'PY'
+kubectl -n <namespace> exec -i deploy/quire-server -- python3 - "$AUTH" <<'PY'
 import json, sys, urllib.request, urllib.error
 AUTH = sys.argv[1]
 BASE = "http://127.0.0.1:8000/ai/v1"

@@ -19,7 +19,7 @@ export const palettes: Record<Palette, {background: string; text: string; link: 
   midnight: {background: '#161c2b', text: '#dce6f5', link: '#a1c7e8'},
 }
 export const fonts: Record<Font, string> = {
-  serif: '"Quire Literata", Georgia, serif',
+  serif: '"Quinio Literata", Georgia, serif',
   sans: 'system-ui, sans-serif',
   mono: 'ui-monospace, monospace',
   publisher: 'Georgia, serif',

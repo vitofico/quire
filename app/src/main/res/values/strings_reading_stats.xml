@@ -2,7 +2,7 @@
 <resources>
     <string name="stats_title">Reading statistics</string>
     <string name="stats_empty_title">Statistics start now</string>
-    <string name="stats_empty_body">Quire counts your reading from this version on, so there is no history from before. It is kept on this device and in your phone’s own backup, never sent to Quire’s server or to AI. Read a book for a few minutes and come back.</string>
+    <string name="stats_empty_body">Quinio counts your reading from this version on, so there is no history from before. It is kept on this device and in your phone’s own backup, never sent to Quinio’s server or to AI. Read a book for a few minutes and come back.</string>
     <string name="stats_recording_off">Recording is off. Turn on %1$s → %2$s to count your reading.</string>
     <string name="stats_today">Today</string>
     <string name="stats_last_week">Last 7 days</string>
@@ -51,14 +51,14 @@
     <string name="stats_clear_body">This removes every reading session stored on this device. It can’t be undone.</string>
     <string name="stats_clear_confirm">Clear</string>
     <string name="settings_record_stats">Record reading statistics</string>
-    <string name="settings_record_stats_description">Counts how long, when and how fast you read. Kept on this device and in your phone’s own backup, never sent to Quire’s server or to AI. See them in the library under %1$s → %2$s.</string>
+    <string name="settings_record_stats_description">Counts how long, when and how fast you read. Kept on this device and in your phone’s own backup, never sent to Quinio’s server or to AI. See them in the library under %1$s → %2$s.</string>
     <string name="settings_stats_off_title">Clear stored statistics?</string>
     <string name="settings_stats_off_body">Recording has stopped. Keep the statistics already stored, or clear them?</string>
     <string name="settings_stats_keep">Keep</string>
     <string name="stats_library">Your library</string>
-    <string name="stats_library_note">Counted by your Quire server: every book in your library, on all your devices.</string>
+    <string name="stats_library_note">Counted by your Quinio server: every book in your library, on all your devices.</string>
     <string name="stats_sync_title">Sync reading activity</string>
-    <string name="stats_sync_description">Share this phone’s existing and future reading activity with your Quire account.</string>
+    <string name="stats_sync_description">Share this phone’s existing and future reading activity with your Quinio account.</string>
     <string name="stats_sync_error">Could not sync reading activity.</string>
-    <string name="stats_sync_clear_body">Clear reading statistics from your Quire account and synced devices?</string>
+    <string name="stats_sync_clear_body">Clear reading statistics from your Quinio account and synced devices?</string>
 </resources>

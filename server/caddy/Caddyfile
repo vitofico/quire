@@ -28,7 +28,7 @@
 	header @catalog >Cache-Control "private, no-store"
 
 	handle @quinio {
-		reverse_proxy quinio-server:8000
+		reverse_proxy quire-server:8000
 	}
 
 	# Everything else falls through to calibre-web.

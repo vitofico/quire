@@ -14,7 +14,7 @@ services:
       timeout: 5s
       retries: 10
 
-  quinio-server:
+  quire-server:
     image: ${QUINIO_SERVER_IMAGE:-${QUIRE_SERVER_IMAGE:-ghcr.io/vitofico/quinio-server:latest}}
     restart: unless-stopped
     depends_on:
@@ -58,7 +58,7 @@ services:
     # container: nothing a PDF leaves running outlives its job.
     restart: always
     depends_on:
-      - quinio-server
+      - quire-server
     network_mode: none
     read_only: true
     tmpfs:

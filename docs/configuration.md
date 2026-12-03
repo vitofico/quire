@@ -101,7 +101,7 @@ What that does depends on the setting:
 in the first row (`_blank_means_unset` in `server/quinio_server/config.py`)
 and for the log level.
 When the server refuses to start, its container stops and Docker restarts it
-over and over. `docker compose logs quinio-server` then shows
+over and over. `docker compose logs quire-server` then shows
 `validation error for Settings` followed by the setting's name in lower case
 without the prefix, for example `ai_timeout_s` for
 `QUINIO_SERVER_AI_TIMEOUT_S`.
@@ -112,12 +112,12 @@ The server reads its settings once, when its container starts. After
 editing `.env`, recreate the container so it starts from the new file:
 
 ```sh
-docker compose up -d --force-recreate quinio-server
+docker compose up -d --force-recreate quire-server
 # Full stack:
-docker compose -f docker-compose.full.yml up -d --force-recreate quinio-server
+docker compose -f docker-compose.full.yml up -d --force-recreate quire-server
 ```
 
-`docker compose restart quinio-server` is not enough: it restarts the
+`docker compose restart quire-server` is not enough: it restarts the
 existing container, which keeps the settings it was created with. A change
 to a [Docker Compose variable](#docker-compose-variables) needs the service
 that uses it recreated, for example `caddy` for `QUINIO_SITE_ADDRESS`. Then
@@ -1816,7 +1816,7 @@ To test the connection from inside the container, with the address you
 configured:
 
 ```sh
-docker compose exec quinio-server python -c "import os, urllib.request; print(urllib.request.urlopen(os.environ['QUINIO_SERVER_AI_BASE_URL'] + '/models', timeout=10).status)"
+docker compose exec quire-server python -c "import os, urllib.request; print(urllib.request.urlopen(os.environ['QUINIO_SERVER_AI_BASE_URL'] + '/models', timeout=10).status)"
 ```
 
 `200` means the server can reach Ollama. `HTTP Error 404` means it reached
@@ -1918,7 +1918,7 @@ for the self-signed default).
 **1. Did the container get the value?** Print it from inside the container:
 
 ```sh
-docker compose exec quinio-server printenv QUINIO_SERVER_AI_TIMEOUT_S
+docker compose exec quire-server printenv QUINIO_SERVER_AI_TIMEOUT_S
 ```
 
 Nothing printed means the container does not have it: check the name in
@@ -2005,7 +2005,7 @@ Open Library.
 **5. Read the logs.**
 
 ```sh
-docker compose logs --tail=100 quinio-server
+docker compose logs --tail=100 quire-server
 ```
 
 At startup the migration step prints the modes it read, for example
@@ -2116,10 +2116,9 @@ with no hint, which no current failure produces.
 
 ## Upgrading a server set up as Quire
 
-The project was named Quire until November 2026, and the server's own names
-followed it. A server set up under the old names keeps running after an
-update with no change on your side: every old name below is still accepted.
-Move to the new names when you next edit your configuration.
+Quinio Server accepts the settings, URLs and commands documented below from
+Quire Server installations. You can adopt the new names when you next edit
+your configuration.
 
 | What | Old name, still accepted | New name |
 | --- | --- | --- |
@@ -2128,7 +2127,6 @@ Move to the new names when you next edit your configuration.
 | Status page | `/quire-admin` | `/quinio-admin` |
 | Container image | `ghcr.io/vitofico/quire-server` | `ghcr.io/vitofico/quinio-server` |
 | Start command, if you wrote your own | `uvicorn quire_server.main:app` | `uvicorn quinio_server.main:app` |
-| Compose service and container | `quire-server` | `quinio-server` |
 
 What to expect:
 
@@ -2141,13 +2139,9 @@ What to expect:
   until you add `/quinio-admin` to the proxy.
 - **Image.** Every build is published under both image names, with the same
   content. An existing `image:` line keeps receiving updates.
-- **Compose service.** This is the one name with no fallback, because it
-  lives in the compose file you copied. After you take the new compose file,
-  run `docker compose up -d --remove-orphans` once, so the container still
-  named `quire-server` is removed and does not hold the port.
-
-Nothing stored changes name: the database, its tables and the volumes are
-untouched.
+- **Compose.** The service is `quire-server` in both Compose files. Keep
+  using your existing Compose project and volumes for the database, catalog
+  credentials and conversion jobs.
 
 ## Which releases change the server
 
@@ -2181,8 +2175,8 @@ or with the tags on the
 To update, pull and recreate; migrations run on their own at start:
 
 ```sh
-docker compose pull quinio-server
-docker compose up -d quinio-server
+docker compose pull quire-server
+docker compose up -d quire-server
 ```
 
 There is no server changelog today, and the server does not tell you when a

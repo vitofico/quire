@@ -32,7 +32,7 @@ beside them in reader/src/main/assets/fonts/ as OFL-<family>.txt.
 The app's own screens use the same bundled Lora.
 
 The server draws designed covers with these fonts, all unmodified, in
-server/quire_server/assets/fonts/ beside their license texts:
+server/quinio_server/assets/fonts/ beside their license texts:
   - Lora 3.008 and Literata 3.103, the same files the reader bundles
     (see above), with OFL-Lora.txt and OFL-Literata.txt.
   - Noto Sans 2.015, Copyright 2022 The Noto Project Authors, under the

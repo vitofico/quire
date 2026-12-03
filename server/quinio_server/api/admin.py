@@ -97,7 +97,7 @@ PAGE_HEADERS = {
 def _challenge() -> str:
     """The ``WWW-Authenticate`` value that makes a browser ask for a login."""
     if get_settings().auth_backend in {"calibreweb", "transition"}:
-        return 'Basic realm="Quinio Server", charset="UTF-8"'
+        return 'Basic realm="Quire Server", charset="UTF-8"'
     return "Bearer"
 
 

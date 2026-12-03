@@ -31,7 +31,7 @@ class QuireServerUrlTest {
         assertThat(account.quireServerUrlOrNull()).isNull()
     }
 
-    @Test fun `promotion scope distinguishes the catalog login and the Quire endpoint`() {
+    @Test fun `promotion scope distinguishes the catalog login and the Quinio endpoint`() {
         val catalog = AccountCredentials.OpdsOnly("https://books.example/opds?key=secret", "alice", "password")
         val native = AccountCredentials.Bearer("https://quire.example", "alice@example.com", "token", accountId = "native:12")
         val scope = native.catalogInsightScope(catalog)

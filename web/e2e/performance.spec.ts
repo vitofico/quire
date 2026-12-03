@@ -89,7 +89,7 @@ test('cold shelf, long-shelf scrolling and search on a 1,500-book, 5,000-passage
   const passageSearchMs = await page.evaluate(start => performance.now() - start, passageSearchStart)
 
   const metrics = { coldShelfMs, shelfSearchMs, passageSearchMs, scrollP95Ms }
-  console.log('Quire shelf benchmark', JSON.stringify(metrics))
+  console.log('Quinio shelf benchmark', JSON.stringify(metrics))
   for (const [name, value] of Object.entries(metrics)) expect(value, name).toBeLessThan(budgets[name as keyof typeof budgets])
 })
 
@@ -159,7 +159,7 @@ test('opens the first illustrated chapter of a 32 MiB EPUB within time and heap 
   await chapter.getByRole('img', { name: 'Scanned test page' }).evaluate(image => (image as HTMLImageElement).decode())
   const firstChapterMs = await page.evaluate(value => performance.now() - value, start)
   const epubHeapDeltaMiB = (await used() - baseline) / (1024 * 1024)
-  console.log('Quire EPUB benchmark', JSON.stringify({ epubMiB: epub.length / (1024 * 1024), firstChapterMs, epubHeapDeltaMiB }))
+  console.log('Quinio EPUB benchmark', JSON.stringify({ epubMiB: epub.length / (1024 * 1024), firstChapterMs, epubHeapDeltaMiB }))
   expect(firstChapterMs).toBeLessThan(budgets.firstChapterMs)
   expect(epubHeapDeltaMiB).toBeLessThan(budgets.epubHeapDeltaMiB)
 })

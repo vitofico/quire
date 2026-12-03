@@ -82,7 +82,7 @@ export function ReadingStatisticsPanel({storage, sync, t}: {storage: Replica; sy
 
   async function clear() {
     const message = shared?.enabled
-      ? 'Clear reading statistics from your Quire account and synced devices?'
+      ? 'Clear reading statistics from your Quinio account and synced devices?'
       : 'Clear the reading statistics stored in this browser?'
     if (await ask(t(message), {
       confirm: t('Clear statistics'), cancel: t('Cancel'), destructive: true,
@@ -128,7 +128,7 @@ export function ReadingStatisticsPanel({storage, sync, t}: {storage: Replica; sy
           const enabled = event.target.checked
           void syncChange(() => sync.setEnabled(enabled))
         }} /> {t('Sync reading activity')}</label>
-      <p className="hint" id={syncNote}>{t('Share this browser’s existing and future reading activity with your Quire account.')}</p>
+      <p className="hint" id={syncNote}>{t('Share this browser’s existing and future reading activity with your Quinio account.')}</p>
       {(syncFailed || shared?.failed) && <p role="alert">{t('Could not sync reading activity.')}{' '}
         {shared?.enabled && <button className="link" type="button" onClick={() => {
           setSyncFailed(false)

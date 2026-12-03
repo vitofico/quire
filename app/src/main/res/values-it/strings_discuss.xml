@@ -33,7 +33,7 @@
     <string name="discuss_questions_left">"Domande rimaste: %1$d"</string>
     <string name="discuss_limit_reached">"Questa conversazione ha raggiunto il limite di domande."</string>
     <string name="discuss_start_again">"Ricomincia"</string>
-    <string name="discuss_share_failed">"Quire non è riuscito a copiare o condividere questa risposta."</string>
+    <string name="discuss_share_failed">"Quinio non è riuscito a copiare o condividere questa risposta."</string>
     <string name="discuss_not_offered">"Questo server al momento non risponde a domande sulle evidenziazioni."</string>
     <string name="discuss_too_large">"Questi brani e domande insieme sono troppo lunghi. Seleziona meno brani o ricomincia."</string>
     <string name="discuss_refused">"Il server non è riuscito a usare questi brani o questa domanda."</string>

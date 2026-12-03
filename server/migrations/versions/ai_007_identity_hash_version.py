@@ -22,7 +22,7 @@ higher-version client hitting an existing cache row upgrades the persisted
 value via `max(existing, incoming)` in the orchestrator. Partitioning the
 cache by version would fragment the cross-tenant cache-hit property
 (see the cache-integrity comment above `BookInsight` in
-`quinio_server/db/models.py`) without paying for itself in Phase 0.
+`quire_server/db/models.py`) without paying for itself in Phase 0.
 
 Schema additions:
 - `identity_hash_version INTEGER NOT NULL DEFAULT 1`. Pre-existing rows

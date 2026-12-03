@@ -42,7 +42,7 @@ class HighlightAccountScopeTest {
         assertThat(session.toString()).doesNotContain("secret")
         assertThat(session.toString()).doesNotContain(session.authorization)
     }
-    @Test fun `only verified matching legacy principal on the same Quire server can transfer ownership`() {
+    @Test fun `only verified matching legacy principal on the same Quinio server can transfer ownership`() {
         val native = AccountCredentials.Bearer("https://sync.example", "reader@example.com", "token", accountId = "native:1")
         assertThat(basic.previousHighlightScope(native, "reader")).isEqualTo(basic.highlightScope())
         assertThat(basic.previousHighlightScope(native, "another")).isNull()

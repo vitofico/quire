@@ -40,7 +40,16 @@ def _isolate_env(monkeypatch):
     unknown-variable warning and make the exact-list assertions flaky.
     """
     for name in list(os.environ):
-        if name.upper().startswith(("QUINIO_SERVER_", "QUINIO_IDENTITY_", "QUINIO_POLICY_", "QUIRE_SERVER_", "QUIRE_IDENTITY_", "QUIRE_POLICY_")):
+        if name.upper().startswith(
+            (
+                "QUINIO_SERVER_",
+                "QUINIO_IDENTITY_",
+                "QUINIO_POLICY_",
+                "QUIRE_SERVER_",
+                "QUIRE_IDENTITY_",
+                "QUIRE_POLICY_",
+            )
+        ):
             monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("QUINIO_SERVER_DATABASE_URL", "postgresql+asyncpg://x/y")
     monkeypatch.setenv("QUINIO_SERVER_CWA_BASE_URL", "http://stub")

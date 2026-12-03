@@ -126,7 +126,7 @@ export function Discussion({ request, limits, passages, t, close }: Props) {
         setStatus('Copied.')
       }
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') setProblem('Quire could not copy or share this answer.')
+      if ((e as Error).name !== 'AbortError') setProblem('Quinio could not copy or share this answer.')
     }
   }
 

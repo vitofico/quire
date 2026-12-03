@@ -59,7 +59,7 @@ services:
       retries: 6
       start_period: 30s
 
-  quinio-server:
+  quire-server:
     image: ${QUINIO_SERVER_IMAGE:-${QUIRE_SERVER_IMAGE:-ghcr.io/vitofico/quinio-server:latest}}
     restart: unless-stopped
     depends_on:
@@ -110,7 +110,7 @@ services:
     image: caddy:2-alpine
     restart: unless-stopped
     depends_on:
-      quinio-server:
+      quire-server:
         condition: service_healthy
       calibre-web:
         condition: service_healthy
@@ -140,7 +140,7 @@ services:
     # container: nothing a PDF leaves running outlives its job.
     restart: always
     depends_on:
-      - quinio-server
+      - quire-server
     network_mode: none
     read_only: true
     tmpfs:

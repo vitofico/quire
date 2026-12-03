@@ -121,7 +121,7 @@ export interface BookDetails {
   declined?: string
 }
 
-/** What `cover_choice` asks the server for: the book's own cover, Open Library's, Quire's drawn one or a painted one. */
+/** What `cover_choice` asks the server for: the book's own cover, Open Library's, Quinio's drawn one or a painted one. */
 export type CoverChoice = 'keep' | 'find' | 'draw' | 'paint'
 /** The improvements a reader accepts or rejects one by one. */
 export type TidiedField = 'title' | 'authors' | 'series' | 'description'

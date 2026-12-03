@@ -1,25 +1,18 @@
-Quinio is a native Android EPUB reader for people who self-host
-calibre-web.
+Quinio is an EPUB reader for Android. Open your own books, browse OPDS
+catalogs such as Calibre-Web, and keep reading offline.
 
 Formerly known as Quire.
 
-It browses your library over OPDS, downloads books on demand, renders
-them with Readium, and syncs reading progress (and later bookmarks) to
-a small companion server you run yourself (Quinio Server, included).
+- Import EPUB files or download them from an OPDS catalog.
+- Adjust the font, text size, line spacing, and reading theme.
+- Save highlights and notes.
+- Optionally sync your library, reading progress, and highlights across
+  devices with Quinio Server, which you can run yourself.
 
-Features:
-- OPDS catalog browsing and search
-- EPUB reading with Readium (font, theme, line-height controls)
-- Reading progress sync across devices via your own Postgres
-- Multi-user from day one
-- One credential: your existing calibre-web account
+Quinio has no telemetry. Catalog and sync credentials are stored on the
+device, and you choose which catalogs and server to connect to.
 
-Privacy:
-- No analytics, no crash reporting, no third-party SDKs
-- Network calls go to your calibre-web and your sync server only
-- Credentials stored in Android Keystore
-
-Source code, server, and documentation:
+Source code, server setup, and documentation:
 https://github.com/vitofico/quire
 
 Optional AI features (off by default): when your Quinio Server administrator

@@ -26,8 +26,8 @@
     <string name="details_cover">"Cover"</string>
     <string name="details_cover_keep">"Keep this book’s cover"</string>
     <string name="details_cover_find">"Find a cover"</string>
-    <string name="details_cover_find_hint">"From Open Library when it has one, else drawn by Quire."</string>
-    <string name="details_cover_draw">"Quire’s drawn cover"</string>
+    <string name="details_cover_find_hint">"From Open Library when it has one, else drawn by Quinio."</string>
+    <string name="details_cover_draw">"Quinio’s drawn cover"</string>
     <string name="details_cover_paint">"A painted cover"</string>
     <string name="details_cover_paint_hint">"Painting takes a while: the drawn cover shows until the painting arrives."</string>
     <string name="details_apply">"Apply"</string>

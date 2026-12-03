@@ -48,7 +48,7 @@ describe('settings text', () => {
 })
 
 describe('removing all downloads', () => {
-  it('clears only files Quire can fetch again from a catalog', () => {
+  it('clears only files Quinio can fetch again from a catalog', () => {
     const book = (key: string, synced: boolean, localOnly: boolean, opds_href?: string, hasDownload = true) =>
       ({ key, synced, localOnly, opds_href, hasDownload })
     const catalog = 'https://books.example.org/opds/download/7/epub/'

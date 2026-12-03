@@ -101,7 +101,11 @@ def _compose_and_caddy_vars() -> set[str]:
     names.update(CADDY_VAR_RE.findall((SERVER_DIR / "caddy" / "Caddyfile").read_text("utf-8")))
     # `${QUINIO_X:-${QUIRE_X:-default}}` falls back to the name a setting had
     # before the rename. The guide lists those in one table, not per heading.
-    return {name for name in names if not name.startswith("QUIRE_")}
+    return {
+        name
+        for name in names
+        if not (name.startswith("QUIRE_") and "QUINIO_" + name.removeprefix("QUIRE_") in names)
+    }
 
 
 def _environ_reads() -> set[str]:

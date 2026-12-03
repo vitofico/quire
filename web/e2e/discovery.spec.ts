@@ -114,7 +114,7 @@ test('Discover syncs existing phone and browser sessions only after opt-in', asy
 
   await stats.getByRole('button', { name: 'Clear statistics', exact: true }).click()
   const confirmation = page.getByRole('dialog')
-  await expect(confirmation.getByText(/from your Quire account/)).toBeVisible()
+  await expect(confirmation.getByText(/from your Quinio account/)).toBeVisible()
   await confirmation.getByRole('button', { name: 'Clear statistics', exact: true }).click()
   await expect(stats.getByText(phone.title)).toHaveCount(0)
   await expect(stats.getByText('Reader Pause Fixture', { exact: true })).toHaveCount(0)

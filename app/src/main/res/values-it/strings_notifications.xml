@@ -2,7 +2,7 @@
 <resources>
     <string name="notify_section_title">"Notifiche e silenzio"</string>
     <string name="notify_new_books_switch">"Nuovi libri nei tuoi cataloghi"</string>
-    <string name="notify_new_books_hint">"Circa due volte al giorno Quire guarda i libri più recenti di ogni catalogo e ti avvisa quando ne arrivano di nuovi."</string>
+    <string name="notify_new_books_hint">"Circa due volte al giorno Quinio guarda i libri più recenti di ogni catalogo e ti avvisa quando ne arrivano di nuovi."</string>
     <string name="notify_new_books_no_feed">"Non controllati, nessun elenco dei libri più recenti: %1$s"</string>
     <string name="notify_reminder_switch">"Promemoria di lettura"</string>
     <string name="notify_reminder_hint">"Un piccolo invito verso l’ora che scegli, nei giorni che indichi. Può arrivare in ritardo se il telefono è rimasto inattivo, e non arriva nei giorni in cui hai già letto."</string>
@@ -10,13 +10,13 @@
     <string name="notify_reminder_time_title">"Ora del promemoria"</string>
     <string name="notify_reminder_time_set">"Imposta"</string>
     <string name="notify_quiet_title">"Silenzio durante la lettura"</string>
-    <string name="notify_quiet_hint">"Una regola Non disturbare tutta di Quire, solo priorità, mentre un libro è aperto. Il Non disturbare attivato da te o da un’altra app resta com’è."</string>
-    <string name="notify_quiet_rule_name">"Lettura in Quire"</string>
+    <string name="notify_quiet_hint">"Una regola Non disturbare tutta di Quinio, solo priorità, mentre un libro è aperto. Il Non disturbare attivato da te o da un’altra app resta com’è."</string>
+    <string name="notify_quiet_rule_name">"Lettura in Quinio"</string>
     <string name="notify_reminder_last_day">"Almeno un giorno resta scelto. Per fermare il promemoria, spegnilo."</string>
     <string name="notify_quiet_access_title">"Consenti l’accesso a Non disturbare"</string>
-    <string name="notify_quiet_access_explain">"Per silenziare il telefono mentre leggi, Quire ha bisogno dell’accesso a Non disturbare: consentilo nella schermata successiva, poi torna qui."</string>
-    <string name="notify_quiet_access_missing">"L’accesso a Non disturbare è disattivato, quindi Quire non può silenziare il telefono. Riattiva l’opzione per consentirlo."</string>
-    <string name="notify_permission_blocked">"Le notifiche di Quire sono disattivate, quindi questi avvisi non possono comparire. Consentile nelle impostazioni del telefono."</string>
+    <string name="notify_quiet_access_explain">"Per silenziare il telefono mentre leggi, Quinio ha bisogno dell’accesso a Non disturbare: consentilo nella schermata successiva, poi torna qui."</string>
+    <string name="notify_quiet_access_missing">"L’accesso a Non disturbare è disattivato, quindi Quinio non può silenziare il telefono. Riattiva l’opzione per consentirlo."</string>
+    <string name="notify_permission_blocked">"Le notifiche di Quinio sono disattivate, quindi questi avvisi non possono comparire. Consentile nelle impostazioni del telefono."</string>
     <string name="notify_open_settings">"Apri impostazioni"</string>
     <string name="notify_channel_new_books">"Nuovi libri"</string>
     <string name="notify_channel_reminder">"Promemoria di lettura"</string>

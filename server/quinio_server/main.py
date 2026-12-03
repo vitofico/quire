@@ -511,7 +511,7 @@ def create_app() -> FastAPI:
                     and request.url.path.startswith("/quinio-admin")
                     and exc.status_code == 401
                 ):
-                    headers = {"WWW-Authenticate": 'Basic realm="Quinio Server", charset="UTF-8"'}
+                    headers = {"WWW-Authenticate": 'Basic realm="Quire Server", charset="UTF-8"'}
                 response = JSONResponse(
                     {"detail": exc.detail}, status_code=exc.status_code, headers=headers
                 )

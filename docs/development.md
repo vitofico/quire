@@ -278,7 +278,7 @@ k8s ingress). See `docs/configuration.md` for env-var setup and
 ## Open catalogs
 
 `catalogs/open-catalogs.json` is the short list of free, legal OPDS catalogs
-that the Android app and Quire Web offer to add in one tap. Both read it at
+that the Android app and Quinio Web offer to add in one tap. Both read it at
 build time; nothing fetches the list at run time. Each entry has an `id`, a
 `name`, an `https` feed `url`, the BCP 47 `languages` of its books, what it
 `offers` (`public_domain`, `public_domain_us` or `open_licence`), its `home`
@@ -287,7 +287,7 @@ language.
 
 Only add a catalog that answers without a login over `https`, offers EPUBs on
 its own origin and has legally free content. Before changing the list, run the
-live check, which fetches each catalog the way Quire Web's server does:
+live check, which fetches each catalog the way Quinio Web's server does:
 
 ```sh
 PYTHONPATH=server uv run --project server python scripts/check-open-catalogs.py
@@ -314,7 +314,7 @@ with a trimmed copy of the live root.
 
 ## Browser client
 
-Use Node 26 and the pnpm version pinned in `web/package.json`. From `web/`, run `pnpm install --frozen-lockfile` and `pnpm dev`, then open the printed development URL under `/quire/`. Vite forwards Quire API requests to the local server on port 8000. A local EPUB import works independently of a server account.
+Use Node 26 and the pnpm version pinned in `web/package.json`. From `web/`, run `pnpm install --frozen-lockfile` and `pnpm dev`, then open the printed development URL under `/quire/`. Vite forwards Quinio API requests to the local server on port 8000. A local EPUB import works independently of a server account.
 
 Run `pnpm test`, `pnpm typecheck` and `pnpm build`. To run the browser suites, install the Playwright browsers with `pnpm exec playwright install` and run `pnpm test:e2e`. Run the packaged-server smoke as well when changing assets, offline storage or proxy routing. [Server guide](../server/README.md)
 

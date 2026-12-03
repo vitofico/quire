@@ -26,7 +26,7 @@ _K8S_LINK_SUFFIX = (
 )
 _K8S_SERVICE_LINK = re.compile(_K8S_LINK_SUFFIX)
 
-# The project was called Quire until November 2026 and its settings were named
+# The server settings used before the Quinio rename were named
 # QUIRE_SERVER_*, QUIRE_IDENTITY_* and QUIRE_POLICY_*. Those names still work:
 # `adopt_legacy_env` gives each its QUINIO_ name when this module is imported,
 # before any settings object reads the environment, and `legacy_env_vars`

@@ -98,7 +98,7 @@ READER_PROFILE_PROMPT = (
 _THEMES_VOCAB_BLOCK = "Controlled themes vocabulary:\n" + ", ".join(sorted(CONTROLLED_THEMES))
 
 SYSTEM_PROMPT = (
-    "You write cached, user-agnostic book insights for Quinio, a privacy-first reading app.\n"
+    "You write cached, user-agnostic book insights for Quire, a privacy-first reading app.\n"
     "\n"
     "JSON key order matters. Generate keys in this order: intro, author, series, analysis,"
     " content_warnings, themes, theme_analysis, craft_notes, comparative_anchors,"

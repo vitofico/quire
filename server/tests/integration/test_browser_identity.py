@@ -135,7 +135,7 @@ async def test_browser_identity_binding_and_shared_session(
         second = (await client.get("/auth/v1/me")).json()
         assert second["user"]["id"] == response.json()["account_id"]
         headers = {
-            "X-Quinio-Account": first["user"]["id"].encode().hex(),
+            "X-Quire-Account": first["user"]["id"].encode().hex(),
             "Origin": ORIGIN,
             "X-CSRF-Token": second["csrf_token"],
         }

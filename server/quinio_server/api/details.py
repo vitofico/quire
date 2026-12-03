@@ -199,7 +199,7 @@ async def get_cover(
         # A versioned address (`?v=`) names one picture forever; a bare one
         # follows the record, so it must be checked again each time.
         "Cache-Control": "private, max-age=31536000, immutable" if v else "private, no-cache",
-        "X-Quinio-Cover": "generated",
+        "X-Quire-Cover": "generated",
     }
     if request.headers.get("If-None-Match") == etag:
         return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)

@@ -33,7 +33,7 @@
     <string name="discuss_questions_left">"Questions restantes : %1$d"</string>
     <string name="discuss_limit_reached">"Cette conversation a atteint sa limite de questions."</string>
     <string name="discuss_start_again">"Recommencer"</string>
-    <string name="discuss_share_failed">"Quire n’a pas pu copier ou partager cette réponse."</string>
+    <string name="discuss_share_failed">"Quinio n’a pas pu copier ou partager cette réponse."</string>
     <string name="discuss_not_offered">"Ce serveur ne répond pas aux questions sur les surlignages pour le moment."</string>
     <string name="discuss_too_large">"Ces passages et ces questions sont trop longs ensemble. Sélectionnez moins de passages ou recommencez."</string>
     <string name="discuss_refused">"Le serveur n’a pas pu utiliser ces passages ou cette question."</string>

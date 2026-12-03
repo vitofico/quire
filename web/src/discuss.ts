@@ -57,7 +57,7 @@ export function discussBody(
 
 const excerpt = (text: string) => (length(text) > 300 ? Array.from(text).slice(0, 300).join('').trimEnd() + '…' : text)
 
-/** The plain-text note that leaves Quire: question, answer, then the passages it used. */
+/** The plain-text note that leaves Quinio: question, answer, then the passages it used. */
 export function shareNote(exchange: Exchange, passages: Passage[], heading: string) {
   const cited = exchange.cited.length ? exchange.cited.flatMap((n) => passages.filter((p) => p.n === n)) : passages
   const lines = cited.map((p, index) => {

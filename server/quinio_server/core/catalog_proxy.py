@@ -247,7 +247,7 @@ async def _send(
     sent = {
         **headers,
         "Host": target.netloc.decode("ascii"),
-        "User-Agent": "Quinio",
+        "User-Agent": "Quire",
         "Accept-Encoding": "identity",
     }
     if authorization:

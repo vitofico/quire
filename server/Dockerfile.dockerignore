@@ -6,6 +6,8 @@
 !server/pyproject.toml
 !server/quire_server/
 !server/quire_server/**
+!server/quinio_server/
+!server/quinio_server/**
 !server/migrations/
 !server/migrations/**
 !server/scripts/

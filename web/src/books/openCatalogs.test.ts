@@ -41,7 +41,7 @@ describe('open catalogs', () => {
   const feed = `<feed xmlns="http://www.w3.org/2005/Atom"><title>Shelf</title>
     <entry><title>New</title><link type="application/atom+xml" href="/opds/new"/></entry></feed>`
   const entry = saved('Shelf', 'https://shelf.example.org')
-  /** A Quire server answering each call by "METHOD path"; the rest are recorded too. */
+  /** A Quinio server answering each call by "METHOD path"; the rest are recorded too. */
   function server(answers: Record<string, () => Response>) {
     return vi.fn(async (path: string, init?: RequestInit) => {
       const key = `${init?.method ?? 'GET'} ${path.replace(/[0-9a-f-]{36}/, 'ID')}`
@@ -73,7 +73,7 @@ describe('open catalogs', () => {
       'GET /catalogs/v1/catalogs/Shelf/fetch': () => Response.json({ detail: 'catalog_unreachable' }, { status: 502 }),
       'DELETE /catalogs/v1/catalogs/Shelf': () => new Response(null, { status: 204 }),
     })
-    await expect(addOpenCatalog(request, shelf)).rejects.toThrow('Quire could not reach this catalog. Try again later.')
+    await expect(addOpenCatalog(request, shelf)).rejects.toThrow('Quinio could not reach this catalog. Try again later.')
     expect(request.mock.calls.at(-1)?.[1]?.method).toBe('DELETE')
   })
 
@@ -83,7 +83,7 @@ describe('open catalogs', () => {
       'GET /catalogs/v1/catalogs/Shelf/fetch': () => new Response('<feed xmlns="http://www.w3.org/2005/Atom"/>'),
       'DELETE /catalogs/v1/catalogs/Shelf': () => new Response(null, { status: 204 }),
     })
-    await expect(addOpenCatalog(request, shelf)).rejects.toThrow('This catalog answered, but Quire found no books or sections in it.')
+    await expect(addOpenCatalog(request, shelf)).rejects.toThrow('This catalog answered, but Quinio found no books or sections in it.')
     expect(request.mock.calls.at(-1)?.[1]?.method).toBe('DELETE')
   })
 
@@ -99,10 +99,10 @@ describe('open catalogs', () => {
   it('explains a full account, an unreachable server and any other refusal', async () => {
     const answer = (status: number, detail: string) => vi.fn(async () => Response.json({ detail }, { status }))
     await expect(addOpenCatalog(answer(409, 'catalog_limit_reached'), shelf))
-      .rejects.toThrow('Your Quire account already holds as many catalogs as it can.')
+      .rejects.toThrow('Your Quinio account already holds as many catalogs as it can.')
     await expect(addOpenCatalog(answer(500, 'boom'), shelf))
-      .rejects.toThrow('Quire could not add this catalog. Try again later.')
+      .rejects.toThrow('Quinio could not add this catalog. Try again later.')
     await expect(addOpenCatalog(vi.fn(async () => { throw new TypeError('Failed to fetch') }), shelf))
-      .rejects.toThrow('Quire could not reach the server. Try again.')
+      .rejects.toThrow('Quinio could not reach the server. Try again.')
   })
 })
