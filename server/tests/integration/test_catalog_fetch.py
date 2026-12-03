@@ -19,10 +19,10 @@ import httpx
 import pytest
 from sqlalchemy import update
 
-from quire_server.api import catalogs as catalogs_api
-from quire_server.core import catalog_proxy
-from quire_server.db import session as db_session
-from quire_server.db.models import AccountCatalog
+from quinio_server.api import catalogs as catalogs_api
+from quinio_server.core import catalog_proxy
+from quinio_server.db import session as db_session
+from quinio_server.db.models import AccountCatalog
 
 from .test_catalogs_api import KEYS, PASSWORD, bearer, path
 
@@ -408,7 +408,8 @@ async def test_another_accounts_catalog_and_an_unreadable_one(client_factory, ap
         assert missing.status_code == 404
         assert upstream.requests == []
 
-        await session.execute(update(AccountCatalog).values(secret="k1:broken"))
+        broken = update(AccountCatalog).values(secret="k1:broken")  # pragma: allowlist secret
+        await session.execute(broken)
         await session.commit()
         unreadable = await client.get(fetch, headers=alice)
         assert (unreadable.status_code, unreadable.json()) == (409, {"detail": "needs_login"})
@@ -441,7 +442,7 @@ async def test_switched_off_it_is_a_404_and_bootstrap_says_so(
     client_factory, app, session, monkeypatch
 ):
     origin = "https://reader.example.test"
-    monkeypatch.setenv("QUIRE_IDENTITY_PUBLIC_URL", origin)
+    monkeypatch.setenv("QUINIO_IDENTITY_PUBLIC_URL", origin)
     async with Catalog() as upstream:
         upstream.route("/opds")
         for enabled in (True, False):
@@ -620,7 +621,7 @@ async def test_a_catalog_that_keeps_refusing_its_login_is_left_alone(client_fact
 
         # Saving the login again asks the catalog again.
         body = {"name": "Local", "kind": "opds", "url": upstream.origin + "/opds"}
-        body |= {"username": "reader", "password": "a-new-password"}
+        body |= {"username": "reader", "password": "a-new-password"}  # pragma: allowlist secret
         assert (await client.put(fetch.removesuffix("/fetch"), headers=auth, json=body)).is_success
         await client.get(fetch, headers=auth)
         assert len(upstream.requests) == 6
@@ -629,7 +630,7 @@ async def test_a_catalog_that_keeps_refusing_its_login_is_left_alone(client_fact
 async def test_a_browser_session_reads_no_login_and_names_its_account(
     client_factory, app, session, monkeypatch
 ):
-    monkeypatch.setenv("QUIRE_IDENTITY_PUBLIC_URL", "https://reader.example.test")
+    monkeypatch.setenv("QUINIO_IDENTITY_PUBLIC_URL", "https://reader.example.test")
     async with (
         Catalog() as upstream,
         proxied(client_factory, web_native_auth_enabled="true") as client,

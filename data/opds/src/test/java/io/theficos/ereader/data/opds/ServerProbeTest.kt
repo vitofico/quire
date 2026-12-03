@@ -94,7 +94,7 @@ class ServerProbeTest {
         assertThat(result).isInstanceOf(ServerProbeResult.Calibre::class.java)
     }
 
-    @Test fun `quire_server detected via 405 with Allow POST`() = runTest {
+    @Test fun `quinio_server detected via 405 with Allow POST`() = runTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(req: RecordedRequest): MockResponse = when (req.path) {
                 "/opds" -> MockResponse().setResponseCode(404)

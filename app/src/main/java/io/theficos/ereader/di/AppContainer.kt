@@ -99,7 +99,7 @@ import okhttp3.OkHttpClient
 
 /**
  * URL that the sync, library and AI clients should target, or null when this
- * account has no quire-server behind it at all.
+ * account has no quinio-server behind it at all.
  *
  * A null here is the single hard gate that makes an OPDS-only account
  * reader-only (issue #101). Every client already treats null as "not

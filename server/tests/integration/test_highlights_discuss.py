@@ -8,10 +8,10 @@ import httpx
 import pytest
 from sqlalchemy import select
 
-from quire_server.core.ai.client import AIClient
-from quire_server.core.ai.discuss import SYSTEM_PROMPT
-from quire_server.core.ai.service import InsightOrchestrator
-from quire_server.db.models import AIGenerationLog, AIUsageDaily
+from quinio_server.core.ai.client import AIClient
+from quinio_server.core.ai.discuss import SYSTEM_PROMPT
+from quinio_server.core.ai.service import InsightOrchestrator
+from quinio_server.db.models import AIGenerationLog, AIUsageDaily
 
 pytestmark = pytest.mark.requires_ai
 

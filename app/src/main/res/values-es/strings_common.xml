@@ -142,7 +142,7 @@
     <string name="common_probe_server">"Detectar servidor"</string>
     <string name="common_back_to_start">"Volver al inicio"</string>
     <string name="common_calibre_web_detected">"Calibre-web detectado"</string>
-    <string name="common_quire_server_detected">"Servidor Quire detectado"</string>
+    <string name="common_quire_server_detected">"Servidor Quinio detectado"</string>
     <string name="common_signing_you_in">"Iniciando sesión…"</string>
     <string name="common_couldn_t_sign_in">"No se pudo iniciar sesión"</string>
     <string name="common_calibre_web_username">"Usuario de calibre-web"</string>
@@ -157,11 +157,11 @@
     <string name="common_catalog_password">"Contraseña del catálogo"</string>
     <string name="common_connect">"Conectar"</string>
     <string name="common_calibre_web">"calibre-web"</string>
-    <string name="common_quire_server">"Servidor Quire"</string>
+    <string name="common_quire_server">"Servidor Quinio"</string>
     <string name="common_network_error">"Error de red."</string>
-    <string name="common_welcome_to_quire">"Bienvenido a Quire"</string>
+    <string name="common_welcome_to_quire">"Bienvenido a Quinio"</string>
     <string name="common_connect_to_my_server">"Conectar con mi servidor"</string>
-    <string name="common_sign_in_to_quire_cloud">"Iniciar sesión en Quire Cloud"</string>
+    <string name="common_sign_in_to_quire_cloud">"Iniciar sesión en Quinio Cloud"</string>
     <string name="common_skip_use_offline_only">"Omitir y usar solo sin conexión"</string>
     <string name="common_font_size">"Tamaño de letra: %1$s"</string>
     <string name="common_line_spacing">"Interlineado: %1$s"</string>

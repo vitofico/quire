@@ -10,7 +10,7 @@ const catalog = (id: string, name: string, host: string, position: number): Cata
   id, name, kind: 'opds', host, has_login: false, needs_login: false, position, updated_at: '2026-11-25T10:00:00Z',
 })
 
-/** A signed-in Quire account with sync, AI and saved catalogs, so every settings section shows. */
+/** A signed-in Quinio account with sync, AI and saved catalogs, so every settings section shows. */
 async function signedIn(page: Page, options: { failPreferences?: boolean; listChangedElsewhere?: boolean; noAi?: boolean } = {}) {
   const server = {
     preferences: { ai_enabled: false, provider_id: 'default', style: { tone: 'neutral', language: 'auto' } } as Preferences,
@@ -318,7 +318,7 @@ test('a catalog order refused because the list changed elsewhere goes through on
   await page.goto('/quire/#/settings/catalogs')
   const catalogs = page.getByRole('region', { name: 'Catalogs' })
   await catalogs.getByRole('button', { name: 'Move Home shelf up' }).click()
-  await expect(catalogs.getByRole('alert')).toContainText('Quire could not change the order')
+  await expect(catalogs.getByRole('alert')).toContainText('Quinio could not change the order')
   await expect(catalogs.getByRole('listitem')).toHaveCount(4)
   await catalogs.getByRole('button', { name: 'Move Home shelf up' }).click()
   await expect(catalogs.getByRole('listitem').nth(1)).toContainText('Home shelf')

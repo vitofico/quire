@@ -16,11 +16,11 @@ import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLException
 
 /**
- * Detects what kind of Quire-compatible server lives behind a base URL.
+ * Detects what kind of Quinio-compatible server lives behind a base URL.
  *
  * Phase 0 task A-2 — the first-launch onboarding flow probes the server the
  * user enters and routes them to the right credential-entry shape:
- * `quire_server` with NativeAuth needs email/password, calibre-web needs
+ * `quinio_server` with NativeAuth needs email/password, calibre-web needs
  * HTTP Basic.
  *
  * The probe runs ALL THREE endpoint checks concurrently and waits for all to
@@ -122,7 +122,7 @@ class ServerProbe(
      * GET `${canonical}/auth/v1/login`.
      *
      * Positive only on `405 Method Not Allowed` with an `Allow` header that
-     * lists POST. The endpoint declares POST in `server/quire_server/api/
+     * lists POST. The endpoint declares POST in `server/quinio_server/api/
      * auth.py`, so FastAPI emits 405 with `Allow: POST` for any other
      * method. Generic 200/204 (e.g. a reverse-proxy fallback) is NOT a
      * positive signal. We deliberately do NOT issue OPTIONS — most ASGI
@@ -277,7 +277,7 @@ class ServerProbe(
         if (calibrePositive) return ServerProbeResult.Calibre(canonicalBase)
         if (nativePositive) return ServerProbeResult.NativeAuth(canonicalBase)
 
-        // Lowest precedence: calibre-web and quire-server both offer strictly
+        // Lowest precedence: calibre-web and quinio-server both offer strictly
         // more than a reader-only catalog, so neither may be downgraded to one.
         val genericPositive = generic is ProbeOutcome.Positive ||
             generic is ProbeOutcome.PositiveNeedsAuth
@@ -323,7 +323,7 @@ class ServerProbe(
 
     companion object {
         const val DEFAULT_PER_REQUEST_TIMEOUT_MS = 5_000L
-        const val USER_AGENT = "QuireAndroid/probe"
+        const val USER_AGENT = "QuinioAndroid/probe"
         const val SNIFF_BYTES = 256L * 1024
         const val ATOM_NS = "http://www.w3.org/2005/Atom"
 
@@ -365,7 +365,7 @@ sealed class ServerProbeResult {
 
     /**
      * The URL as typed answered with an OPDS 1.x Atom feed, and neither the
-     * calibre-web nor the quire-server shape matched (issue #101).
+     * calibre-web nor the quinio-server shape matched (issue #101).
      *
      * [canonicalCatalogUrl] is the full catalog URL, query and trailing slash
      * intact, to be used verbatim. It may embed an API key: never log it

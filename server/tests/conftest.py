@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import (
 )
 from testcontainers.postgres import PostgresContainer
 
-from quire_server.config import Settings
+from quinio_server.config import Settings
 
 _CI_MODES = {
     "full": (True, True),
@@ -46,12 +46,12 @@ def pytest_collection_modifyitems(config, items):
     ci_mode = config.getoption("ci_mode")
     if ci_mode and (progress_on, ai_on) != _CI_MODES[ci_mode]:
         raise pytest.UsageError(
-            f"--ci-mode={ci_mode} disagrees with QUIRE_SERVER_PROGRESS_ENABLED "
-            "or QUIRE_SERVER_AI_ENABLED"
+            f"--ci-mode={ci_mode} disagrees with QUINIO_SERVER_PROGRESS_ENABLED "
+            "or QUINIO_SERVER_AI_ENABLED"
         )
 
-    skip_progress = pytest.mark.skip(reason="QUIRE_SERVER_PROGRESS_ENABLED=false")
-    skip_ai = pytest.mark.skip(reason="QUIRE_SERVER_AI_ENABLED=false")
+    skip_progress = pytest.mark.skip(reason="QUINIO_SERVER_PROGRESS_ENABLED=false")
+    skip_ai = pytest.mark.skip(reason="QUINIO_SERVER_AI_ENABLED=false")
     selected = []
     deselected = []
     for item in items:
@@ -199,7 +199,7 @@ async def managed_app_factory():
     apps = []
 
     def build():
-        from quire_server.main import create_app
+        from quinio_server.main import create_app
 
         app = create_app()
         apps.append(app)
@@ -217,10 +217,10 @@ async def app_under_test(
     postgres_url, alembic_upgrade, monkeypatch, cwa_transport, managed_app_factory
 ):
     """A FastAPI app wired to the test Postgres + a mock CWA transport."""
-    monkeypatch.setenv("QUIRE_SERVER_DATABASE_URL", postgres_url)
-    monkeypatch.setenv("QUIRE_SERVER_CWA_BASE_URL", "http://test-cwa")
+    monkeypatch.setenv("QUINIO_SERVER_DATABASE_URL", postgres_url)
+    monkeypatch.setenv("QUINIO_SERVER_CWA_BASE_URL", "http://test-cwa")
 
-    from quire_server.config import get_settings
+    from quinio_server.config import get_settings
 
     get_settings.cache_clear()
 

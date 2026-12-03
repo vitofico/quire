@@ -1,7 +1,7 @@
 """The in-process limits of /details/v1: per-reader rate and the cover cache."""
 
-from quire_server.api import details as api
-from quire_server.core import rate_limit
+from quinio_server.api import details as api
+from quinio_server.core import rate_limit
 
 
 def test_the_rate_limit_forgets_idle_readers(monkeypatch):

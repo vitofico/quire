@@ -33,7 +33,7 @@ const val CURRENT_IDENTITY_HASH_VERSION: Int = 1
 fun isStaleHashVersion(rowVersion: Int): Boolean = rowVersion < CURRENT_IDENTITY_HASH_VERSION
 
 /**
- * Mirrors `DocumentIdentity` in `server/quire_server/api/ai_schemas.py`.
+ * Mirrors `DocumentIdentity` in `server/quinio_server/api/ai_schemas.py`.
  *
  * Canonical schemes (`metadataId`, `contentHash`) identify a downloaded EPUB
  * by stable byte-level or OPF-derived hashes. Alias fields (`opdsHref`,

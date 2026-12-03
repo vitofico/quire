@@ -20,7 +20,7 @@ const offerLabels: Record<OpenCatalog['offers'], string> = {
   open_licence: 'Open licence',
 }
 
-/** The free catalogs Quire suggests, those in the reader's language first; one click adds or removes one. */
+/** The free catalogs Quinio suggests, those in the reader's language first; one click adds or removes one. */
 export function OpenCatalogs({ language, saved, request, onAdded, onRemoved, t }: Props) {
   const [busy, setBusy] = useState('')
   const [failed, setFailed] = useState<{ id: string; message: string }>()
@@ -48,7 +48,7 @@ export function OpenCatalogs({ language, saved, request, onAdded, onRemoved, t }
   }
 
   async function remove(catalog: OpenCatalog, entry: SavedCatalog) {
-    const sure = await ask(t('Remove {name}? It is also removed from your Quire account and your other devices. Downloaded books stay.').replace('{name}', entry.name), {
+    const sure = await ask(t('Remove {name}? It is also removed from your Quinio account and your other devices. Downloaded books stay.').replace('{name}', entry.name), {
       confirm: t('Remove'), cancel: t('Cancel'), destructive: true,
     })
     if (!sure) return
@@ -67,7 +67,7 @@ export function OpenCatalogs({ language, saved, request, onAdded, onRemoved, t }
   return <section className="panel open-catalogs" aria-labelledby="open-catalogs-title">
     <h2 id="open-catalogs-title">{t('Open catalogs')}</h2>
     <p className="hint">
-      {t('Free, legal books to start with. Adding one lets your Quire server contact that catalog’s site for you, and it shows on your phones too.')}
+      {t('Free, legal books to start with. Adding one lets your Quinio server contact that catalog’s site for you, and it shows on your phones too.')}
     </p>
     <ul>
       {orderedFor(openCatalogs, language).map(catalog => {

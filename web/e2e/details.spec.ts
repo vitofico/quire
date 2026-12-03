@@ -279,7 +279,7 @@ test('the reader keeps only the changes they tick, and a chosen cover replaces t
   await expect(sheet.getByRole('radio', { name: /A painted cover/ })).toHaveCount(0)
   await expect(sheet.getByRole('radio', { name: 'Keep this book’s cover' })).toBeChecked()
 
-  await sheet.getByRole('radio', { name: 'Quire’s drawn cover' }).check()
+  await sheet.getByRole('radio', { name: 'Quinio’s drawn cover' }).check()
   await expect(sheet.locator('.compare').last().getByText('Generated cover')).toBeVisible()
   await sheet.getByRole('checkbox', { name: 'Series' }).uncheck()
   await sheet.getByRole('button', { name: 'Apply' }).click()
@@ -360,7 +360,7 @@ test('a cover that fails to download does not hold back the text changes', async
   await expect.poll(() => calls.filter(call => call.path === '/details/v1/lookup').length).toBe(1)
   await page.getByRole('button', { name: 'Improve details' }).click()
   const sheet = page.getByRole('dialog', { name: 'Improve details' })
-  await sheet.getByRole('radio', { name: 'Quire’s drawn cover' }).check()
+  await sheet.getByRole('radio', { name: 'Quinio’s drawn cover' }).check()
   await expect(sheet.getByRole('alert')).toBeVisible()
   await sheet.getByRole('button', { name: 'Apply' }).click()
   await expect(sheet).toHaveCount(0)

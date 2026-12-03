@@ -249,7 +249,7 @@ export default function Reader({
       const doc = frame.current?.contentDocument
       if (!doc || !style.current) return
       style.current.textContent = fonts.css + chapterStyles(preferencesRef.current)
-      void doc.fonts.load(`${preferencesRef.current.size}px "Quire Literata"`).then(() => {
+      void doc.fonts.load(`${preferencesRef.current.size}px "Quinio Literata"`).then(() => {
         const range = warm.current
         if (!controller.signal.aborted && !pendingNavigation.current && range && doc.body.contains(range.startContainer)) {
           displayRange(doc, range)

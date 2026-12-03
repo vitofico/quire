@@ -7,8 +7,8 @@ import unicodedata
 import pytest
 from PIL import Image
 
-from quire_server.api.details_schemas import MOTIFS
-from quire_server.core.covers import (
+from quinio_server.api.details_schemas import MOTIFS
+from quinio_server.core.covers import (
     HEIGHT,
     WIDTH,
     _capped,

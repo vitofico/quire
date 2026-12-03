@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Quire's scope is deliberately narrow (see CONTRIBUTING.md).
+        Quinio's scope is deliberately narrow (see CONTRIBUTING.md).
         Requests that don't fit will be closed politely; please don't
         take it personally.
   - type: textarea
@@ -28,7 +28,7 @@ body:
   - type: dropdown
     id: scope
     attributes:
-      label: Does this fit Quire's scope?
+      label: Does this fit Quinio's scope?
       description: |
         See CONTRIBUTING.md for what's in scope. If unsure, pick "Unsure".
       options:

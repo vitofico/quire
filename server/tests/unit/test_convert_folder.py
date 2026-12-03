@@ -20,7 +20,7 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from quire_server.core import convert
+from quinio_server.core import convert
 
 LIMIT = 1 << 20
 

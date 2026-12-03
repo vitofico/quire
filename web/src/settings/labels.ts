@@ -34,11 +34,11 @@ export const settingsLabels: Record<string, [string, string, string, string]> = 
     'Choisissez un arrière-plan indépendamment de votre thème de couleurs. Les pages de lecture ne changent pas.',
     'Wähle einen Hintergrund unabhängig von deinem Farbdesign. Die Leseseiten bleiben unverändert.',
   ],
-  'The language of Quire’s menus and messages in this browser.': [
-    'El idioma de los menús y mensajes de Quire en este navegador.',
-    'La lingua dei menu e dei messaggi di Quire in questo browser.',
-    'La langue des menus et des messages de Quire dans ce navigateur.',
-    'Die Sprache der Menüs und Meldungen von Quire in diesem Browser.',
+  'The language of Quinio’s menus and messages in this browser.': [
+    'El idioma de los menús y mensajes de Quinio en este navegador.',
+    'La lingua dei menu e dei messaggi di Quinio in questo browser.',
+    'La langue des menus et des messages de Quinio dans ce navigateur.',
+    'Die Sprache der Menüs und Meldungen von Quinio in diesem Browser.',
   ],
   'How books open in this browser. You can also change these while reading, under Appearance.': [
     'Cómo se abren los libros en este navegador. También puedes cambiarlo mientras lees, en Apariencia.',
@@ -79,11 +79,11 @@ export const settingsLabels: Record<string, [string, string, string, string]> = 
     'Alle {count} heruntergeladenen Bücher aus diesem Browser entfernen?',
   ],
   'Remove all': ['Quitar todo', 'Rimuovi tutto', 'Tout supprimer', 'Alle entfernen'],
-  'Quire could not remove every download. Try again.': [
-    'Quire no ha podido quitar todas las descargas. Inténtalo de nuevo.',
-    'Quire non è riuscito a rimuovere tutti i download. Riprova.',
-    'Quire n’a pas pu supprimer tous les téléchargements. Réessayez.',
-    'Quire konnte nicht alle Downloads entfernen. Versuche es erneut.',
+  'Quinio could not remove every download. Try again.': [
+    'Quinio no ha podido quitar todas las descargas. Inténtalo de nuevo.',
+    'Quinio non è riuscito a rimuovere tutti i download. Riprova.',
+    'Quinio n’a pas pu supprimer tous les téléchargements. Réessayez.',
+    'Quinio konnte nicht alle Downloads entfernen. Versuche es erneut.',
   ],
   'Move {name} up': ['Subir {name}', 'Sposta su {name}', 'Monter {name}', '{name} nach oben'],
   'Move {name} down': ['Bajar {name}', 'Sposta giù {name}', 'Descendre {name}', '{name} nach unten'],
@@ -94,11 +94,11 @@ export const settingsLabels: Record<string, [string, string, string, string]> = 
     'In deinem Konto sind noch keine Kataloge gespeichert.',
   ],
   'Add or browse catalogs': ['Añadir o explorar catálogos', 'Aggiungi o sfoglia cataloghi', 'Ajouter ou parcourir des catalogues', 'Kataloge hinzufügen oder durchsuchen'],
-  'Quire could not change the order. Try again later.': [
-    'Quire no ha podido cambiar el orden. Inténtalo más tarde.',
-    'Quire non è riuscito a cambiare l’ordine. Riprova più tardi.',
-    'Quire n’a pas pu changer l’ordre. Réessayez plus tard.',
-    'Quire konnte die Reihenfolge nicht ändern. Versuche es später erneut.',
+  'Quinio could not change the order. Try again later.': [
+    'Quinio no ha podido cambiar el orden. Inténtalo más tarde.',
+    'Quinio non è riuscito a cambiare l’ordine. Riprova più tardi.',
+    'Quinio n’a pas pu changer l’ordre. Réessayez plus tard.',
+    'Quinio konnte die Reihenfolge nicht ändern. Versuche es später erneut.',
   ],
   'The AI service that writes for this account.': [
     'El servicio de IA que escribe para esta cuenta.',
@@ -120,11 +120,11 @@ export const settingsLabels: Record<string, [string, string, string, string]> = 
     'Die Sprache, in der Einblicke geschrieben werden. Auto folgt der Sprache der App.',
   ],
   'Auto': ['Auto', 'Auto', 'Auto', 'Auto'],
-  'Quire could not save this change, so the previous setting is kept.': [
-    'Quire no ha podido guardar este cambio, así que se mantiene el ajuste anterior.',
-    'Quire non è riuscito a salvare questa modifica, quindi resta l’impostazione precedente.',
-    'Quire n’a pas pu enregistrer cette modification, le réglage précédent est donc conservé.',
-    'Quire konnte diese Änderung nicht speichern, daher bleibt die vorherige Einstellung.',
+  'Quinio could not save this change, so the previous setting is kept.': [
+    'Quinio no ha podido guardar este cambio, así que se mantiene el ajuste anterior.',
+    'Quinio non è riuscito a salvare questa modifica, quindi resta l’impostazione precedente.',
+    'Quinio n’a pas pu enregistrer cette modification, le réglage précédent est donc conservé.',
+    'Quinio konnte diese Änderung nicht speichern, daher bleibt die vorherige Einstellung.',
   ],
   'Your reader profile, and deleting it, are in Discover.': [
     'Tu perfil lector, y la opción de borrarlo, están en Descubrir.',

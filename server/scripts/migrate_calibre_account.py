@@ -5,9 +5,9 @@ import asyncio
 import getpass
 import sys
 
-from quire_server.api.calibre_migration import MigrationError, provision, validated_names
-from quire_server.config import get_settings
-from quire_server.db.session import make_engine, make_session_factory
+from quinio_server.api.calibre_migration import MigrationError, provision, validated_names
+from quinio_server.config import get_settings
+from quinio_server.db.session import make_engine, make_session_factory
 
 
 async def run(username: str, email: str, password: str | None):

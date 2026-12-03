@@ -20,7 +20,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from quire_server.db.models import AIUsageDaily, BookInsight, LibraryItem
+from quinio_server.db.models import AIUsageDaily, BookInsight, LibraryItem
 
 pytestmark = pytest.mark.requires_ai
 
@@ -179,7 +179,7 @@ async def test_sync_filters_by_current_prompt_version(client_factory, configure_
     """Seed two rows for the same library item differing only in
     prompt_version. The route filters to settings-resolved prompt_version,
     which defaults to the in-code constant (Lock #19)."""
-    from quire_server.core.ai.prompts import PROMPT_VERSION
+    from quinio_server.core.ai.prompts import PROMPT_VERSION
 
     async with client_factory(ai_enabled=True, ai_base_url="http://x", ai_model="m") as client:
         configure_ai(app, {"schema_version": 4, "intro": "ok", "confidence": "low"})
@@ -209,7 +209,7 @@ async def test_sync_filters_by_current_prompt_version(client_factory, configure_
 
 
 async def test_sync_filters_superseded_rows(client_factory, configure_ai, app, session):
-    from quire_server.core.ai.prompts import PROMPT_VERSION
+    from quinio_server.core.ai.prompts import PROMPT_VERSION
 
     async with client_factory(ai_enabled=True, ai_base_url="http://x", ai_model="m") as client:
         configure_ai(app, {"schema_version": 4, "intro": "ok", "confidence": "low"})
@@ -242,7 +242,7 @@ async def test_sync_filters_superseded_rows(client_factory, configure_ai, app, s
 
 
 async def test_sync_skips_deleted_library_items(client_factory, configure_ai, app, session):
-    from quire_server.core.ai.prompts import PROMPT_VERSION
+    from quinio_server.core.ai.prompts import PROMPT_VERSION
 
     async with client_factory(ai_enabled=True, ai_base_url="http://x", ai_model="m") as client:
         configure_ai(app, {"schema_version": 4, "intro": "ok", "confidence": "low"})
@@ -287,7 +287,7 @@ async def test_sync_cursor_half_supplied_returns_400(client_factory, configure_a
 async def test_sync_tuple_cursor_walks_pages_with_distinct_timestamps(
     client_factory, configure_ai, app, session
 ):
-    from quire_server.core.ai.prompts import PROMPT_VERSION
+    from quinio_server.core.ai.prompts import PROMPT_VERSION
 
     async with client_factory(ai_enabled=True, ai_base_url="http://x", ai_model="m") as client:
         configure_ai(app, {"schema_version": 4, "intro": "ok", "confidence": "low"})
@@ -353,7 +353,7 @@ async def test_sync_does_not_charge_against_daily_budget(
     """Weight=0: sync never touches ai_usage_daily."""
     from sqlalchemy import select
 
-    from quire_server.core.ai.prompts import PROMPT_VERSION
+    from quinio_server.core.ai.prompts import PROMPT_VERSION
 
     async with client_factory(ai_enabled=True, ai_base_url="http://x", ai_model="m") as client:
         configure_ai(app, {"schema_version": 4, "intro": "ok", "confidence": "low"})
@@ -388,7 +388,7 @@ async def test_sync_reuses_an_auto_row_written_in_the_language_asked_for(
     """Rows cached while ``auto`` meant the book's language are keyed ``auto``.
     For an Italian app, the Italian book's row already reads right and syncs
     under ``it``; the English book's row does not sync."""
-    from quire_server.core.ai.prompts import PROMPT_VERSION
+    from quinio_server.core.ai.prompts import PROMPT_VERSION
 
     async with client_factory(ai_enabled=True, ai_base_url="http://x", ai_model="m") as client:
         configure_ai(app, {"schema_version": 4, "intro": "ok", "confidence": "low"})

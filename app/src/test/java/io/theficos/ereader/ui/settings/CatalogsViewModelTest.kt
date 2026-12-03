@@ -119,7 +119,7 @@ class CatalogsViewModelTest {
     private fun device(url: String, name: String = SavedCatalog.defaultName(url)) =
         SavedCatalog(SavedCatalog.newId(), name, AccountCredentials.OpdsOnly(url))
 
-    /** Signed in to a Quire server that syncs catalogs, holding [listed]. */
+    /** Signed in to a Quinio server that syncs catalogs, holding [listed]. */
     private fun signedIn(vararg listed: String) {
         routes["GET /catalogs/v1/catalogs"] = json("""{"revision":"1","catalogs":[${listed.joinToString(",")}]}""")
         store.saveBearerAccount(server.url("/").toString(), "a@b.c", "tok")

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Quire</string>
-    <string name="brand_name" translatable="false">Quire</string>
+    <string name="app_name" translatable="false">Quinio</string>
+    <string name="brand_name" translatable="false">Quinio</string>
     <string name="settings_ai_provider">AI provider</string>
     <string name="settings_ai_provider_description">Choose the provider for this account. New AI requests send book details to the selected service. Existing insights stay saved.</string>
     <string name="settings_ai_provider_unavailable">Provider unavailable. Choose another.</string>

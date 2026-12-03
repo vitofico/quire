@@ -9,8 +9,8 @@ import logging
 import httpx
 import pytest
 
-from quire_server.core import catalog_proxy
-from quire_server.core.catalog_proxy import (
+from quinio_server.core import catalog_proxy
+from quinio_server.core.catalog_proxy import (
     FetchSlots,
     LoginBackoff,
     RateWindow,

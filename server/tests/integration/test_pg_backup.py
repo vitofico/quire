@@ -8,7 +8,7 @@ from sqlalchemy import select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from quire_server.db.models import Document, NativeSession, NativeUser
+from quinio_server.db.models import Document, NativeSession, NativeUser
 from scripts import pg_backup
 from scripts.migrate import run_migrations
 
@@ -75,7 +75,8 @@ async def backup_target(postgres_url, backup_archive):
                 user_id = await connection.scalar(
                     NativeUser.__table__.insert()
                     .values(
-                        email="backup-reader@example.invalid", password_hash="not-a-password-hash"
+                        email="backup-reader@example.invalid",
+                        password_hash="not-a-password-hash",  # pragma: allowlist secret
                     )
                     .returning(NativeUser.id)
                 )

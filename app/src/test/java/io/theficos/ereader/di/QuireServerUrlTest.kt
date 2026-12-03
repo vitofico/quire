@@ -16,14 +16,14 @@ class QuireServerUrlTest {
             baseUrl = "https://calibre.example",
             username = "u",
             password = "p",
-            quireServerUrl = "https://quire.example",
+            quireServerUrl = "https://quinio.example",
         )
-        assertThat(account.quireServerUrlOrNull()).isEqualTo("https://quire.example")
+        assertThat(account.quireServerUrlOrNull()).isEqualTo("https://quinio.example")
     }
 
     @Test fun `bearer account uses its base url`() {
-        val account = AccountCredentials.Bearer("https://quire.example", "a@b.c", "tok")
-        assertThat(account.quireServerUrlOrNull()).isEqualTo("https://quire.example")
+        val account = AccountCredentials.Bearer("https://quinio.example", "a@b.c", "tok")
+        assertThat(account.quireServerUrlOrNull()).isEqualTo("https://quinio.example")
     }
 
     @Test fun `opds account has no quire server`() {
@@ -31,7 +31,7 @@ class QuireServerUrlTest {
         assertThat(account.quireServerUrlOrNull()).isNull()
     }
 
-    @Test fun `promotion scope distinguishes the catalog login and the Quire endpoint`() {
+    @Test fun `promotion scope distinguishes the catalog login and the Quinio endpoint`() {
         val catalog = AccountCredentials.OpdsOnly("https://books.example/opds?key=secret", "alice", "password")
         val native = AccountCredentials.Bearer("https://quire.example", "alice@example.com", "token", accountId = "native:12")
         val scope = native.catalogInsightScope(catalog)

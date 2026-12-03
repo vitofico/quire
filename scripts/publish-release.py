@@ -69,7 +69,7 @@ def publish(repo, tag, paths, latest):
     missing = []
     # Compare every existing asset before the first upload: a sidecar mismatch
     # must not leave a partial repair that otherwise looked successful.
-    with tempfile.TemporaryDirectory(prefix="quire-release-compare-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="quinio-release-compare-") as temporary:
         for path in paths:
             if path.name not in assets:
                 missing.append(path)

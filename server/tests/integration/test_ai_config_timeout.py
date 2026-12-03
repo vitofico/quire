@@ -37,7 +37,7 @@ async def test_issue_102_config_advertises_timeouts(
     client_factory, monkeypatch, env, expected, configured
 ):
     for name in ("AI_TIMEOUT_S", "AI_PROFILE_TIMEOUT_S", "AI_BASE_URL", "AI_MODEL"):
-        monkeypatch.delenv(f"QUIRE_SERVER_{name}", raising=False)
+        monkeypatch.delenv(f"QUINIO_SERVER_{name}", raising=False)
     provider = {"ai_base_url": "http://x", "ai_model": "m"} if configured else {}
     async with client_factory(ai_enabled=True, **(provider | env)) as client:
         response = await client.get("/ai/v1/config", headers=_basic_header("alice"))

@@ -137,7 +137,7 @@ class ConnectServerViewModel(
     /**
      * Verify NativeAuth credentials by POSTing to `${base}/auth/v1/login`.
      * On 200 the response shape is `{"token": ..., "expires_at": ...}`
-     * (per S-1: `server/quire_server/api/auth.py::LoginResponse`). We
+     * (per S-1: `server/quinio_server/api/auth.py::LoginResponse`). We
      * persist the token via `saveBearerAccount`.
      */
     fun verifyAndSaveBearer(canonicalBaseUrl: String, email: String, password: String) {

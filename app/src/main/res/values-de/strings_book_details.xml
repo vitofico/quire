@@ -26,8 +26,8 @@
     <string name="details_cover">"Cover"</string>
     <string name="details_cover_keep">"Cover des Buchs behalten"</string>
     <string name="details_cover_find">"Ein Cover suchen"</string>
-    <string name="details_cover_find_hint">"Von Open Library, falls vorhanden, sonst von Quire gezeichnet."</string>
-    <string name="details_cover_draw">"Von Quire gezeichnetes Cover"</string>
+    <string name="details_cover_find_hint">"Von Open Library, falls vorhanden, sonst von Quinio gezeichnet."</string>
+    <string name="details_cover_draw">"Von Quinio gezeichnetes Cover"</string>
     <string name="details_cover_paint">"Ein gemaltes Cover"</string>
     <string name="details_cover_paint_hint">"Das Malen dauert eine Weile: Bis es fertig ist, wird das gezeichnete Cover gezeigt."</string>
     <string name="details_apply">"Übernehmen"</string>

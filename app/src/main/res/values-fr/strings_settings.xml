@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_couldn_t_delete_reader_profile">"Impossible de supprimer le profil de lecture : %1$s"</string>
-    <string name="settings_quire_server_url_optional">"URL du serveur Quire (facultative)"</string>
+    <string name="settings_quire_server_url_optional">"URL du serveur Quinio (facultative)"</string>
     <string name="settings_only_set_this_if_sync_ai_run">"Renseignez cette adresse uniquement si la synchronisation ou l’IA utilisent une adresse différente de celle de vos livres."</string>
-    <string name="settings_connected_to_an_opds_catalog_your_place">"Connecté à un catalogue OPDS. Votre position de lecture est enregistrée uniquement sur cet appareil et les fonctions d’IA sont désactivées : les deux nécessitent un serveur Quire."</string>
+    <string name="settings_connected_to_an_opds_catalog_your_place">"Connecté à un catalogue OPDS. Votre position de lecture est enregistrée uniquement sur cet appareil et les fonctions d’IA sont désactivées : les deux nécessitent un serveur Quinio."</string>
     <string name="settings_configure_a_server_above_to_enable_sync">"Configurez un serveur ci-dessus pour activer la synchronisation."</string>
     <string name="settings_re_pull_everything_on_the_next_sync">"Récupérer à nouveau toutes les données à la prochaine synchronisation. Vos livres et votre progression sont conservés."</string>
     <string name="settings_remove_all_downloaded_books">"Supprimer tous les livres téléchargés"</string>
@@ -14,7 +14,7 @@
     <string name="settings_delete_all_downloaded_books_from_this_device">"Supprimer tous les livres téléchargés de cet appareil ? La progression reste sur le serveur et sera synchronisée si vous les téléchargez à nouveau."</string>
     <string name="settings_your_administrator_has_not_configured_an_ai">"Votre administrateur n’a pas configuré de point d’accès à l’IA sur ce serveur."</string>
     <string name="settings_enable_ai_features_for_this_account">"Activer les fonctions d’IA pour ce compte"</string>
-    <string name="settings_when_enabled_quire_sends_the_title_author">"Lorsque cette option est activée, Quire envoie le titre, l’auteur et d’autres métadonnées EPUB des livres que vous ouvrez à %1$s (modèle %2$s) pour générer des analyses."</string>
+    <string name="settings_when_enabled_quire_sends_the_title_author">"Lorsque cette option est activée, Quinio envoie le titre, l’auteur et d’autres métadonnées EPUB des livres que vous ouvrez à %1$s (modèle %2$s) pour générer des analyses."</string>
     <string name="settings_external_sources_used">"Sources externes utilisées : %1$s."</string>
     <string name="settings_nothing_is_sent_until_you_opt_in">"Rien n’est envoyé sans votre accord."</string>
     <string name="settings_how_book_insights_are_written">"La façon dont les analyses des livres sont rédigées."</string>

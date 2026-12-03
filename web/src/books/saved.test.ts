@@ -57,7 +57,7 @@ describe('saved catalogs', () => {
     const answer = (status: number) => vi.fn(async () => new Response(null, { status }))
     await expect(removeSavedCatalog(answer(204), 'a')).resolves.toBeUndefined()
     await expect(removeSavedCatalog(answer(404), 'a')).resolves.toBeUndefined()
-    await expect(removeSavedCatalog(answer(500), 'a')).rejects.toThrow('Quire could not remove this catalog.')
+    await expect(removeSavedCatalog(answer(500), 'a')).rejects.toThrow('Quinio could not remove this catalog.')
   })
 
   it('browses through the server, which answers with the address it fetched', async () => {
@@ -91,13 +91,13 @@ describe('saved catalogs', () => {
         request: savedCatalogRequest(server(() => Response.json(body, { status })), catalog),
       }).feed()
     await expect(failing(502, { detail: 'catalog_login_rejected' })).rejects
-      .toThrow('This catalog’s login no longer works. Update it in the Quire app on Android.')
+      .toThrow('This catalog’s login no longer works. Update it in the Quinio app on Android.')
     await expect(failing(502, { detail: 'catalog_unreachable' })).rejects
-      .toThrow('Quire could not reach this catalog. Try again later.')
+      .toThrow('Quinio could not reach this catalog. Try again later.')
     await expect(failing(409, { detail: 'needs_login' })).rejects
-      .toThrow('Enter this catalog’s login again in the Quire app on Android.')
+      .toThrow('Enter this catalog’s login again in the Quinio app on Android.')
     await expect(failing(404, { detail: 'Not Found' })).rejects
-      .toThrow('This Quire server does not open saved catalogs in the browser.')
+      .toThrow('This Quinio server does not open saved catalogs in the browser.')
     await expect(failing(502, { detail: 'catalog_error', status: 500 })).rejects
       .toThrow('Catalog returned HTTP 500')
     await expect(failing(500, null)).rejects.toThrow('Catalog returned HTTP 500')
@@ -155,6 +155,6 @@ describe('catalog order', () => {
     expect(init?.method).toBe('PUT')
     expect(JSON.parse(String(init?.body))).toEqual({ ids: ['a', 'b'] })
     const refused = vi.fn(async () => Response.json({ detail: 'order_mismatch' }, { status: 409 }))
-    await expect(reorderSavedCatalogs(refused, ['a'])).rejects.toThrow('Quire could not change the order. Try again later.')
+    await expect(reorderSavedCatalogs(refused, ['a'])).rejects.toThrow('Quinio could not change the order. Try again later.')
   })
 })

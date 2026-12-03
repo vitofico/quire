@@ -13,7 +13,7 @@ from decimal import Decimal
 import pytest
 from sqlalchemy import select
 
-from quire_server.db.models import BookInsight, LibraryItem
+from quinio_server.db.models import BookInsight, LibraryItem
 
 # All tests in this file hit /ai/v1/* and so require the ai router.
 pytestmark = pytest.mark.requires_ai
@@ -54,7 +54,7 @@ async def test_ai_router_not_mounted_when_disabled(client_factory):
 
 async def test_config_endpoint_when_enabled_but_unconfigured(client_factory):
     """ai_enabled=true with base_url/model unset: router mounts, config reports unconfigured."""
-    from quire_server.core.ai.prompts import PROMPT_VERSION
+    from quinio_server.core.ai.prompts import PROMPT_VERSION
 
     async with client_factory(ai_enabled=True) as client:
         r = await client.get("/ai/v1/config", headers=_basic_header("alice"))
@@ -74,7 +74,7 @@ async def test_config_endpoint_when_enabled_but_unconfigured(client_factory):
 
 
 async def test_config_endpoint_when_enabled(client_factory):
-    from quire_server.core.ai.prompts import PROMPT_VERSION
+    from quinio_server.core.ai.prompts import PROMPT_VERSION
 
     async with client_factory(
         ai_enabled=True,
@@ -94,7 +94,7 @@ async def test_config_endpoint_when_enabled(client_factory):
 
 async def test_config_prompt_version_honors_emergency_override(client_factory, monkeypatch):
     """Lock #24 + Lock #2: setting the env var to a non-default value pins it."""
-    monkeypatch.setenv("QUIRE_SERVER_AI_PROMPT_VERSION", "4")
+    monkeypatch.setenv("QUINIO_SERVER_AI_PROMPT_VERSION", "4")
     async with client_factory(
         ai_enabled=True,
         ai_base_url="http://ollama.lan:11434/v1",

@@ -26,7 +26,7 @@ fun toneLabel(code: String): String = when (code) {
 fun themeLabel(tag: String): String =
     THEME_LABELS[tag]?.let { stringResource(it) } ?: tag.replace('_', ' ').replaceFirstChar { it.uppercase() }
 
-/** The server's controlled vocabulary, `server/quire_server/core/ai/themes.py`. */
+/** The server's controlled vocabulary, `server/quinio_server/core/ai/themes.py`. */
 internal val THEME_LABELS: Map<String, Int> = mapOf(
     "science_fiction" to R.string.theme_science_fiction,
     "fantasy" to R.string.theme_fantasy,

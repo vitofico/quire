@@ -140,7 +140,7 @@
     <string name="common_probe_server">"Probe server"</string>
     <string name="common_back_to_start">"Back to start"</string>
     <string name="common_calibre_web_detected">"Calibre-web detected"</string>
-    <string name="common_quire_server_detected">"Quire server detected"</string>
+    <string name="common_quire_server_detected">"Quinio server detected"</string>
     <string name="common_signing_you_in">"Signing you in…"</string>
     <string name="common_couldn_t_sign_in">"Couldn\'t sign in"</string>
     <string name="common_calibre_web_username">"calibre-web username"</string>
@@ -155,11 +155,11 @@
     <string name="common_catalog_password">"Catalog password"</string>
     <string name="common_connect">"Connect"</string>
     <string name="common_calibre_web">"calibre-web"</string>
-    <string name="common_quire_server">"Quire server"</string>
+    <string name="common_quire_server">"Quinio server"</string>
     <string name="common_network_error">"Network error."</string>
-    <string name="common_welcome_to_quire">"Welcome to Quire"</string>
+    <string name="common_welcome_to_quire">"Welcome to Quinio"</string>
     <string name="common_connect_to_my_server">"Connect to my server"</string>
-    <string name="common_sign_in_to_quire_cloud">"Sign in to Quire Cloud"</string>
+    <string name="common_sign_in_to_quire_cloud">"Sign in to Quinio Cloud"</string>
     <string name="common_skip_use_offline_only">"Skip — use offline only"</string>
     <string name="common_font_size">"Font size: %1$s"</string>
     <string name="common_line_spacing">"Line spacing: %1$s"</string>

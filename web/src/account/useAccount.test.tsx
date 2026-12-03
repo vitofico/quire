@@ -204,7 +204,7 @@ test('shared origin offers credential-free native navigation and keeps legacy si
   await act(async () => { await result.current.signInPassword('reader@example.test', 'native-secret') })
   expect(fetcher).toHaveBeenCalledTimes(1)
   await act(async () => { await result.current.signInBasic('reader', 'calibre-secret') })
-  expect(result.current.error).toBe('This Calibre-Web account now uses Quire sign-in.')
+  expect(result.current.error).toBe('This Calibre-Web account now uses Quinio sign-in.')
   expect(result.current.active.mode).toBe('local')
   expect(result.current.retained).toEqual([])
   expect(new Headers(fetcher.mock.lastCall?.[1]?.headers).get('Authorization')).toBe('Basic ' + btoa('reader:calibre-secret'))
@@ -274,7 +274,7 @@ test('shared origin account settings render a Calibre-Web form and safe native s
     return <AccountSettings account={useAccount()} pending={0} sync={async () => {}} clear={async () => {}} />
   }
   render(<Settings />)
-  const link = await screen.findByRole('link', { name: 'Open Quire sign-in' }) as HTMLAnchorElement
+  const link = await screen.findByRole('link', { name: 'Open Quinio sign-in' }) as HTMLAnchorElement
   expect(link.href).toBe(nativeWebUrl)
   expect(link.target).toBe('_blank')
   expect(link.rel).toBe('noopener noreferrer')
@@ -282,7 +282,7 @@ test('shared origin account settings render a Calibre-Web form and safe native s
   expect(screen.queryByLabelText('Email')).toBeNull()
 })
 
-test('a Calibre-Web reader creates a Quire account from the browser and lands signed in', async () => {
+test('a Calibre-Web reader creates a Quinio account from the browser and lands signed in', async () => {
   let migrated = false
   const fetcher = vi.fn(async (path: string | URL, init?: RequestInit) => {
     const headers = new Headers(init?.headers)
@@ -320,7 +320,7 @@ test('a Calibre-Web reader creates a Quire account from the browser and lands si
   expect(result.current.active.identity).toEqual({ id: 'native:42', backend: 'native' })
 
   render(<AccountSettings account={{ ...result.current, active: { ...result.current.active, mode: 'local' } }} pending={0} sync={async () => {}} clear={async () => {}} />)
-  expect(screen.getByText('Move a Calibre-Web account to Quire')).toBeTruthy()
+  expect(screen.getByText('Move a Calibre-Web account to Quinio')).toBeTruthy()
 })
 
 test('names the app’s language to the server, so AI insights are written in it', async () => {

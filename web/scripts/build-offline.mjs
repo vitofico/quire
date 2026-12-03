@@ -11,7 +11,7 @@ const files = (await readdir(dist, { recursive: true, withFileTypes: true }))
   .filter((file) => file.startsWith("assets/") || ["index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"].includes(file))
   .sort();
 
-await writeFile(new URL("version.json", dist), JSON.stringify({ version: process.env.QUIRE_VERSION ?? "dev" }));
+await writeFile(new URL("version.json", dist), JSON.stringify({ version: process.env.QUINIO_VERSION ?? process.env.QUIRE_VERSION ?? "dev" }));
 files.push("version.json");
 
 const worker = await readFile(new URL("./service-worker.js", import.meta.url), "utf8");

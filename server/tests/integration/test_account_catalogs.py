@@ -11,9 +11,9 @@ from alembic.config import Config
 from sqlalchemy import inspect, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
-from quire_server.config import Settings
-from quire_server.core.catalog_secrets import CatalogSecrets, create_catalog_key
-from quire_server.db.models import AccountCatalog
+from quinio_server.config import Settings
+from quinio_server.core.catalog_secrets import CatalogSecrets, create_catalog_key
+from quinio_server.db.models import AccountCatalog
 
 
 def _row(user_id: str = "native:1", **values) -> AccountCatalog:

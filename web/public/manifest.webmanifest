@@ -1,7 +1,7 @@
 {
   "id": "/quire/",
-  "name": "Quire",
-  "short_name": "Quire",
+  "name": "Quinio",
+  "short_name": "Quinio",
   "start_url": "/quire/",
   "scope": "/quire/",
   "display": "standalone",

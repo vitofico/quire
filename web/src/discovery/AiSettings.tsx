@@ -73,7 +73,7 @@ function PreferenceForm({ request, config, preferences, t }: {
     } catch (cause) {
       if (attempt !== latest.current) return;
       setShown(saved.current);
-      setFailed(`${t("Quire could not save this change, so the previous setting is kept.")} ${translateRequestMessage(t, requestMessage(cause))}`);
+      setFailed(`${t("Quinio could not save this change, so the previous setting is kept.")} ${translateRequestMessage(t, requestMessage(cause))}`);
       // An earlier change may have landed after all: ask the account what it holds.
       void refreshAiState(request);
     } finally {
@@ -86,8 +86,8 @@ function PreferenceForm({ request, config, preferences, t }: {
       <SwitchSetting
         label={t(profilesAvailable ? "Enable AI insights and reader profiles" : "Enable AI insights")}
         description={t(profilesAvailable
-          ? "Book insights use edition metadata and feedback you submit. Reader profiles use eligible reading statistics from your connected library. Quire sends these inputs to the configured AI provider."
-          : "Book insights use edition metadata and feedback you submit. Quire sends these inputs to the configured AI provider.")}
+          ? "Book insights use edition metadata and feedback you submit. Reader profiles use eligible reading statistics from your connected library. Quinio sends these inputs to the configured AI provider."
+          : "Book insights use edition metadata and feedback you submit. Quinio sends these inputs to the configured AI provider.")}
         checked={shown.ai_enabled}
         // AI cannot be turned on for a provider the server no longer offers.
         disabled={!shown.ai_enabled && retired}

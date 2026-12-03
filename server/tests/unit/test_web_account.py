@@ -1,20 +1,20 @@
 import httpx
 
-from quire_server.config import get_settings
+from quinio_server.config import get_settings
 
 
 async def test_bootstrap_and_verified_calibre_session(monkeypatch):
-    from quire_server.core import auth_backend
-    from quire_server.main import create_app
+    from quinio_server.core import auth_backend
+    from quinio_server.main import create_app
 
     async def require_unbound(session, user_id):
         assert user_id == "alice"
 
     monkeypatch.setattr(auth_backend, "require_unbound_calibre_scope", require_unbound)
-    monkeypatch.setenv("QUIRE_SERVER_AUTH_BACKEND", "calibreweb")
-    monkeypatch.setenv("QUIRE_SERVER_PROGRESS_ENABLED", "true")
-    monkeypatch.setenv("QUIRE_SERVER_AI_ENABLED", "false")
-    monkeypatch.setenv("QUIRE_SERVER_WEB_CATALOG_URL", "/opds")
+    monkeypatch.setenv("QUINIO_SERVER_AUTH_BACKEND", "calibreweb")
+    monkeypatch.setenv("QUINIO_SERVER_PROGRESS_ENABLED", "true")
+    monkeypatch.setenv("QUINIO_SERVER_AI_ENABLED", "false")
+    monkeypatch.setenv("QUINIO_SERVER_WEB_CATALOG_URL", "/opds")
     get_settings.cache_clear()
     try:
         app = create_app()
@@ -56,18 +56,18 @@ async def test_bootstrap_and_verified_calibre_session(monkeypatch):
 
 
 async def test_native_browser_login_must_be_enabled_on_the_quire_origin(monkeypatch):
-    from quire_server.main import create_app
+    from quinio_server.main import create_app
 
     origin = "https://quire.example.test"
-    monkeypatch.setenv("QUIRE_SERVER_AUTH_BACKEND", "native")
-    monkeypatch.setenv("QUIRE_SERVER_PROGRESS_ENABLED", "true")
-    monkeypatch.setenv("QUIRE_SERVER_AI_ENABLED", "false")
-    monkeypatch.setenv("QUIRE_IDENTITY_PUBLIC_URL", origin)
-    monkeypatch.setenv("QUIRE_SERVER_WEB_NATIVE_AUTH_ENABLED", "false")
+    monkeypatch.setenv("QUINIO_SERVER_AUTH_BACKEND", "native")
+    monkeypatch.setenv("QUINIO_SERVER_PROGRESS_ENABLED", "true")
+    monkeypatch.setenv("QUINIO_SERVER_AI_ENABLED", "false")
+    monkeypatch.setenv("QUINIO_IDENTITY_PUBLIC_URL", origin)
+    monkeypatch.setenv("QUINIO_SERVER_WEB_NATIVE_AUTH_ENABLED", "false")
     get_settings.cache_clear()
     try:
         disabled = create_app()
-        monkeypatch.setenv("QUIRE_SERVER_WEB_NATIVE_AUTH_ENABLED", "true")
+        monkeypatch.setenv("QUINIO_SERVER_WEB_NATIVE_AUTH_ENABLED", "true")
         get_settings.cache_clear()
         enabled = create_app()
     finally:
@@ -98,15 +98,15 @@ async def test_native_browser_login_must_be_enabled_on_the_quire_origin(monkeypa
 
 
 async def test_transition_bootstrap_only_advertises_native_on_the_identity_host(monkeypatch):
-    from quire_server.main import create_app
+    from quinio_server.main import create_app
 
     origin = "https://quire.example.test"
-    monkeypatch.setenv("QUIRE_SERVER_AUTH_BACKEND", "transition")
-    monkeypatch.setenv("QUIRE_SERVER_PROGRESS_ENABLED", "true")
-    monkeypatch.setenv("QUIRE_SERVER_AI_ENABLED", "false")
-    monkeypatch.setenv("QUIRE_SERVER_WEB_ENABLED", "true")
-    monkeypatch.setenv("QUIRE_SERVER_WEB_NATIVE_AUTH_ENABLED", "true")
-    monkeypatch.setenv("QUIRE_IDENTITY_PUBLIC_URL", origin)
+    monkeypatch.setenv("QUINIO_SERVER_AUTH_BACKEND", "transition")
+    monkeypatch.setenv("QUINIO_SERVER_PROGRESS_ENABLED", "true")
+    monkeypatch.setenv("QUINIO_SERVER_AI_ENABLED", "false")
+    monkeypatch.setenv("QUINIO_SERVER_WEB_ENABLED", "true")
+    monkeypatch.setenv("QUINIO_SERVER_WEB_NATIVE_AUTH_ENABLED", "true")
+    monkeypatch.setenv("QUINIO_IDENTITY_PUBLIC_URL", origin)
     get_settings.cache_clear()
     try:
         app = create_app()

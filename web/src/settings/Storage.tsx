@@ -3,7 +3,7 @@ import { ask } from '../ask'
 import { Setting, type Translate } from './Settings'
 
 /**
- * The downloads Remove all may clear: those Quire can fetch again, books the
+ * The downloads Remove all may clear: those Quinio can fetch again, books the
  * account holds that came from a catalog. The account keeps a book's details,
  * not its file, so a book added from a file keeps it: that may be its only copy.
  * The catalog source is what the app needs to offer Download from catalog.
@@ -65,7 +65,7 @@ export function StorageSettings({ t, downloads, removable, removeDownloads }: {
         <div><dt>{t('Downloaded books')}</dt><dd>{downloads}</dd></div>
         {bytes != null && <div><dt>{t('Storage used')}</dt><dd>{Math.ceil(bytes / (1024 * 1024)) + ' MB'}</dd></div>}
       </dl>
-      {update && <p className="notice">{t('An update is ready. Close all Quire tabs and reopen to use it.')}</p>}
+      {update && <p className="notice">{t('An update is ready. Close all Quinio tabs and reopen to use it.')}</p>}
       {canPersist && (
         <Setting
           action
@@ -117,7 +117,7 @@ export function StorageSettings({ t, downloads, removable, removeDownloads }: {
                 try {
                   await removeDownloads()
                 } catch {
-                  setMessage(t('Quire could not remove every download. Try again.'))
+                  setMessage(t('Quinio could not remove every download. Try again.'))
                 } finally {
                   setRemoving(false)
                 }

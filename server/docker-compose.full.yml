@@ -1,6 +1,6 @@
-# Quire full-stack reference compose.
+# Quinio full-stack reference compose.
 #
-# Brings up postgres + calibre-web + quire-server + Caddy with path-based
+# Brings up postgres + calibre-web + quinio-server + Caddy with path-based
 # routing identical to the production Kubernetes ingress. Use this if
 # you want a single base URL with TLS in front of everything.
 #
@@ -60,25 +60,25 @@ services:
       start_period: 30s
 
   quire-server:
-    image: ${QUIRE_SERVER_IMAGE:-ghcr.io/vitofico/quire-server:latest}
+    image: ${QUINIO_SERVER_IMAGE:-${QUIRE_SERVER_IMAGE:-ghcr.io/vitofico/quire-server:latest}}
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
-    # Every QUIRE_SERVER_* line in .env reaches the container. The block
+    # Every QUINIO_SERVER_* line in .env reaches the container. The block
     # under `environment:` only pins what this compose topology decides:
     # the bundled database and calibre-web catalogue addresses.
     env_file:
       - path: .env
         required: false
     environment:
-      QUIRE_SERVER_DATABASE_URL: postgresql+asyncpg://opds_sync:${POSTGRES_PASSWORD:-changeme}@postgres:5432/opds_sync
-      QUIRE_SERVER_CWA_BASE_URL: http://calibre-web:8083
-      QUIRE_SERVER_WEB_CATALOG_URL: ${QUIRE_SERVER_WEB_CATALOG_URL:-/opds}
+      QUINIO_SERVER_DATABASE_URL: postgresql+asyncpg://opds_sync:${POSTGRES_PASSWORD:-changeme}@postgres:5432/opds_sync
+      QUINIO_SERVER_CWA_BASE_URL: http://calibre-web:8083
+      QUINIO_SERVER_WEB_CATALOG_URL: ${QUINIO_SERVER_WEB_CATALOG_URL:-/opds}
       # Believe X-Forwarded-For so the sign-in limit counts readers, not
       # Caddy. Safe only while Caddy is the sole way in: see `ports:` below.
       FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-*}
-    # Lets QUIRE_SERVER_AI_BASE_URL=http://host.docker.internal:11434/v1 reach
+    # Lets QUINIO_SERVER_AI_BASE_URL=http://host.docker.internal:11434/v1 reach
     # an Ollama running on the Docker host, on Linux as well as Docker Desktop.
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -87,19 +87,19 @@ services:
     volumes:
       - quire_keys:/var/lib/quire
       # PDF conversion's job folder, shared with quire-convert below. Unused
-      # unless QUIRE_SERVER_CONVERT_ENABLED=true.
+      # unless QUINIO_SERVER_CONVERT_ENABLED=true.
       - quire_convert:/var/lib/quire-convert
     command: >
       sh -c "python /app/scripts/migrate.py &&
-             uvicorn quire_server.main:app --host 0.0.0.0 --port 8000"
-    # No `ports:` mapping - quire-server is reached through Caddy.
+             uvicorn quinio_server.main:app --host 0.0.0.0 --port 8000"
+    # No `ports:` mapping - quinio-server is reached through Caddy.
     # Add `ports: ["127.0.0.1:8000:8000"]` temporarily for direct debugging;
     # anything that can reach this port can forge a client address.
     healthcheck:
       # /readyz verifies DB connectivity + required-branch-head check.
       # 200 means migrations applied and dependent services reachable.
       # Uses Python's urllib so the slim base image needs no extra
-      # binary (curl/wget are not guaranteed on the quire-server image).
+      # binary (curl/wget are not guaranteed on the quinio-server image).
       test: ["CMD-SHELL", "python3 -c 'import urllib.request,sys; sys.exit(0) if urllib.request.urlopen(\"http://localhost:8000/readyz\", timeout=5).status == 200 else sys.exit(1)' || exit 1"]
       interval: 10s
       timeout: 7s
@@ -117,7 +117,7 @@ services:
     environment:
       # Set to your hostname (e.g. ebooks.example.com) for a real cert
       # via ACME. Defaults to `localhost` with self-signed `tls internal`.
-      QUIRE_SITE_ADDRESS: ${QUIRE_SITE_ADDRESS:-localhost}
+      QUINIO_SITE_ADDRESS: ${QUINIO_SITE_ADDRESS:-${QUIRE_SITE_ADDRESS:-localhost}}
     ports:
       - "${CADDY_HTTPS_PORT:-443}:443"
       - "${CADDY_HTTP_PORT:-80}:80"
@@ -130,7 +130,7 @@ services:
       - caddy_config:/config
 
   # PDF to EPUB conversion (docs/configuration.md, "PDF conversion"). Off
-  # unless started with `--profile convert` and QUIRE_SERVER_CONVERT_ENABLED=true
+  # unless started with `--profile convert` and QUINIO_SERVER_CONVERT_ENABLED=true
   # in .env. It shares one folder with the server and nothing else: no
   # network, no database, a read-only root filesystem.
   quire-convert:

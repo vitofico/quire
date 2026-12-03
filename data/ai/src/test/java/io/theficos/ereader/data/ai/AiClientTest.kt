@@ -371,7 +371,7 @@ class AiClientTest {
     fun `lookupInsight maps a structured provider error to AiProviderException`() = runTest {
         server.enqueue(
             MockResponse().setResponseCode(504).setBody(
-                """{"detail":{"code":"provider_timeout","message":"The AI provider did not answer within 120 seconds.","hint":"Raise QUIRE_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model.","provider_status":null}}"""
+                """{"detail":{"code":"provider_timeout","message":"The AI provider did not answer within 120 seconds.","hint":"Raise QUINIO_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model.","provider_status":null}}"""
             )
         )
         val e = runCatching {
@@ -382,7 +382,7 @@ class AiClientTest {
         assertThat(e.code).isEqualTo(504)
         assertThat(e.errorCode).isEqualTo("provider_timeout")
         assertThat(e.serverMessage).isEqualTo("The AI provider did not answer within 120 seconds.")
-        assertThat(e.hint).isEqualTo("Raise QUIRE_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model.")
+        assertThat(e.hint).isEqualTo("Raise QUINIO_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model.")
         assertThat(e.providerStatus).isNull()
     }
 
@@ -390,14 +390,14 @@ class AiClientTest {
     fun `lookupInsight keeps provider_status from a rejected error`() = runTest {
         server.enqueue(
             MockResponse().setResponseCode(502).setBody(
-                """{"detail":{"code":"provider_rejected","message":"The AI provider rejected the server's credentials.","hint":"Check QUIRE_SERVER_AI_API_KEY.","provider_status":401}}"""
+                """{"detail":{"code":"provider_rejected","message":"The AI provider rejected the server's credentials.","hint":"Check QUINIO_SERVER_AI_API_KEY.","provider_status":401}}"""
             )
         )
         val e = runCatching {
             client.lookupInsight(DocumentIdentity(metadataId = "m"), MetadataBundle(title = "T", author = "A"))
         }.exceptionOrNull() as AiProviderException
         assertThat(e.providerStatus).isEqualTo(401)
-        assertThat(e.hint).isEqualTo("Check QUIRE_SERVER_AI_API_KEY.")
+        assertThat(e.hint).isEqualTo("Check QUINIO_SERVER_AI_API_KEY.")
     }
 
     @Test

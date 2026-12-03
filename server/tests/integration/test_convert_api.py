@@ -20,7 +20,7 @@ from uuid import UUID
 import pytest
 from sqlalchemy import text
 
-from quire_server.core import convert
+from quinio_server.core import convert
 
 PASSWORD = "synthetic-password"  # pragma: allowlist secret
 PDF = b"%PDF-1.7\n" + b"synthetic page content\n" * 200 + b"%%EOF\n"
@@ -126,7 +126,7 @@ def publish(folder: convert.Folder, job_id: str, attempt: int = 1, **result) -> 
 
 
 async def sweep(app) -> None:
-    from quire_server.config import get_settings
+    from quinio_server.config import get_settings
 
     assert await convert.sweep(app.state.identity_factory, app.state.convert_folder, get_settings())
 
@@ -508,7 +508,7 @@ async def test_expiry_and_cleanup(service, app, folder, session):
 
 
 async def test_account_purge_and_export_include_jobs(service, app, folder, session):
-    from quire_server.api import account_lifecycle
+    from quinio_server.api import account_lifecycle
 
     assert account_lifecycle.PRIVATE["convert_jobs"] == "user_id"
     async with service() as client:
@@ -596,7 +596,7 @@ async def test_one_upload_per_job_at_a_time(service, app, folder, session):
 
 
 async def test_a_quiet_upload_is_dropped(service, app, folder, session, monkeypatch):
-    from quire_server.api import convert as convert_api
+    from quinio_server.api import convert as convert_api
 
     monkeypatch.setattr(convert_api, "BODY_IDLE_S", 0.2)
     async with service() as client:

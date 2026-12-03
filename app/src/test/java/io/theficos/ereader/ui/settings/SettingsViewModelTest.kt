@@ -230,7 +230,7 @@ class SettingsViewModelTest {
         val vm = newViewModel()
         advanceUntilIdle()
         assertThat(vm.sync.value.hasCredentials).isFalse()
-        // Restore reads the quire-server library mirror, which a catalog alone cannot reach.
+        // Restore reads the quinio-server library mirror, which a catalog alone cannot reach.
         assertThat(vm.isConnected.value).isFalse()
     }
 
@@ -258,7 +258,7 @@ class SettingsViewModelTest {
         assertThat(store.catalogAccount()?.password).isEqualTo("new-password")
     }
 
-    @Test fun `the legacy form cannot turn a Quire account into a Calibre-Web sign-in`() = runTest {
+    @Test fun `the legacy form cannot turn a Quinio account into a Calibre-Web sign-in`() = runTest {
         store.saveBearerAccount("https://quire.example", "alice@example.com", "quire-token")
         val vm = newViewModel()
         assertThat(vm.calibre.value.saved).isFalse()

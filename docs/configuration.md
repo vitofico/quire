@@ -1,6 +1,6 @@
 # Server configuration
 
-This page lists every setting `quire-server` reads, what each one does, and
+This page lists every setting `quinio-server` reads, what each one does, and
 how to check that a change took effect. It is written for someone running
 the server with Docker Compose for the first time. To get a server running,
 read [Required](#required), pick a mode in [Deploy modes](#deploy-modes),
@@ -28,12 +28,13 @@ exists.
 - [Recipes](#recipes)
 - [Did my change take effect?](#did-my-change-take-effect)
 - [Reading AI errors](#reading-ai-errors)
+- [Upgrading a server set up as Quire](#upgrading-a-server-set-up-as-quire)
 - [Which releases change the server](#which-releases-change-the-server)
 
 ## How settings reach the server
 
 The server is configured through environment variables: named values, such
-as `QUIRE_SERVER_AI_MODEL=gpt-oss:120b-cloud`, that a program reads from its
+as `QUINIO_SERVER_AI_MODEL=gpt-oss:120b-cloud`, that a program reads from its
 surroundings when it starts. With Docker Compose, the tool that starts the
 containers described in a `docker-compose.yml` file, you write them in a file
 called `.env` in the same folder as the compose file. Start from the
@@ -49,29 +50,29 @@ Docker Compose uses `.env` in two ways:
 1. It fills the `${NAME}` placeholders inside the compose file, such as the
    published port or the database password. The variables in
    [Docker Compose variables](#docker-compose-variables) work only this way.
-2. It hands every line of `.env` to the `quire-server` container as
+2. It hands every line of `.env` to the `quinio-server` container as
    environment variables (the `env_file:` block in both compose files). The
-   server picks out the names that start with `QUIRE_SERVER_`.
+   server picks out the names that start with `QUINIO_SERVER_`.
 
 Two server settings are fixed by the compose files under `environment:`,
-which wins over `.env`: `QUIRE_SERVER_DATABASE_URL` in both files, and
-`QUIRE_SERVER_CWA_BASE_URL` in `docker-compose.full.yml`. A line for them in
+which wins over `.env`: `QUINIO_SERVER_DATABASE_URL` in both files, and
+`QUINIO_SERVER_CWA_BASE_URL` in `docker-compose.full.yml`. A line for them in
 `.env` has no effect there. Both compose files need Docker Compose v2.24.0
 or newer to load `.env` this way.
 
 A variable exported only in your shell, for example
-`QUIRE_SERVER_AI_ENABLED=false docker compose up`, does not reach the server.
+`QUINIO_SERVER_AI_ENABLED=false docker compose up`, does not reach the server.
 Put it in `.env`. When you run the server without Docker (see
 `docs/development.md`), it reads `.env` from the current folder itself.
 
 ### Writing values
 
 - **Names spelled as on this page.** The server matches names in any case,
-  so `quire_server_ai_enabled` works too, but capitals are the convention.
+  so `quinio_server_ai_enabled` works too, but capitals are the convention.
 - **`true` or `false` for on/off settings.** The server also accepts `1`/`0`,
   `yes`/`no`, `y`/`n`, `on`/`off` and `t`/`f`, in any case, and refuses to
   start on anything else. The migration step that runs before it reads
-  `QUIRE_SERVER_PROGRESS_ENABLED` and `QUIRE_SERVER_AI_ENABLED` through the
+  `QUINIO_SERVER_PROGRESS_ENABLED` and `QUINIO_SERVER_AI_ENABLED` through the
   server's own settings, so the two always agree.
 - **To go back to a default, delete the line or put `#` in front of it.** A
   line with nothing after the `=` is not the same as no line; see
@@ -82,28 +83,28 @@ Put it in `.env`. When you run the server without Docker (see
 
 ### Empty values
 
-A line such as `QUIRE_SERVER_AI_SOURCES=` gives the variable an empty value.
+A line such as `QUINIO_SERVER_AI_SOURCES=` gives the variable an empty value.
 What that does depends on the setting:
 
 | Setting | An empty value means |
 | --- | --- |
-| `QUIRE_SERVER_AI_BASE_URL`, `QUIRE_SERVER_AI_MODEL`, `QUIRE_SERVER_AI_API_KEY` | Unset, the same as no line. Spaces only count as empty too. |
-| `QUIRE_SERVER_AI_TEMPERATURE` | Omit `temperature` from provider requests. `none` (case-insensitive) does the same. |
-| `QUIRE_SERVER_AI_SOURCES` | Retrieval off. The default applies only when the line is missing. |
-| `QUIRE_SERVER_AI_PROMPT_VERSION` | The built-in prompt version, the same as the default. |
-| Numbers, `true`/`false` settings, fixed-choice settings, `QUIRE_SERVER_AI_TOKEN_SECRETS` | The server refuses to start. |
-| `QUIRE_SERVER_CATALOG_KEYS` | Unset, the same as no line. |
-| `QUIRE_SERVER_LOG_LEVEL` | `INFO`, the same as the default. |
+| `QUINIO_SERVER_AI_BASE_URL`, `QUINIO_SERVER_AI_MODEL`, `QUINIO_SERVER_AI_API_KEY` | Unset, the same as no line. Spaces only count as empty too. |
+| `QUINIO_SERVER_AI_TEMPERATURE` | Omit `temperature` from provider requests. `none` (case-insensitive) does the same. |
+| `QUINIO_SERVER_AI_SOURCES` | Retrieval off. The default applies only when the line is missing. |
+| `QUINIO_SERVER_AI_PROMPT_VERSION` | The built-in prompt version, the same as the default. |
+| Numbers, `true`/`false` settings, fixed-choice settings, `QUINIO_SERVER_AI_TOKEN_SECRETS` | The server refuses to start. |
+| `QUINIO_SERVER_CATALOG_KEYS` | Unset, the same as no line. |
+| `QUINIO_SERVER_LOG_LEVEL` | `INFO`, the same as the default. |
 | Other text settings | Empty text, taken literally, which breaks whatever uses it. |
 
 "Empty counts as unset" is the rule only for the three AI provider settings
-in the first row (`_blank_means_unset` in `server/quire_server/config.py`)
+in the first row (`_blank_means_unset` in `server/quinio_server/config.py`)
 and for the log level.
 When the server refuses to start, its container stops and Docker restarts it
 over and over. `docker compose logs quire-server` then shows
 `validation error for Settings` followed by the setting's name in lower case
 without the prefix, for example `ai_timeout_s` for
-`QUIRE_SERVER_AI_TIMEOUT_S`.
+`QUINIO_SERVER_AI_TIMEOUT_S`.
 
 ### Applying a change
 
@@ -119,7 +120,7 @@ docker compose -f docker-compose.full.yml up -d --force-recreate quire-server
 `docker compose restart quire-server` is not enough: it restarts the
 existing container, which keeps the settings it was created with. A change
 to a [Docker Compose variable](#docker-compose-variables) needs the service
-that uses it recreated, for example `caddy` for `QUIRE_SITE_ADDRESS`. Then
+that uses it recreated, for example `caddy` for `QUINIO_SITE_ADDRESS`. Then
 [check that the change took effect](#did-my-change-take-effect).
 
 ## Required
@@ -147,7 +148,7 @@ Postgres stores the password when it creates its data volume and ignores this
 variable afterwards. Changing it later leaves the database on the old
 password while the server tries the new one, and every request fails. To
 change it on an existing install, change it inside Postgres first, then in
-`.env`, then recreate `quire-server`. This opens a database prompt inside
+`.env`, then recreate `quinio-server`. This opens a database prompt inside
 the `postgres` container, logged in as the server's database user:
 
 ```sh
@@ -157,7 +158,7 @@ docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 At the prompt, type `\password`, enter the new password twice, then `\q` to
 leave.
 
-### `QUIRE_SERVER_CWA_BASE_URL`
+### `QUINIO_SERVER_CWA_BASE_URL`
 
 - Read by: the server. `docker-compose.yml` refuses to start without it;
   `docker-compose.full.yml` sets it to `http://calibre-web:8083` and ignores
@@ -165,25 +166,25 @@ leave.
 - Type: URL
 - Default: `http://calibre-web.calibre-web.svc.cluster.local:8083`, an
   address that only resolves inside a Kubernetes cluster
-- Example: `QUIRE_SERVER_CWA_BASE_URL=https://calibre.example.com`
+- Example: `QUINIO_SERVER_CWA_BASE_URL=https://calibre.example.com`
 
-The address of your calibre-web. Quire has no accounts of its own: when the
+The address of your calibre-web. Quinio has no accounts of its own: when the
 app sends a username and password, the server asks calibre-web whether they
 are valid by requesting this address followed by
-[`QUIRE_SERVER_CWA_PROBE_PATH`](#quire_server_cwa_probe_path) (`/opds`) with
+[`QUINIO_SERVER_CWA_PROBE_PATH`](#quinio_server_cwa_probe_path) (`/opds`) with
 the same credentials. A 200 from calibre-web means yes and 401 means no.
 Anything else, or no answer within
-[`QUIRE_SERVER_CWA_PROBE_TIMEOUT_S`](#quire_server_cwa_probe_timeout_s),
+[`QUINIO_SERVER_CWA_PROBE_TIMEOUT_S`](#quinio_server_cwa_probe_timeout_s),
 makes the server answer 503 `upstream auth unavailable` and log either
 `CWA returned <status> on auth probe` or `upstream auth unavailable: <reason>`.
 
-> **Calibre-Web's Guest account cannot sign in to Quire.** With anonymous
+> **Calibre-Web's Guest account cannot sign in to Quinio.** With anonymous
 > browsing turned on, Calibre-Web lets anyone in as `Guest` whatever password
 > they type, so a Guest login says nothing about who is reading. The server
 > refuses it with 401 `calibre_web_guest_login` and logs
 > `event=auth.guest_refused` once. Every other Calibre-Web account is still
 > checked against its password, with or without anonymous browsing.
-> If readers used to sign in to Quire as Guest, their sync stops after this
+> If readers used to sign in to Quinio as Guest, their sync stops after this
 > upgrade. Give each of them their own Calibre-Web account and have them sign
 > in with it. Their old reading data stays under the shared `guest` name; if
 > only one person used it, you can hand it to them with
@@ -209,27 +210,27 @@ When to change it: when calibre-web moves.
 ## Deploy modes
 
 The same server image runs in three modes. Two on/off settings choose which
-parts are switched on (`create_app` in `server/quire_server/main.py`):
+parts are switched on (`create_app` in `server/quinio_server/main.py`):
 
-| Mode | `QUIRE_SERVER_PROGRESS_ENABLED` | `QUIRE_SERVER_AI_ENABLED` | Serves |
+| Mode | `QUINIO_SERVER_PROGRESS_ENABLED` | `QUINIO_SERVER_AI_ENABLED` | Serves |
 | --- | --- | --- | --- |
 | Full stack (default) | `true` | `true` | Reading progress (`/sync/v1`), library (`/library/v1`), AI (`/ai/v1`) |
 | Sync only | `true` | `false` | Reading progress, library |
 | AI only | `false` | `true` | AI |
 
 `/health` and `/readyz` answer in every mode, and so does the status page
-once [`QUIRE_SERVER_ADMIN_USERS`](#quire_server_admin_users) names someone.
+once [`QUINIO_SERVER_ADMIN_USERS`](#quinio_server_admin_users) names someone.
 With both settings `false`, only those answer and the server warns about it
 at boot. The mode also
 decides which database tables the migration step creates when the container
 starts. Both default to `true`, so a `.env` that sets neither runs the full
 stack, and AI then needs a provider (see [AI provider](#ai-provider)).
 
-### `QUIRE_SERVER_PROGRESS_ENABLED`
+### `QUINIO_SERVER_PROGRESS_ENABLED`
 
 - Type: `true` or `false`
 - Default: `true`
-- Example: `QUIRE_SERVER_PROGRESS_ENABLED=false`
+- Example: `QUINIO_SERVER_PROGRESS_ENABLED=false`
 
 Switches reading-progress sync and the library endpoints (`/sync/v1/*` and
 `/library/v1/*`, including library stats). The AI Reader Profile, a summary
@@ -239,15 +240,15 @@ this off, `POST /ai/v1/profile/refresh` answers 503
 
 When to change it: set `false` only for an AI-only server.
 
-### `QUIRE_SERVER_AI_ENABLED`
+### `QUINIO_SERVER_AI_ENABLED`
 
 - Type: `true` or `false`
 - Default: `true`
-- Example: `QUIRE_SERVER_AI_ENABLED=false`
+- Example: `QUINIO_SERVER_AI_ENABLED=false`
 
 Switches the AI endpoints (`/ai/v1/*`). When it is `true` but
-[`QUIRE_SERVER_AI_BASE_URL`](#quire_server_ai_base_url) or
-[`QUIRE_SERVER_AI_MODEL`](#quire_server_ai_model) is missing, the server
+[`QUINIO_SERVER_AI_BASE_URL`](#quinio_server_ai_base_url) or
+[`QUINIO_SERVER_AI_MODEL`](#quinio_server_ai_model) is missing, the server
 still starts, with a warning; the app shows AI as not configured and insight
 requests answer 503 `ai_disabled`. With `false`, every `/ai/v1` address
 answers 404 and no AI request leaves the machine. Each reader also has to
@@ -259,7 +260,7 @@ When to change it: set `false` if you do not want AI features.
 
 These blocks are for `docker-compose.yml`, the compose file for people who
 already run calibre-web. For `docker-compose.full.yml`, leave out
-`QUIRE_SERVER_CWA_BASE_URL` and look at
+`QUINIO_SERVER_CWA_BASE_URL` and look at
 [Docker Compose variables](#docker-compose-variables) for the hostname and
 file-ownership settings that file uses.
 
@@ -268,39 +269,39 @@ Full stack, with Ollama's hosted models as the AI provider
 
 ```dotenv
 POSTGRES_PASSWORD=replace-with-a-long-random-string
-QUIRE_SERVER_CWA_BASE_URL=https://calibre.example.com
-QUIRE_SERVER_AI_BASE_URL=https://ollama.com/v1
-QUIRE_SERVER_AI_MODEL=gpt-oss:120b-cloud
-QUIRE_SERVER_AI_API_KEY=your-ollama-api-key
+QUINIO_SERVER_CWA_BASE_URL=https://calibre.example.com
+QUINIO_SERVER_AI_BASE_URL=https://ollama.com/v1
+QUINIO_SERVER_AI_MODEL=gpt-oss:120b-cloud
+QUINIO_SERVER_AI_API_KEY=your-ollama-api-key
 ```
 
 Sync only:
 
 ```dotenv
 POSTGRES_PASSWORD=replace-with-a-long-random-string
-QUIRE_SERVER_CWA_BASE_URL=https://calibre.example.com
-QUIRE_SERVER_AI_ENABLED=false
+QUINIO_SERVER_CWA_BASE_URL=https://calibre.example.com
+QUINIO_SERVER_AI_ENABLED=false
 ```
 
 AI only:
 
 ```dotenv
 POSTGRES_PASSWORD=replace-with-a-long-random-string
-QUIRE_SERVER_CWA_BASE_URL=https://calibre.example.com
-QUIRE_SERVER_PROGRESS_ENABLED=false
-QUIRE_SERVER_AI_BASE_URL=https://ollama.com/v1
-QUIRE_SERVER_AI_MODEL=gpt-oss:120b-cloud
-QUIRE_SERVER_AI_API_KEY=your-ollama-api-key
+QUINIO_SERVER_CWA_BASE_URL=https://calibre.example.com
+QUINIO_SERVER_PROGRESS_ENABLED=false
+QUINIO_SERVER_AI_BASE_URL=https://ollama.com/v1
+QUINIO_SERVER_AI_MODEL=gpt-oss:120b-cloud
+QUINIO_SERVER_AI_API_KEY=your-ollama-api-key
 ```
 
 An AI-only server still checks logins against calibre-web, so it still needs
-`QUIRE_SERVER_CWA_BASE_URL`. Running without calibre-web would need
-[`QUIRE_SERVER_AUTH_BACKEND=native`](#quire_server_auth_backend), which has
+`QUINIO_SERVER_CWA_BASE_URL`. Running without calibre-web would need
+[`QUINIO_SERVER_AUTH_BACKEND=native`](#quinio_server_auth_backend), which has
 no way to create accounts yet.
 
 ## Remote MCP access
 
-### `QUIRE_SERVER_MCP_PUBLIC_URL`
+### `QUINIO_SERVER_MCP_PUBLIC_URL`
 
 | Property | Value |
 | --- | --- |
@@ -309,13 +310,13 @@ no way to create accounts yet.
 | Example | `https://books.example.com` |
 | Takes effect | Server restart |
 
-Set the public HTTPS origin through which clients reach Quire Server. An optional
+Set the public HTTPS origin through which clients reach Quinio Server. An optional
 port is allowed; paths, credentials, query strings and fragments are rejected.
 A trailing slash and an explicit standard port `:443` are normalized away.
 The accepted Host and supplied Origin must match the configured authority/origin.
 Loopback hosts remain available for local native/server-side clients.
 
-Add the value to `.env`, restart Quire Server, and have your reverse proxy
+Add the value to `.env`, restart Quinio Server, and have your reverse proxy
 forward `/mcp` and `/agent/*` to it with Host preserved. The reference Caddyfile
 includes these routes. Existing custom proxies or ingress rules need their own
 routing update; this setting does not configure them.
@@ -337,14 +338,14 @@ step is called retrieval, and it grounds the card in real text rather than
 only in what the model remembers.
 
 What happens when the app asks for a card the server has not generated yet
-(`generate` in `server/quire_server/core/ai/service.py`):
+(`generate` in `server/quinio_server/core/ai/service.py`):
 
-1. The reader's [daily budget](#quire_server_ai_daily_budget) is checked.
-2. The request waits for the [rate limit](#quire_server_ai_rate_per_min) and
-   a [free generation slot](#quire_server_ai_max_concurrency).
+1. The reader's [daily budget](#quinio_server_ai_daily_budget) is checked.
+2. The request waits for the [rate limit](#quinio_server_ai_rate_per_min) and
+   a [free generation slot](#quinio_server_ai_max_concurrency).
 3. Retrieval runs, Wikipedia and Open Library at the same time.
 4. One call to the model, limited by
-   [`QUIRE_SERVER_AI_TIMEOUT_S`](#quire_server_ai_timeout_s). If the answer
+   [`QUINIO_SERVER_AI_TIMEOUT_S`](#quinio_server_ai_timeout_s). If the answer
    does not fit the card's structure, one more call with the error attached.
 5. The card is stored. Later requests for the same book, model and style
    get it from the database without a model call, and do not count against
@@ -352,11 +353,11 @@ What happens when the app asks for a card the server has not generated yet
 
 ### Connection
 
-#### `QUIRE_SERVER_AI_BASE_URL`
+#### `QUINIO_SERVER_AI_BASE_URL`
 
 - Type: URL, usually ending in `/v1`
 - Default: unset. Empty counts as unset.
-- Example: `QUIRE_SERVER_AI_BASE_URL=http://host.docker.internal:11434/v1`
+- Example: `QUINIO_SERVER_AI_BASE_URL=http://host.docker.internal:11434/v1`
 
 Where to send model requests; the server appends `/chat/completions`.
 
@@ -367,21 +368,21 @@ Where to send model requests; the server appends `/chat/completions`.
 | Ollama as a service named `ollama` in the same compose file | `http://ollama:11434/v1` |
 | OpenAI | `https://api.openai.com/v1` |
 
-`localhost` or `127.0.0.1` here means the quire-server container itself,
+`localhost` or `127.0.0.1` here means the quinio-server container itself,
 never your machine; see [Ollama on the same machine](#ollama-on-the-same-machine).
 Connecting must succeed within 10 seconds (or within
-`QUIRE_SERVER_AI_TIMEOUT_S`, if that is lower), otherwise the call fails as
+`QUINIO_SERVER_AI_TIMEOUT_S`, if that is lower), otherwise the call fails as
 `provider_unreachable`.
 
 The server warns at boot when the value does not end in `/v1`. The warning
 is advice: if your provider documents an OpenAI-compatible address without
 `/v1`, use theirs and ignore it.
 
-#### `QUIRE_SERVER_AI_MODEL`
+#### `QUINIO_SERVER_AI_MODEL`
 
 - Type: text, the model's name as the provider lists it
 - Default: unset. Empty counts as unset.
-- Example: `QUIRE_SERVER_AI_MODEL=gpt-oss:120b-cloud`
+- Example: `QUINIO_SERVER_AI_MODEL=gpt-oss:120b-cloud`
 
 Which model to ask. For a local Ollama it is a name from `ollama list`; pull
 it first with `ollama pull <name>`. A name the provider does not know fails
@@ -393,21 +394,21 @@ budget. Very small models sometimes cannot produce the card's structure
 (`provider_invalid_output`); the server's own hint names
 `gpt-oss:120b-cloud` on Ollama as a model known to work.
 
-#### `QUIRE_SERVER_AI_TEMPERATURE`
+#### `QUINIO_SERVER_AI_TEMPERATURE`
 
 - Type: number, decimals allowed, or empty / `none` (case-insensitive)
 - Default: `0.2`
-- Example: `QUIRE_SERVER_AI_TEMPERATURE=none`
+- Example: `QUINIO_SERVER_AI_TEMPERATURE=none`
 
 The sampling temperature sent with each chat-completions request. Set it to
 an empty value or `none` to omit `temperature` entirely for providers that
 reject it. A missing variable keeps the default of `0.2`.
 
-#### `QUIRE_SERVER_AI_API_KEY`
+#### `QUINIO_SERVER_AI_API_KEY`
 
 - Type: text
 - Default: unset. Empty counts as unset.
-- Example: `QUIRE_SERVER_AI_API_KEY=your-provider-api-key`
+- Example: `QUINIO_SERVER_AI_API_KEY=your-provider-api-key`
 
 Sent to the provider as `Authorization: Bearer <key>`. When unset, no
 `Authorization` header is sent, which is right for a local Ollama. The key is
@@ -416,11 +417,11 @@ never logged and no endpoint returns it. A key the provider refuses fails as
 
 ### Time limits
 
-#### `QUIRE_SERVER_AI_TIMEOUT_S`
+#### `QUINIO_SERVER_AI_TIMEOUT_S`
 
 - Type: seconds, decimals allowed
 - Default: `120`
-- Example: `QUIRE_SERVER_AI_TIMEOUT_S=285`
+- Example: `QUINIO_SERVER_AI_TIMEOUT_S=285`
 
 How long the server waits for the model to answer one insight call. The
 server retries once when the answer does not fit the card's structure, so
@@ -443,18 +444,18 @@ Hosted models usually answer well within the default.
 You can also change it on the [status page](#changing-ai-settings-on-the-page),
 without a restart, unless the environment sets it.
 
-#### `QUIRE_SERVER_AI_PROFILE_TIMEOUT_S`
+#### `QUINIO_SERVER_AI_PROFILE_TIMEOUT_S`
 
 - Type: seconds, decimals allowed
 - Default: `90`
-- Example: `QUIRE_SERVER_AI_PROFILE_TIMEOUT_S=285`
+- Example: `QUINIO_SERVER_AI_PROFILE_TIMEOUT_S=285`
 
 The same limit for the Reader Profile (`POST /ai/v1/profile/refresh`). The
 server retries once here too, so a refresh can take up to twice this. The app
 reads it as `profile_timeout_s` and sizes its wait the same way. A timeout
 here names this variable in its hint.
 
-When to change it: together with `QUIRE_SERVER_AI_TIMEOUT_S` on slow
+When to change it: together with `QUINIO_SERVER_AI_TIMEOUT_S` on slow
 hardware.
 
 You can also change it on the [status page](#changing-ai-settings-on-the-page),
@@ -462,12 +463,12 @@ without a restart, unless the environment sets it.
 
 ### Retrieval sources
 
-#### `QUIRE_SERVER_AI_SOURCES`
+#### `QUINIO_SERVER_AI_SOURCES`
 
 - Type: comma-separated list. The recognised names are `wikipedia` and
   `openlibrary`; case and spaces around them do not matter
 - Default: `wikipedia,openlibrary`
-- Example: `QUIRE_SERVER_AI_SOURCES=openlibrary`
+- Example: `QUINIO_SERVER_AI_SOURCES=openlibrary`
 
 Which public sites the server looks a book up on before asking the model.
 What they return goes into the prompt, which makes the card more accurate
@@ -482,7 +483,7 @@ own as discovery picks. Each request carries only an author's name, but
 together the names reflect what the reader keeps. Results are cached for 30
 days. Without `openlibrary`, the profile has no discovery picks.
 
-An empty value, `QUIRE_SERVER_AI_SOURCES=`, turns retrieval off. The prompt
+An empty value, `QUINIO_SERVER_AI_SOURCES=`, turns retrieval off. The prompt
 then holds only the book's own details, which makes it much shorter and
 faster on slow hardware. The cost is accuracy: the model has only what it
 already knows about the book, and small models make things up more often.
@@ -504,11 +505,11 @@ without the extra context, or drop a site you do not want contacted.
 You can also change it on the [status page](#changing-ai-settings-on-the-page),
 without a restart, unless the environment sets it.
 
-#### `QUIRE_SERVER_AI_RETRIEVAL_TIMEOUT_S`
+#### `QUINIO_SERVER_AI_RETRIEVAL_TIMEOUT_S`
 
 - Type: seconds, decimals allowed
 - Default: `8`
-- Example: `QUIRE_SERVER_AI_RETRIEVAL_TIMEOUT_S=15`
+- Example: `QUINIO_SERVER_AI_RETRIEVAL_TIMEOUT_S=15`
 
 The limit for each request to Wikipedia or Open Library; connecting is
 capped at 5 seconds. One lookup can make a few requests and gives up after
@@ -525,11 +526,11 @@ These protect a metered provider, one that bills per request, or a small
 machine from too many generations. Only generations count: a stored card
 served again costs nothing.
 
-#### `QUIRE_SERVER_AI_MAX_CONCURRENCY`
+#### `QUINIO_SERVER_AI_MAX_CONCURRENCY`
 
 - Type: whole number, 1 or more
 - Default: `4`
-- Example: `QUIRE_SERVER_AI_MAX_CONCURRENCY=1`
+- Example: `QUINIO_SERVER_AI_MAX_CONCURRENCY=1`
 
 How many cards the server generates at the same time; further requests wait
 their turn. `0` makes every generation wait forever.
@@ -537,11 +538,11 @@ their turn. `0` makes every generation wait forever.
 When to change it: `1` on a CPU-only machine, so two books opened at once do
 not split the CPU between them and both run out of time.
 
-#### `QUIRE_SERVER_AI_RATE_PER_MIN`
+#### `QUINIO_SERVER_AI_RATE_PER_MIN`
 
 - Type: whole number
 - Default: `10`
-- Example: `QUIRE_SERVER_AI_RATE_PER_MIN=30`
+- Example: `QUINIO_SERVER_AI_RATE_PER_MIN=30`
 
 A ceiling on card generations per minute for the whole server, across all
 readers. Up to this many can start at once; after that, one more is allowed
@@ -555,11 +556,11 @@ once; lower it to stay under a provider's per-minute quota.
 You can also change it on the [status page](#changing-ai-settings-on-the-page),
 without a restart, unless the environment sets it.
 
-#### `QUIRE_SERVER_AI_DAILY_BUDGET`
+#### `QUINIO_SERVER_AI_DAILY_BUDGET`
 
 - Type: whole number
 - Default: `200`
-- Example: `QUIRE_SERVER_AI_DAILY_BUDGET=50`
+- Example: `QUINIO_SERVER_AI_DAILY_BUDGET=50`
 
 How many card generations, regenerations included, each reader may trigger
 per day. Days are counted in UTC (Coordinated Universal Time, the clock at
@@ -574,15 +575,15 @@ spend.
 You can also change it on the [status page](#changing-ai-settings-on-the-page),
 without a restart, unless the environment sets it.
 
-#### `QUIRE_SERVER_AI_REGEN_DAILY_LIMIT`
+#### `QUINIO_SERVER_AI_REGEN_DAILY_LIMIT`
 
 - Type: whole number
 - Default: `3`
-- Example: `QUIRE_SERVER_AI_REGEN_DAILY_LIMIT=10`
+- Example: `QUINIO_SERVER_AI_REGEN_DAILY_LIMIT=10`
 
 How many times per UTC day each reader may regenerate a card, that is, ask
 for a new one for a book that already has one. Regenerations also count
-against `QUIRE_SERVER_AI_DAILY_BUDGET`. Unlike the other limits, `0` does
+against `QUINIO_SERVER_AI_DAILY_BUDGET`. Unlike the other limits, `0` does
 not turn it off: it blocks regeneration completely.
 
 When to change it: raise it while you try out models or styles.
@@ -590,11 +591,11 @@ When to change it: raise it while you try out models or styles.
 You can also change it on the [status page](#changing-ai-settings-on-the-page),
 without a restart, unless the environment sets it.
 
-#### `QUIRE_SERVER_AI_PROMOTE_DAILY_LIMIT`
+#### `QUINIO_SERVER_AI_PROMOTE_DAILY_LIMIT`
 
 - Type: whole number
 - Default: `100`
-- Example: `QUIRE_SERVER_AI_PROMOTE_DAILY_LIMIT=0`
+- Example: `QUINIO_SERVER_AI_PROMOTE_DAILY_LIMIT=0`
 
 How many times per UTC day each reader's app may promote a card: copy a card
 made for a book's catalogue entry onto the downloaded copy of the same book.
@@ -604,33 +605,33 @@ at zero when the container restarts. `0` turns the limit off.
 When to change it: only if readers get 429 answers from
 `/ai/v1/insights/promote`.
 
-#### `QUIRE_SERVER_AI_DISCUSS_RATE_PER_MIN`
+#### `QUINIO_SERVER_AI_DISCUSS_RATE_PER_MIN`
 
 - Type: whole number, 1 or more
 - Default: `10`
-- Example: `QUIRE_SERVER_AI_DISCUSS_RATE_PER_MIN=20`
+- Example: `QUINIO_SERVER_AI_DISCUSS_RATE_PER_MIN=20`
 
 How many questions each reader may ask per minute about highlights they
 picked (`POST /ai/v1/highlights/discuss`). Each question is one model call
-and also counts against `QUIRE_SERVER_AI_DAILY_BUDGET`. The count is kept in
+and also counts against `QUINIO_SERVER_AI_DAILY_BUDGET`. The count is kept in
 memory in each server process. Over it, the server answers 429 with a
 `Retry-After` header. The apps read the value from `GET /ai/v1/config`.
 
 When to change it: rarely. A conversation is at most six questions, so the
 default only stops a runaway client.
 
-#### `QUIRE_SERVER_AI_PROFILE_REFRESH_DAILY_LIMIT`
+#### `QUINIO_SERVER_AI_PROFILE_REFRESH_DAILY_LIMIT`
 
 - Type: whole number
 - Default: `3`
-- Example: `QUIRE_SERVER_AI_PROFILE_REFRESH_DAILY_LIMIT=5`
+- Example: `QUINIO_SERVER_AI_PROFILE_REFRESH_DAILY_LIMIT=5`
 
 How many times per UTC day each reader may refresh their Reader Profile
 (`POST /ai/v1/profile/refresh`). The count is kept in the database and
 survives restarts. Over the limit, the server answers 429 with `used`,
 `limit` and `resets_at`. A reader with no finished books gets a profile of
 reading statistics only, which makes no model call and does not count.
-Refreshes do not count against `QUIRE_SERVER_AI_DAILY_BUDGET`. `0` turns the
+Refreshes do not count against `QUINIO_SERVER_AI_DAILY_BUDGET`. `0` turns the
 limit off.
 
 When to change it: raise it while you try out models; lower it on a paid
@@ -643,29 +644,29 @@ name, the server can look it up on Open Library, tidy its details with one
 model call and draw a plain typographic cover for it
 (`/details/v1/*`, see [the API reference](sync-api.md#book-details-and-covers-details-v1)).
 A tidy counts as one generation against
-[`QUIRE_SERVER_AI_DAILY_BUDGET`](#quire_server_ai_daily_budget); a book
+[`QUINIO_SERVER_AI_DAILY_BUDGET`](#quire_server_ai_daily_budget); a book
 tidied once is served from the database to every reader with the same
 details. The Open Library lookup makes no model call and costs nothing.
 
-#### `QUIRE_SERVER_DETAILS_ENABLED`
+#### `QUINIO_SERVER_DETAILS_ENABLED`
 
 - Type: `true` or `false`
 - Default: `true`
-- Example: `QUIRE_SERVER_DETAILS_ENABLED=false`
+- Example: `QUINIO_SERVER_DETAILS_ENABLED=false`
 
 Switches the book details endpoints. They are part of AI, so they exist only
-when [`QUIRE_SERVER_AI_ENABLED`](#quire_server_ai_enabled) is `true` too.
+when [`QUINIO_SERVER_AI_ENABLED`](#quire_server_ai_enabled) is `true` too.
 With `false`, every `/details/v1` address answers 404 and `/ai/v1/config`
 reports `details_supported: false`, so the apps hide the feature.
 
 When to change it: set `false` to keep AI insights without spending model
 calls on book details.
 
-#### `QUIRE_SERVER_DETAILS_COVER_RATE_PER_MIN`
+#### `QUINIO_SERVER_DETAILS_COVER_RATE_PER_MIN`
 
 - Type: whole number, 1 or more
 - Default: `30`
-- Example: `QUIRE_SERVER_DETAILS_COVER_RATE_PER_MIN=120`
+- Example: `QUINIO_SERVER_DETAILS_COVER_RATE_PER_MIN=120`
 
 How many drawn covers each reader may fetch per minute. Drawing one takes
 the server a fraction of a second, and the apps keep every cover they get,
@@ -675,11 +676,11 @@ once. Over it, the server answers 429 with a `Retry-After` header.
 When to change it: raise it if the apps show missing covers on a first
 sync of a large library.
 
-#### `QUIRE_SERVER_DETAILS_LOOKUP_RATE_PER_MIN`
+#### `QUINIO_SERVER_DETAILS_LOOKUP_RATE_PER_MIN`
 
 - Type: whole number, 1 or more
 - Default: `30`
-- Example: `QUIRE_SERVER_DETAILS_LOOKUP_RATE_PER_MIN=60`
+- Example: `QUINIO_SERVER_DETAILS_LOOKUP_RATE_PER_MIN=60`
 
 How many book details requests (`/details/v1/lookup` and
 `/details/v1/tidy` together) each reader may make per minute. Each one can
@@ -699,8 +700,8 @@ restart starts the count afresh.
 
 Generated covers can be drawn on a painted background from an image model.
 It is off by default and needs both
-[`QUIRE_SERVER_AI_ENABLED`](#quire_server_ai_enabled) and
-[`QUIRE_SERVER_DETAILS_ENABLED`](#quire_server_details_enabled). The image
+[`QUINIO_SERVER_AI_ENABLED`](#quire_server_ai_enabled) and
+[`QUINIO_SERVER_DETAILS_ENABLED`](#quire_server_details_enabled). The image
 provider is set separately from the chat provider: any service with an
 OpenAI-compatible `POST {base}/images/generations` endpoint that answers
 with base64 image data (`b64_json`), as the GPT image models do. An answer
@@ -717,7 +718,7 @@ image provider, inside a prompt asking for an illustration with no text.
 Nothing about the reader is sent: no account, name or address. Tell your
 readers if your privacy notice lists where book data goes.
 
-Cost: at most [`QUIRE_SERVER_COVER_ART_DAILY_BUDGET`](#quire_server_cover_art_daily_budget)
+Cost: at most [`QUINIO_SERVER_COVER_ART_DAILY_BUDGET`](#quire_server_cover_art_daily_budget)
 paintings a day (UTC) across the whole server, counting failures and
 paintings still in progress. The budget is shared, not per reader, so one
 reader asking for many painted covers can use up the day's budget. They
@@ -726,11 +727,11 @@ charged to any reader's allowance. Artwork is stored in the database (one
 JPEG of at most about 400 KB per book) for as long as the book's details
 record exists, and goes with it.
 
-#### `QUIRE_SERVER_COVER_ART_ENABLED`
+#### `QUINIO_SERVER_COVER_ART_ENABLED`
 
 - Type: `true` or `false`
 - Default: `false`
-- Example: `QUIRE_SERVER_COVER_ART_ENABLED=true`
+- Example: `QUINIO_SERVER_COVER_ART_ENABLED=true`
 
 Turns on painted artwork for generated covers. With `false`, or when the
 provider below is not set, covers are drawn exactly as without the feature.
@@ -739,56 +740,56 @@ Artwork painted earlier stays stored but is no longer offered.
 When to change it: set `true`, with the three settings below, to give
 generated covers a painted background.
 
-#### `QUIRE_SERVER_COVER_ART_BASE_URL`
+#### `QUINIO_SERVER_COVER_ART_BASE_URL`
 
 - Type: URL
 - Default: none
-- Example: `QUIRE_SERVER_COVER_ART_BASE_URL=https://api.openai.com/v1`
+- Example: `QUINIO_SERVER_COVER_ART_BASE_URL=https://api.openai.com/v1`
 
 The image provider's base address; the server calls
 `{base}/images/generations`. Required for the feature.
 
-#### `QUIRE_SERVER_COVER_ART_API_KEY`
+#### `QUINIO_SERVER_COVER_ART_API_KEY`
 
 - Type: secret
 - Default: none
-- Example: `QUIRE_SERVER_COVER_ART_API_KEY=sk-...`
+- Example: `QUINIO_SERVER_COVER_ART_API_KEY=sk-...`
 
 Sent as `Authorization: Bearer <key>` to the image provider only. Leave it
 unset for a provider that needs no key.
 
-#### `QUIRE_SERVER_COVER_ART_MODEL`
+#### `QUINIO_SERVER_COVER_ART_MODEL`
 
 - Type: text
 - Default: none
-- Example: `QUIRE_SERVER_COVER_ART_MODEL=gpt-image-1.5`
+- Example: `QUINIO_SERVER_COVER_ART_MODEL=gpt-image-1.5`
 
 The image model to ask for. Required for the feature.
 
-#### `QUIRE_SERVER_COVER_ART_SIZE`
+#### `QUINIO_SERVER_COVER_ART_SIZE`
 
 - Type: `WIDTHxHEIGHT` or `auto`
 - Default: `1024x1536`
-- Example: `QUIRE_SERVER_COVER_ART_SIZE=1024x1024`
+- Example: `QUINIO_SERVER_COVER_ART_SIZE=1024x1024`
 
 The size to request. Covers are portrait, so pick the provider's portrait
 size; whatever comes back is cropped to the cover's 2:3 shape. With `auto`
 no size is sent.
 
-#### `QUIRE_SERVER_COVER_ART_QUALITY`
+#### `QUINIO_SERVER_COVER_ART_QUALITY`
 
 - Type: lowercase word
 - Default: none (the provider's default)
-- Example: `QUIRE_SERVER_COVER_ART_QUALITY=low`
+- Example: `QUINIO_SERVER_COVER_ART_QUALITY=low`
 
 Passed through as the request's `quality`. A lower quality is cheaper and
 is usually enough under a title band.
 
-#### `QUIRE_SERVER_COVER_ART_DAILY_BUDGET`
+#### `QUINIO_SERVER_COVER_ART_DAILY_BUDGET`
 
 - Type: whole number, 0 or more
 - Default: `20`
-- Example: `QUIRE_SERVER_COVER_ART_DAILY_BUDGET=100`
+- Example: `QUINIO_SERVER_COVER_ART_DAILY_BUDGET=100`
 
 How many paintings the server attempts per UTC day, across all readers.
 Books looked up after it is spent keep their drawn covers and may be painted
@@ -797,11 +798,11 @@ on a later day. `0` paints nothing.
 When to change it: raise it once you know what a painting costs with your
 provider.
 
-#### `QUIRE_SERVER_COVER_ART_TIMEOUT_S`
+#### `QUINIO_SERVER_COVER_ART_TIMEOUT_S`
 
 - Type: seconds, more than 0 and at most 600
 - Default: `120`
-- Example: `QUIRE_SERVER_COVER_ART_TIMEOUT_S=60`
+- Example: `QUINIO_SERVER_COVER_ART_TIMEOUT_S=60`
 
 How long one painting may take. Image models are slow, and the painting
 never holds up a request, so the default is generous. A painting that
@@ -830,7 +831,7 @@ These are fixed in the code today, so there is no variable to look for:
 
 ## Synced catalogs
 
-A reader signed in with a Quire account can save several book catalogs
+A reader signed in with a Quinio account can save several book catalogs
 (an address, plus a login when the catalog needs one) and find them on every
 device. The server stores each address and login encrypted with a key that
 is kept outside the database, so a database dump or backup on its own
@@ -840,8 +841,8 @@ catalogs are saved; the routes are in
 [Saved catalogs](sync-api.md#saved-catalogs-catalogsv1).
 
 Nothing needs setting up. At start the server takes the key from
-`QUIRE_SERVER_CATALOG_KEYS` if it is set, otherwise from the key file at
-`QUIRE_SERVER_CATALOG_KEY_FILE`. If neither exists and the file's folder is
+`QUINIO_SERVER_CATALOG_KEYS` if it is set, otherwise from the key file at
+`QUINIO_SERVER_CATALOG_KEY_FILE`. If neither exists and the file's folder is
 writable, it creates a random key there, readable by the server's own user
 only, and uses it from then on. Both compose files mount a small volume,
 `quire_keys`, at `/var/lib/quire` for this, so the key appears on first
@@ -855,18 +856,18 @@ setting; nothing is ever stored unencrypted.
 without it still works, but every saved catalog login is unreadable and
 readers are asked to enter them again. When the server finds saved catalogs
 and no key, it does not create a new one: restore the file, or supply the
-key through `QUIRE_SERVER_CATALOG_KEYS`.
+key through `QUINIO_SERVER_CATALOG_KEYS`.
 
 **Several server copies need the environment route.** Each copy would
 otherwise create its own key file and could not read the others' rows. Give
-every copy the same `QUIRE_SERVER_CATALOG_KEYS` from your secret store.
+every copy the same `QUINIO_SERVER_CATALOG_KEYS` from your secret store.
 
-### `QUIRE_SERVER_CATALOG_KEYS`
+### `QUINIO_SERVER_CATALOG_KEYS`
 
 - Type: JSON object that maps a key id (1 to 32 letters, digits, `-` or `_`)
   to a base64-encoded 32-byte key
 - Default: unset
-- Example: `QUIRE_SERVER_CATALOG_KEYS='{"key-2026-11": "<output of openssl rand -base64 32>"}'`
+- Example: `QUINIO_SERVER_CATALOG_KEYS='{"key-2026-11": "<output of openssl rand -base64 32>"}'`
 
 The keys for saved catalog logins. When set, the key file is not read or
 created. The first entry encrypts; every entry can decrypt. To rotate, put
@@ -879,30 +880,30 @@ A catalog whose key was removed is listed with `needs_login` until its login
 is entered again. A value that does not parse stops the server at boot with a message
 naming this setting (never the key). An empty line counts as unset. To move
 from the key file to this setting, its content is already in this format:
-`QUIRE_SERVER_CATALOG_KEYS=$(cat /var/lib/quire/catalog.key)`.
+`QUINIO_SERVER_CATALOG_KEYS=$(cat /var/lib/quire/catalog.key)`.
 
 When to change it: on Kubernetes, for several server copies, or to keep the
 key in a secret store.
 
-### `QUIRE_SERVER_CATALOG_KEY_FILE`
+### `QUINIO_SERVER_CATALOG_KEY_FILE`
 
 - Type: file path inside the container
 - Default: `/var/lib/quire/catalog.key`
-- Example: `QUIRE_SERVER_CATALOG_KEY_FILE=/var/lib/quire/catalog.key`
+- Example: `QUINIO_SERVER_CATALOG_KEY_FILE=/var/lib/quire/catalog.key`
 
 Where the server reads, and on first start creates, its catalog key when
-`QUIRE_SERVER_CATALOG_KEYS` is unset. The file holds the same JSON as that
+`QUINIO_SERVER_CATALOG_KEYS` is unset. The file holds the same JSON as that
 setting. The server never overwrites it. If it exists but cannot be read or
 parsed, the server stops at boot. Empty means no key file, so the key must
-come from `QUIRE_SERVER_CATALOG_KEYS`.
+come from `QUINIO_SERVER_CATALOG_KEYS`.
 
 When to change it: only to keep the key on a volume mounted elsewhere.
 
-### `QUIRE_SERVER_CATALOG_ALLOW_HTTP`
+### `QUINIO_SERVER_CATALOG_ALLOW_HTTP`
 
 - Type: `true` or `false`
 - Default: `false`
-- Example: `QUIRE_SERVER_CATALOG_ALLOW_HTTP=true`
+- Example: `QUINIO_SERVER_CATALOG_ALLOW_HTTP=true`
 
 Saved catalog addresses must use `https`, because the login travels with
 every request. `true` also accepts plain `http`, for a catalog on your home
@@ -910,18 +911,18 @@ network.
 
 When to change it: only for a catalog you reach over a network you trust.
 
-### `QUIRE_SERVER_CATALOG_PROXY_ENABLED`
+### `QUINIO_SERVER_CATALOG_PROXY_ENABLED`
 
 - Type: `true` or `false`
 - Default: `true`
-- Example: `QUIRE_SERVER_CATALOG_PROXY_ENABLED=false`
+- Example: `QUINIO_SERVER_CATALOG_PROXY_ENABLED=false`
 
-A browser cannot read most third-party catalogs, so Quire Web opens a saved
+A browser cannot read most third-party catalogs, so Quinio Web opens a saved
 catalog through the server: the server fetches each page, cover and book with
 the saved login and passes the answer on
 ([`/fetch`](sync-api.md#get-catalogsv1catalogsidfetch)). Every book a reader
 downloads that way passes through the server's bandwidth. `false` turns that
-off on its own: phones keep syncing their catalogs, and Quire Web shows only
+off on its own: phones keep syncing their catalogs, and Quinio Web shows only
 the server's own catalog. The catalog key must be present either way.
 
 With it on, any signed-in account can make the server fetch from any public
@@ -931,11 +932,11 @@ public service where anyone can sign up, weigh keeping it off.
 When to change it: on a server that should not carry readers' downloads from
 other sites, or one open to accounts you do not know.
 
-### `QUIRE_SERVER_CATALOG_PROXY_ALLOW_PRIVATE`
+### `QUINIO_SERVER_CATALOG_PROXY_ALLOW_PRIVATE`
 
 - Type: `true` or `false`
 - Default: `false`
-- Example: `QUIRE_SERVER_CATALOG_PROXY_ALLOW_PRIVATE=true`
+- Example: `QUINIO_SERVER_CATALOG_PROXY_ALLOW_PRIVATE=true`
 
 By default the server fetches a saved catalog only from a globally routable
 address, so a reader cannot use it to reach machines inside the server's own
@@ -956,16 +957,16 @@ range (`100.100.100.200`, `fd00:ec2::254`). So a catalog in another container
 on the same Docker network works with `true`, while one on the host's own
 loopback (`localhost`) does not: publish it on a private address instead. A
 catalog on plain `http` also needs
-[`QUIRE_SERVER_CATALOG_ALLOW_HTTP`](#quire_server_catalog_allow_http).
+[`QUINIO_SERVER_CATALOG_ALLOW_HTTP`](#quire_server_catalog_allow_http).
 
 When to change it: on a self-hosted server whose readers save catalogs on the
 local network. Leave it `false` on a server open to people you do not know.
 
-### `QUIRE_SERVER_CATALOG_PROXY_RATE_PER_MIN`
+### `QUINIO_SERVER_CATALOG_PROXY_RATE_PER_MIN`
 
 - Type: whole number, 1 or more
 - Default: `120`
-- Example: `QUIRE_SERVER_CATALOG_PROXY_RATE_PER_MIN=60`
+- Example: `QUINIO_SERVER_CATALOG_PROXY_RATE_PER_MIN=60`
 
 How many saved-catalog fetches one account may make per minute, counted per
 server process. A catalog page costs one fetch plus one per cover on it.
@@ -975,11 +976,11 @@ is over.
 When to change it: lower it on a shared server to bound what one account can
 make the server fetch.
 
-### `QUIRE_SERVER_CATALOG_PROXY_MAX_CONCURRENT`
+### `QUINIO_SERVER_CATALOG_PROXY_MAX_CONCURRENT`
 
 - Type: whole number, 1 or more
 - Default: `8`
-- Example: `QUIRE_SERVER_CATALOG_PROXY_MAX_CONCURRENT=4`
+- Example: `QUINIO_SERVER_CATALOG_PROXY_MAX_CONCURRENT=4`
 
 How many saved-catalog fetches the server runs at once, all accounts
 together, counted per server process. One account may run 4 at a time. Past
@@ -1016,7 +1017,7 @@ copies the EPUB into a file of its own while hashing it, and keeps it only if
 the size and SHA-256 match the report and the zip looks like a plain EPUB:
 `mimetype` first with the EPUB media type, no entry name that leaves the
 book, at most 10,000 entries, and an unpacked size of at most 5 times the
-EPUB size ceiling (which is twice `QUIRE_SERVER_CONVERT_MAX_BYTES`). It does
+EPUB size ceiling (which is twice `QUINIO_SERVER_CONVERT_MAX_BYTES`). It does
 not check the book's content: an EPUB that passes is still a file from an
 untrusted PDF, and the apps open it like any sideloaded book.
 
@@ -1025,13 +1026,13 @@ job; on Linux it also adopts and kills every process the conversion leaves.
 What remains: while one job runs, a conversion that took over the worker can
 read the other PDFs queued at that moment and write results for them (which
 the server then checks as above). Running a container or a user id per job
-would close that; Quire does not do it yet, so keep the caps per account and
+would close that; Quinio does not do it yet, so keep the caps per account and
 the daily limit low on a server with untrusted accounts.
 
 **Turning it on with Docker Compose.** Both compose files already mount the
 `quire_convert` volume on the server and define the worker under the
 `convert` profile, with `restart: always` (the worker stops after every
-job). Add `QUIRE_SERVER_CONVERT_ENABLED=true` to `.env`, then start with the
+job). Add `QUINIO_SERVER_CONVERT_ENABLED=true` to `.env`, then start with the
 profile:
 
 ```sh
@@ -1076,18 +1077,18 @@ restarts (from ten seconds up to five minutes) when they come quickly, so
 set `shareProcessNamespace` on that pod: the worker's processes must end
 with its container. Mount one `ReadWriteOnce` volume into both containers
 (or a `ReadWriteMany` volume when they run apart), and let the reverse proxy
-pass request bodies up to `QUIRE_SERVER_CONVERT_MAX_BYTES` on
+pass request bodies up to `QUINIO_SERVER_CONVERT_MAX_BYTES` on
 `PUT /convert/v1/jobs/*/source` (nginx: `client_max_body_size`; Caddy has no
 limit by default). The server drops an upload that sends nothing for 60
 seconds; the proxy's read timeout should be at least that. The worker's
 memory and CPU limits go on its container; it needs no Service, ingress,
 Secret or network policy beyond denying all traffic.
 
-### `QUIRE_SERVER_CONVERT_ENABLED`
+### `QUINIO_SERVER_CONVERT_ENABLED`
 
 - Type: `true` or `false`
 - Default: `false`
-- Example: `QUIRE_SERVER_CONVERT_ENABLED=true`
+- Example: `QUINIO_SERVER_CONVERT_ENABLED=true`
 
 Mounts `/convert/v1` and starts the server's clean-up pass. Off, every
 conversion route is a 404 and the apps do not show the option. The table
@@ -1099,11 +1100,11 @@ until conversion is on again or the folder is deleted.
 When to change it: to offer PDF conversion, together with running the
 worker.
 
-### `QUIRE_SERVER_CONVERT_DIR`
+### `QUINIO_SERVER_CONVERT_DIR`
 
 - Type: folder path inside the container
 - Default: `/var/lib/quire-convert`
-- Example: `QUIRE_SERVER_CONVERT_DIR=/var/lib/quire-convert`
+- Example: `QUINIO_SERVER_CONVERT_DIR=/var/lib/quire-convert`
 
 The folder shared with the worker. The worker sees the same folder at
 `/jobs`. If the server cannot create its layout there, conversion stays off
@@ -1111,36 +1112,36 @@ and the server logs why.
 
 When to change it: only to mount the shared volume elsewhere.
 
-### `QUIRE_SERVER_CONVERT_MAX_BYTES`
+### `QUINIO_SERVER_CONVERT_MAX_BYTES`
 
 - Type: whole number of bytes
 - Default: `104857600` (100 MiB)
-- Example: `QUIRE_SERVER_CONVERT_MAX_BYTES=209715200`
+- Example: `QUINIO_SERVER_CONVERT_MAX_BYTES=209715200`
 
 The largest PDF the server accepts. The upload route alone is held to this
-instead of `QUIRE_SERVER_MAX_REQUEST_BYTES`, with or without a
+instead of `QUINIO_SERVER_MAX_REQUEST_BYTES`, with or without a
 `Content-Length` header. A reverse proxy in front must allow bodies this
 large on that route. The EPUB a worker returns may be at most twice this
 size; a larger one fails the job with `invalid_result`.
 
 When to change it: for readers with larger scans, or to save disk space.
 
-### `QUIRE_SERVER_CONVERT_MAX_PAGES`
+### `QUINIO_SERVER_CONVERT_MAX_PAGES`
 
 - Type: whole number
 - Default: `1000`
-- Example: `QUIRE_SERVER_CONVERT_MAX_PAGES=2000`
+- Example: `QUINIO_SERVER_CONVERT_MAX_PAGES=2000`
 
 The most pages a PDF may have. The worker checks it before converting and
 fails the job with `too_many_pages`.
 
 When to change it: together with the time limit, for very long books.
 
-### `QUIRE_SERVER_CONVERT_TIME_LIMIT_S`
+### `QUINIO_SERVER_CONVERT_TIME_LIMIT_S`
 
 - Type: whole number of seconds, at least 60
 - Default: `1200` (20 minutes)
-- Example: `QUIRE_SERVER_CONVERT_TIME_LIMIT_S=1800`
+- Example: `QUINIO_SERVER_CONVERT_TIME_LIMIT_S=1800`
 
 How long one conversion may run. Past it the worker stops the conversion
 and the job fails with `timed_out`. A worker that goes silent for this long
@@ -1149,22 +1150,22 @@ plus five minutes is presumed gone: the job runs once more, then fails with
 
 When to change it: when long books fail with `timed_out` on a slow machine.
 
-### `QUIRE_SERVER_CONVERT_MAX_ACTIVE_PER_OWNER`
+### `QUINIO_SERVER_CONVERT_MAX_ACTIVE_PER_OWNER`
 
 - Type: whole number, at least 1
 - Default: `2`
-- Example: `QUIRE_SERVER_CONVERT_MAX_ACTIVE_PER_OWNER=3`
+- Example: `QUINIO_SERVER_CONVERT_MAX_ACTIVE_PER_OWNER=3`
 
 How many unfinished conversions (waiting for the PDF, queued or running) one
 account may have at once. One more gets `429 too_many_active_jobs`.
 
 When to change it: rarely; the worker converts one book at a time anyway.
 
-### `QUIRE_SERVER_CONVERT_DAILY_LIMIT`
+### `QUINIO_SERVER_CONVERT_DAILY_LIMIT`
 
 - Type: whole number, at least 1
 - Default: `10`
-- Example: `QUIRE_SERVER_CONVERT_DAILY_LIMIT=25`
+- Example: `QUINIO_SERVER_CONVERT_DAILY_LIMIT=25`
 
 How many conversions one account may start in any 24 hours, cancelled and
 failed ones included. One more gets `429 daily_limit_reached` with the wait
@@ -1174,7 +1175,7 @@ When to change it: to share the worker more or less generously.
 
 ## Status page
 
-`/quire-admin` shows in one browser page what the checks in
+`/quinio-admin` shows in one browser page what the checks in
 [Did my change take effect?](#did-my-change-take-effect) show piece by
 piece: the boot warnings, whether the AI provider answered, whether the
 database is migrated, and every setting with the value the server runs
@@ -1187,12 +1188,12 @@ the app would get. Keys and URL passwords show as `***`. `server/README.md`
 
 The page's **AI settings** section changes six settings without editing
 `.env` or restarting:
-[`QUIRE_SERVER_AI_TIMEOUT_S`](#quire_server_ai_timeout_s),
-[`QUIRE_SERVER_AI_PROFILE_TIMEOUT_S`](#quire_server_ai_profile_timeout_s),
-[`QUIRE_SERVER_AI_SOURCES`](#quire_server_ai_sources),
-[`QUIRE_SERVER_AI_RATE_PER_MIN`](#quire_server_ai_rate_per_min),
-[`QUIRE_SERVER_AI_DAILY_BUDGET`](#quire_server_ai_daily_budget) and
-[`QUIRE_SERVER_AI_REGEN_DAILY_LIMIT`](#quire_server_ai_regen_daily_limit).
+[`QUINIO_SERVER_AI_TIMEOUT_S`](#quinio_server_ai_timeout_s),
+[`QUINIO_SERVER_AI_PROFILE_TIMEOUT_S`](#quinio_server_ai_profile_timeout_s),
+[`QUINIO_SERVER_AI_SOURCES`](#quinio_server_ai_sources),
+[`QUINIO_SERVER_AI_RATE_PER_MIN`](#quinio_server_ai_rate_per_min),
+[`QUINIO_SERVER_AI_DAILY_BUDGET`](#quinio_server_ai_daily_budget) and
+[`QUINIO_SERVER_AI_REGEN_DAILY_LIMIT`](#quinio_server_ai_regen_daily_limit).
 The next AI request uses the new value, and the app picks up the time
 limits the next time it reads `GET /ai/v1/config`.
 
@@ -1216,22 +1217,22 @@ stay in `.env`: the server decides at startup whether AI is configured from
 them. With more than one server process, the others pick up a saved value
 within 30 seconds.
 
-### `QUIRE_SERVER_ADMIN_USERS`
+### `QUINIO_SERVER_ADMIN_USERS`
 
 - Type: comma-separated authenticated user IDs, any case
 - Default: empty
-- Example: `QUIRE_SERVER_ADMIN_USERS=alice`
+- Example: `QUINIO_SERVER_ADMIN_USERS=alice`
 
 Who may open the status page. Log in with the calibre-web account when the
 browser asks; anyone not on the list gets `403`. Empty, the default, keeps
-the page switched off: every `/quire-admin` path answers `404`. Under
-`QUIRE_SERVER_AUTH_BACKEND=native` the entries are `native:<id>`. In
+the page switched off: every `/quinio-admin` path answers `404`. Under
+`QUINIO_SERVER_AUTH_BACKEND=native` the entries are `native:<id>`. In
 `transition` mode, use the Calibre username for a Basic admin or the
 canonical `native:<id>` for a native admin. A migrated account uses its
 native ID for admin access.
 
 When to change it: set it to your own calibre-web username when you want the
-page. The full-stack compose's Caddy already routes `/quire-admin` to the
+page. The full-stack compose's Caddy already routes `/quinio-admin` to the
 server; behind your own reverse proxy, forward it the same way as `/ai/`.
 
 ## Docker Compose variables
@@ -1242,40 +1243,40 @@ the compose files. They are not server settings. `POSTGRES_PASSWORD` is under
 
 | Variable | Read by | Default |
 | --- | --- | --- |
-| `QUIRE_SERVER_PORT` | `docker-compose.yml` | `8000` |
-| `QUIRE_SITE_ADDRESS` | `docker-compose.full.yml`, for Caddy | `localhost` |
+| `QUINIO_SERVER_PORT` | `docker-compose.yml` | `8000` |
+| `QUINIO_SITE_ADDRESS` | `docker-compose.full.yml`, for Caddy | `localhost` |
 | `CADDY_HTTPS_PORT`, `CADDY_HTTP_PORT` | `docker-compose.full.yml` | `443`, `80` |
 | `PUID`, `PGID` | `docker-compose.full.yml`, for calibre-web | `1000` |
 | `TZ` | `docker-compose.full.yml` for calibre-web; the server, through `.env` | `UTC` |
 | `QUIRE_CONVERT_IMAGE` | both compose files, for the conversion worker | `ghcr.io/vitofico/quire-convert:latest` |
 
-### `QUIRE_SERVER_PORT`
+### `QUINIO_SERVER_PORT`
 
 - Read by: `docker-compose.yml`
 - Type: port number
 - Default: `8000`
-- Example: `QUIRE_SERVER_PORT=8080`
+- Example: `QUINIO_SERVER_PORT=8080`
 
 The port on your machine where `docker-compose.yml` publishes the server, so
 the app reaches it at `http://<your-machine>:8000` by default. Inside the
 container the server always listens on 8000; this changes only the outside
-number. It shares the `QUIRE_SERVER_` prefix, but the server knows it is not
+number. It shares the `QUINIO_SERVER_` prefix, but the server knows it is not
 one of its settings and does not warn about it. `docker-compose.full.yml`
 publishes no server port, because Caddy handles all traffic there.
 
 When to change it: when port 8000 is already taken on your machine.
 
-### `QUIRE_SITE_ADDRESS`
+### `QUINIO_SITE_ADDRESS`
 
 - Read by: `docker-compose.full.yml`, which passes it to the Caddy container
   for `server/caddy/Caddyfile`
 - Type: hostname
 - Default: `localhost`
-- Example: `QUIRE_SITE_ADDRESS=books.example.com`
+- Example: `QUINIO_SITE_ADDRESS=books.example.com`
 
 The name the full stack answers to. Caddy is the web server at the front of
 the full stack: it handles HTTPS and sends `/sync`, `/library`, `/ai`,
-`/health` and `/readyz` to quire-server and everything else to calibre-web.
+`/health` and `/readyz` to quinio-server and everything else to calibre-web.
 With the default, Caddy uses a certificate it signs itself, which phones
 reject until you install Caddy's root certificate on them. For a real
 certificate, set your public hostname and also remove the `tls internal` line
@@ -1321,7 +1322,7 @@ to the library folder.
 
 The clock zone for the containers that read it. In the server it changes one
 thing: the `server_time` that `GET /sync/v1/progress` returns is written at
-this offset (`server/quire_server/api/progress.py`). Everything else the
+this offset (`server/quinio_server/api/progress.py`). Everything else the
 server does is in UTC, including when the AI budgets reset.
 
 When to change it: for calibre-web's sake. The server works the same either
@@ -1338,7 +1339,7 @@ The image of the PDF conversion worker, used only with `--profile convert`
 (see [PDF conversion](#pdf-conversion)). Every build on `main` that changes
 the converter is published under its commit sha and `latest`.
 
-When to change it: to pin a release by digest, like `QUIRE_SERVER_IMAGE`.
+When to change it: to pin a release by digest, like `QUINIO_SERVER_IMAGE`.
 
 ## Advanced
 
@@ -1348,11 +1349,11 @@ proxy, request size limits, login modes, and deprecated switches.
 
 ### Logging
 
-#### `QUIRE_SERVER_LOG_LEVEL`
+#### `QUINIO_SERVER_LOG_LEVEL`
 
 - Type: `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`, in any case
 - Default: `INFO`
-- Example: `QUIRE_SERVER_LOG_LEVEL=DEBUG`
+- Example: `QUINIO_SERVER_LOG_LEVEL=DEBUG`
 
 How much the server logs. At `INFO` you see each generated card
 (`ai.generate`), retries, retrieval problems and the server's outgoing HTTP
@@ -1366,12 +1367,12 @@ When to change it: keep `INFO` while setting up; most of the evidence in
 
 ### Database
 
-#### `QUIRE_SERVER_DATABASE_URL`
+#### `QUINIO_SERVER_DATABASE_URL`
 
 - Type: SQLAlchemy database URL for the `asyncpg` driver, starting with
   `postgresql+asyncpg://`
 - Default: user and password `postgres` on `localhost:5432`, with the
-  database name the compose files use (in `server/quire_server/config.py`).
+  database name the compose files use (in `server/quinio_server/config.py`).
   Both compose files point it at their `postgres` service, with that
   service's `POSTGRES_USER` and `POSTGRES_DB` and your `POSTGRES_PASSWORD`
 - Example: `postgresql+asyncpg://` followed by `user:password@host:5432/database`
@@ -1387,24 +1388,24 @@ When to change it: only to move the data to a Postgres you run elsewhere.
 
 ### Calibre-web login check
 
-#### `QUIRE_SERVER_CWA_PROBE_PATH`
+#### `QUINIO_SERVER_CWA_PROBE_PATH`
 
 - Type: path starting with `/`
 - Default: `/opds`
-- Example: `QUIRE_SERVER_CWA_PROBE_PATH=/opds`
+- Example: `QUINIO_SERVER_CWA_PROBE_PATH=/opds`
 
 The calibre-web page the server requests to check a reader's username and
-password (see [`QUIRE_SERVER_CWA_BASE_URL`](#quire_server_cwa_base_url)). It
+password (see [`QUINIO_SERVER_CWA_BASE_URL`](#quinio_server_cwa_base_url)). It
 must answer 200 for good credentials and 401 for bad ones.
 
 When to change it: only if your calibre-web, or a proxy in front of it,
 serves the OPDS catalogue somewhere else.
 
-#### `QUIRE_SERVER_CWA_PROBE_TIMEOUT_S`
+#### `QUINIO_SERVER_CWA_PROBE_TIMEOUT_S`
 
 - Type: seconds, decimals allowed
 - Default: `3.0`
-- Example: `QUIRE_SERVER_CWA_PROBE_TIMEOUT_S=10`
+- Example: `QUINIO_SERVER_CWA_PROBE_TIMEOUT_S=10`
 
 How long that check may take. A slower answer makes the request fail with 503
 `upstream auth unavailable`.
@@ -1412,11 +1413,11 @@ How long that check may take. A slower answer makes the request fail with 503
 When to change it: raise it if calibre-web is slow to answer and the log
 shows `upstream auth unavailable` lines.
 
-#### `QUIRE_SERVER_AUTH_CACHE_POSITIVE_TTL_S` and `QUIRE_SERVER_AUTH_CACHE_NEGATIVE_TTL_S`
+#### `QUINIO_SERVER_AUTH_CACHE_POSITIVE_TTL_S` and `QUINIO_SERVER_AUTH_CACHE_NEGATIVE_TTL_S`
 
 - Type: whole seconds
 - Default: `60` and `10`
-- Example: `QUIRE_SERVER_AUTH_CACHE_POSITIVE_TTL_S=300`
+- Example: `QUINIO_SERVER_AUTH_CACHE_POSITIVE_TTL_S=300`
 
 How long the server remembers a successful and a failed check, so it does not
 ask calibre-web on every request. An old password, or an account removed in
@@ -1425,11 +1426,11 @@ calibre-web, keeps working against the server for up to the first value.
 When to change it: raise the first to spare a slow calibre-web; lower it if
 access must end sooner after you remove an account.
 
-#### `QUIRE_SERVER_AUTH_CACHE_MAX_ENTRIES`
+#### `QUINIO_SERVER_AUTH_CACHE_MAX_ENTRIES`
 
 - Type: whole number
 - Default: `1024`
-- Example: `QUIRE_SERVER_AUTH_CACHE_MAX_ENTRIES=4096`
+- Example: `QUINIO_SERVER_AUTH_CACHE_MAX_ENTRIES=4096`
 
 How many remembered checks the server keeps, one per username and password
 pair; the least recently used is dropped first.
@@ -1440,7 +1441,7 @@ When to change it: practically never on a household server.
 
 #### `FORWARDED_ALLOW_IPS`
 
-- Read by: uvicorn, the web server inside the Quire Server container
+- Read by: uvicorn, the web server inside the Quinio Server container
 - Type: comma-separated IP addresses or networks, or `*`
 - Default: `127.0.0.1,::1`; `docker-compose.full.yml` sets `*`
 - Example: `FORWARDED_ALLOW_IPS=10.1.0.0/16`
@@ -1452,11 +1453,11 @@ that the server does not trust, every reader shares the proxy's address, so
 one client can use up those attempts for everyone. Name only your proxy:
 anything on the list can claim to be any address and so dodge the limit.
 
-The full-stack compose sets `*` because quire-server publishes no port there
+The full-stack compose sets `*` because quinio-server publishes no port there
 and Caddy, which replaces any `X-Forwarded-For` a client sends, is the only
-way in. If you publish quire-server's port in that file, set Caddy's address
+way in. If you publish quinio-server's port in that file, set Caddy's address
 instead. With `docker-compose.yml` behind your own proxy, put the proxy's
-address in `.env`. On Kubernetes, set it on the quire-server container to the
+address in `.env`. On Kubernetes, set it on the quinio-server container to the
 network your ingress controller's pods use (for example the cluster's pod
 range), keep other workloads from reaching the server's port directly, and
 make sure the controller sees the real client address: behind a cloud load
@@ -1464,119 +1465,119 @@ balancer that usually means `externalTrafficPolicy: Local` or the PROXY
 protocol.
 
 When to change it: whenever a reverse proxy or ingress sits in front of
-Quire Server.
+Quinio Server.
 
 ### Request limits
 
-#### `QUIRE_SERVER_MAX_REQUEST_BYTES`
+#### `QUINIO_SERVER_MAX_REQUEST_BYTES`
 
 - Type: whole number of bytes
 - Default: `1048576` (1 MiB)
-- Example: `QUIRE_SERVER_MAX_REQUEST_BYTES=4194304`
+- Example: `QUINIO_SERVER_MAX_REQUEST_BYTES=4194304`
 
 The largest request body the server accepts; larger ones get 413. GET, HEAD,
 OPTIONS and DELETE requests are not checked. The PDF upload of
 [PDF conversion](#pdf-conversion) has its own limit,
-`QUIRE_SERVER_CONVERT_MAX_BYTES`.
+`QUINIO_SERVER_CONVERT_MAX_BYTES`.
 
 When to change it: if a library sync from the app fails with 413.
 
-#### `QUIRE_SERVER_LIBRARY_SYNC_MAX_ITEMS`
+#### `QUINIO_SERVER_LIBRARY_SYNC_MAX_ITEMS`
 
 - Type: whole number
 - Default: `500`
-- Example: `QUIRE_SERVER_LIBRARY_SYNC_MAX_ITEMS=1000`
+- Example: `QUINIO_SERVER_LIBRARY_SYNC_MAX_ITEMS=1000`
 
 The most books one `POST /library/v1/sync` call may carry. More gets 422
 `too_many_items`, with the limit in the answer.
 
 When to change it: if library sync fails with that error. A larger batch may
-also need `QUIRE_SERVER_MAX_REQUEST_BYTES` raised.
+also need `QUINIO_SERVER_MAX_REQUEST_BYTES` raised.
 
 ### Login modes
 
 Readers can sign in with their calibre-web login or, in `transition` and
-`native` mode, with a Quire account. `server/.env.example` starts new
+`native` mode, with a Quinio account. `server/.env.example` starts new
 installations in `transition` with self-service migration on. A server whose
 `.env` does not name a mode keeps the `calibreweb` default, so an upgrade
 alone changes nothing. `server/README.md` ("AI auth mode") explains the token
 format and key rotation.
 
-#### `QUIRE_SERVER_AUTH_BACKEND`
+#### `QUINIO_SERVER_AUTH_BACKEND`
 
 - Type: `calibreweb`, `native` or `transition`, in lower case
 - Default: `calibreweb` (`server/.env.example` sets `transition`)
-- Example: `QUIRE_SERVER_AUTH_BACKEND=transition`
+- Example: `QUINIO_SERVER_AUTH_BACKEND=transition`
 
 `calibreweb` checks logins through Calibre-Web. `native` checks account
-email and password on Quire and issues bearer sessions. A server operator
+email and password on Quinio and issues bearer sessions. A server operator
 can provision accounts using `scripts/create_native_account.py`.
 `transition` offers native sign-in while keeping Calibre Basic available
 for accounts whose reading scope has yet to be bound to a native account.
-`transition` does not start with `QUIRE_SERVER_AI_AUTH_MODE=token` or with
-`QUIRE_POLICY_URL` set.
+`transition` does not start with `QUINIO_SERVER_AI_AUTH_MODE=token` or with
+`QUINIO_POLICY_URL` set.
 See the [migration procedure](../server/README.md#moving-an-existing-calibre-reader-to-native-login).
 
-#### `QUIRE_SERVER_NATIVE_SESSION_TTL_S`
+#### `QUINIO_SERVER_NATIVE_SESSION_TTL_S`
 
 - Type: whole seconds
 - Default: `2592000` (30 days)
-- Example: `QUIRE_SERVER_NATIVE_SESSION_TTL_S=604800`
+- Example: `QUINIO_SERVER_NATIVE_SESSION_TTL_S=604800`
 
 How long a native login lasts in `native` or `transition` mode.
-A reader's browser stays signed in this long when they ask Quire Web to
+A reader's browser stays signed in this long when they ask Quinio Web to
 remember it. A browser that is not remembered, and any sign-in on the
 account page, lasts at most 12 hours and ends when the browser closes.
 
-#### `QUIRE_SERVER_SELF_MIGRATION_ENABLED`
+#### `QUINIO_SERVER_SELF_MIGRATION_ENABLED`
 
 - Type: `true` or `false`
 - Default: `false` (`server/.env.example` sets `true`)
-- Example: `QUIRE_SERVER_SELF_MIGRATION_ENABLED=true`
+- Example: `QUINIO_SERVER_SELF_MIGRATION_ENABLED=true`
 
 Only read in `transition` mode. When `true`, a reader who still syncs with
-their Calibre-Web login can create their own Quire account from the app. The
+their Calibre-Web login can create their own Quinio account from the app. The
 app sends that Calibre login once more, the server checks it with Calibre-Web,
 and the reader's existing library, progress and highlights move to the new
 account in one step. No operator command is needed. Anyone whose Calibre-Web
 login works can create an account this way, and an Android app still on a
-Calibre-Web login opens **Create your Quire account** once by itself. Set it
+Calibre-Web login opens **Create your Quinio account** once by itself. Set it
 `false` if you prefer to verify and migrate each reader yourself.
 
-#### `QUIRE_SERVER_CANONICAL_URL`
+#### `QUINIO_SERVER_CANONICAL_URL`
 
 - Type: `http(s)` URL without a query
 - Default: unset
-- Example: `QUIRE_SERVER_CANONICAL_URL=https://quire.example.org`
+- Example: `QUINIO_SERVER_CANONICAL_URL=https://quire.example.org`
 
 The one address apps should use for this server. Set it when the server is
 reachable under more than one address and you want readers on a single one,
-for example after giving Quire its own hostname. An Android app signed in to a
-Quire account at any other address checks on launch, confirms the same account
+for example after giving Quinio its own hostname. An Android app signed in to a
+Quinio account at any other address checks on launch, confirms the same account
 answers at this address, and moves itself there. Reading progress, highlights
 and notes stay with the reader and the catalog connection is untouched. The
 address must serve the sync, library, AI and account routes before you set it.
 Devices still on a Calibre-Web login are not moved.
 
-#### `QUIRE_SERVER_LEGACY_CLAIM_DAYS`
+#### `QUINIO_SERVER_LEGACY_CLAIM_DAYS`
 
 - Type: whole days, `0` to `365`
 - Default: `30`
-- Example: `QUIRE_SERVER_LEGACY_CLAIM_DAYS=7`
+- Example: `QUINIO_SERVER_LEGACY_CLAIM_DAYS=7`
 
 Only read when self-migration is enabled. For this many days after a reader
 migrates themselves, their other devices can exchange the old Calibre login
-for a Quire session without typing anything. During that window the Calibre
-password still opens the Quire account, and a claim needs Calibre-Web to be
+for a Quinio session without typing anything. During that window the Calibre
+password still opens the Quinio account, and a claim needs Calibre-Web to be
 reachable. `0` turns claims off, so other devices sign in with the new
 password or by scanning a pairing code. Accounts migrated by an operator
 command are never claimable.
 
-#### `QUIRE_SERVER_AI_AUTH_MODE`
+#### `QUINIO_SERVER_AI_AUTH_MODE`
 
 - Type: `basic` or `token`
 - Default: `basic`
-- Example: `QUIRE_SERVER_AI_AUTH_MODE=basic`
+- Example: `QUINIO_SERVER_AI_AUTH_MODE=basic`
 
 How `/ai/v1` requests prove who is asking. `basic` uses the same login as
 the rest of the server. `token` accepts signed bearer tokens instead: it is
@@ -1585,24 +1586,24 @@ settings below are valid.
 
 When to change it: don't.
 
-#### `QUIRE_SERVER_AI_TOKEN_SECRETS`
+#### `QUINIO_SERVER_AI_TOKEN_SECRETS`
 
 - Type: JSON object that maps a key id to a secret of at least 32 bytes
 - Default: unset
-- Example: `QUIRE_SERVER_AI_TOKEN_SECRETS='{"key-2026-09": "<32 or more random characters>"}'`
+- Example: `QUINIO_SERVER_AI_TOKEN_SECRETS='{"key-2026-09": "<32 or more random characters>"}'`
 
 The signing keys for `token` mode; listing several ids allows rotation. Only
-`token` mode uses it, but an empty line, `QUIRE_SERVER_AI_TOKEN_SECRETS=`,
+`token` mode uses it, but an empty line, `QUINIO_SERVER_AI_TOKEN_SECRETS=`,
 stops the server at boot in any mode, so comment it out instead.
 
 When to change it: only with `token` mode.
 
-#### `QUIRE_SERVER_AI_TOKEN_ISSUER` and `QUIRE_SERVER_AI_TOKEN_AUDIENCE`
+#### `QUINIO_SERVER_AI_TOKEN_ISSUER` and `QUINIO_SERVER_AI_TOKEN_AUDIENCE`
 
 - Type: text
 - Default: unset
-- Example: `QUIRE_SERVER_AI_TOKEN_ISSUER=https://issuer.example.com` and
-  `QUIRE_SERVER_AI_TOKEN_AUDIENCE=quire-server`
+- Example: `QUINIO_SERVER_AI_TOKEN_ISSUER=https://issuer.example.com` and
+  `QUINIO_SERVER_AI_TOKEN_AUDIENCE=quinio-server`
 
 The `iss` and `aud` values every token must carry in `token` mode, where both
 are required. Unused otherwise.
@@ -1614,30 +1615,30 @@ When to change it: only with `token` mode.
 These settings are optional. Set them in the server process environment. Docker
 Compose also reads them from its `.env` file.
 
-#### `QUIRE_IDENTITY_PUBLIC_URL`
+#### `QUINIO_IDENTITY_PUBLIC_URL`
 
 The fixed public origin for browser sign-in and the OIDC callback. Use an HTTPS
 origin without a route, query, or fragment. The default is unset.
 
-#### `QUIRE_IDENTITY_ALLOW_INSECURE_LOOPBACK`
+#### `QUINIO_IDENTITY_ALLOW_INSECURE_LOOPBACK`
 
 Set to `true` to allow HTTP on a loopback origin for local testing. Defaults to
 `false`.
 
-#### `QUIRE_IDENTITY_OIDC_ISSUER`
+#### `QUINIO_IDENTITY_OIDC_ISSUER`
 
 The OpenID Connect provider's issuer URL. Set it together with the client ID
 and public origin to enable OIDC. The default is unset.
 
-#### `QUIRE_IDENTITY_OIDC_CLIENT_ID`
+#### `QUINIO_IDENTITY_OIDC_CLIENT_ID`
 
 The client ID registered with the OIDC provider. The default is unset.
 
-#### `QUIRE_IDENTITY_OIDC_CLIENT_SECRET`
+#### `QUINIO_IDENTITY_OIDC_CLIENT_SECRET`
 
 The OIDC client secret, when required by the provider. The default is unset.
 
-#### `QUIRE_IDENTITY_SERVICE_TOKEN`
+#### `QUINIO_IDENTITY_SERVICE_TOKEN`
 
 The service-to-service token for identity operations. A configured token must
 be at least 32 characters. The default is unset.
@@ -1647,24 +1648,24 @@ be at least 32 characters. The default is unset.
 These optional settings enable a separate service to apply AI allowances. Set
 them together in the server process environment or Compose `.env`.
 
-#### `QUIRE_POLICY_URL`
+#### `QUINIO_POLICY_URL`
 
 The fixed HTTP or HTTPS origin of the policy service. The default is unset.
 
-#### `QUIRE_POLICY_TOKEN`
+#### `QUINIO_POLICY_TOKEN`
 
 The service-to-service token for the policy API. A configured token must be at
 least 32 characters. The default is unset.
 
 ### Rollback and deprecated switches
 
-#### `QUIRE_SERVER_AI_PROMPT_VERSION`
+#### `QUINIO_SERVER_AI_PROMPT_VERSION`
 
 - Type: text
 - Default: `1`, which means "the built-in version": currently `8`, the
-  `PROMPT_VERSION` constant in `server/quire_server/core/ai/prompts.py`. An
+  `PROMPT_VERSION` constant in `server/quinio_server/core/ai/prompts.py`. An
   empty value means the same.
-- Example: `QUIRE_SERVER_AI_PROMPT_VERSION=7`
+- Example: `QUINIO_SERVER_AI_PROMPT_VERSION=7`
 
 The label cards are stored and looked up under. The prompt the server sends
 does not change with it. Setting an older label makes the server serve the
@@ -1675,11 +1676,11 @@ older label. `GET /ai/v1/config` shows the label in use as `prompt_version`.
 When to change it: only as an emergency rollback when a new prompt
 misbehaves, and remove it afterwards.
 
-#### `QUIRE_SERVER_AI_METADATA_SERVER_LOOKUP_ENABLED`
+#### `QUINIO_SERVER_AI_METADATA_SERVER_LOOKUP_ENABLED`
 
 - Type: `true` or `false`
 - Default: `false`
-- Example: `QUIRE_SERVER_AI_METADATA_SERVER_LOOKUP_ENABLED=false`
+- Example: `QUINIO_SERVER_AI_METADATA_SERVER_LOOKUP_ENABLED=false`
 
 Deprecated. When an insight request arrives without the book's details,
 `true` makes the server fill them in from that reader's synced library
@@ -1689,30 +1690,30 @@ details. The server logs a deprecation warning at boot when this is `true`;
 
 When to change it: don't.
 
-### Quire Web
+### Quinio Web
 
-#### `QUIRE_SERVER_WEB_ENABLED`
+#### `QUINIO_SERVER_WEB_ENABLED`
 
 Defaults to `true`. Set to `false` to stop serving the browser shell and its
 assets at `/quire/`. Already installed offline clients can retain their public
 shell in browser storage.
 
-#### `QUIRE_SERVER_WEB_AT_ROOT`
+#### `QUINIO_SERVER_WEB_AT_ROOT`
 
-Defaults to `false`. Set to `true` on a hostname that serves only Quire, so
+Defaults to `false`. Set to `true` on a hostname that serves only Quinio, so
 readers open `https://quire.example.org/` and not `/quire/`. Old `/quire/`
 links and installed apps are redirected and offline books stay, because the
-browser keeps them per hostname. Route `/` to Quire as an exact path. Leave it
-`false` when Quire shares a hostname with Calibre-Web, where `/` is Calibre's.
+browser keeps them per hostname. Route `/` to Quinio as an exact path. Leave it
+`false` when Quinio shares a hostname with Calibre-Web, where `/` is Calibre's.
 
-#### `QUIRE_SERVER_WEB_NATIVE_AUTH_ENABLED`
+#### `QUINIO_SERVER_WEB_NATIVE_AUTH_ENABLED`
 
 Defaults to `false`. Set to `true` with native authentication and
-`QUIRE_IDENTITY_PUBLIC_URL` on a dedicated Quire HTTPS origin. Keep
+`QUINIO_IDENTITY_PUBLIC_URL` on a dedicated Quinio HTTPS origin. Keep
 calibre-web and other applications on separate origins. See the
 [isolated origin reference](../server/README.md#native-browser-authentication-on-an-isolated-origin).
 
-#### `QUIRE_SERVER_WEB_CATALOG_URL`
+#### `QUINIO_SERVER_WEB_CATALOG_URL`
 
 Public browser OPDS feed URL. Use a same-origin path such as `/opds` or an
 absolute HTTPS URL for a catalogue that allows cross-origin browser requests.
@@ -1720,16 +1721,16 @@ The full-stack Compose defaults to `/opds`. Leave unset in the minimal stack
 to let readers configure their own catalogue. Credentials belong in the
 browser's catalogue settings.
 
-A Quire account can also hold this catalogue as a saved catalogue with its
-login (the Android app saves it so). Quire Web then shows it once and browses
+A Quinio account can also hold this catalogue as a saved catalogue with its
+login (the Android app saves it so). Quinio Web then shows it once and browses
 it with that login. To recognise it, the server compares the saved address
 with this setting; a path such as `/opds` is resolved against
-`QUIRE_SERVER_CANONICAL_URL`, else `QUIRE_IDENTITY_PUBLIC_URL`, else the
+`QUINIO_SERVER_CANONICAL_URL`, else `QUINIO_IDENTITY_PUBLIC_URL`, else the
 address each request arrived at. Behind a reverse proxy whose forwarded
 headers the server does not trust, that last one is plain `http`, so set one
 of the first two.
 
-#### `QUIRE_SERVER_WEB_GUEST_READING`
+#### `QUINIO_SERVER_WEB_GUEST_READING`
 
 Defaults to `true`. When the server offers sign-in, signed-out visitors first
 see a welcome page with the sign-in form. With `true` that page also offers
@@ -1740,13 +1741,13 @@ sign-in always open the local reader.
 
 ### Build and tooling
 
-#### `QUIRE_SERVER_IMAGE`
+#### `QUINIO_SERVER_IMAGE`
 
 Image reference used by both reference Compose deployments. Defaults to
 `ghcr.io/vitofico/quire-server:latest`. Set an image digest to pin a deployment
 or point to a previously verified build for rollback.
 
-#### `QUIRE_SERVER_VERSION`
+#### `QUINIO_SERVER_VERSION`
 
 - Type: text
 - Default: `dev`; published images set it to the commit they were built from
@@ -1754,7 +1755,7 @@ or point to a previously verified build for rollback.
   40-character commit id for a published image
 
 The build identity that `GET /health` reports as `version`. `server/Dockerfile`
-sets it from the `QUIRE_VERSION` build argument, which the image job in
+sets it from the `QUINIO_VERSION` build argument, which the image job in
 `.github/workflows/server-ci.yaml` fills with the commit id. A line in `.env`
 would override the image's value and make `/health` report the wrong build.
 
@@ -1784,7 +1785,7 @@ Here Ollama runs directly on the machine that runs Docker, while the server
 runs in a container. From inside a container, `localhost` is the container
 itself, so `http://localhost:11434` reaches nothing. Docker offers the name
 `host.docker.internal` for the machine instead. Both compose files already
-map it with these lines under `quire-server`, so there is nothing to add; if
+map it with these lines under `quinio-server`, so there is nothing to add; if
 you wrote your own compose file, add them:
 
 ```yaml
@@ -1793,12 +1794,12 @@ extra_hosts:
 ```
 
 ```dotenv
-QUIRE_SERVER_AI_BASE_URL=http://host.docker.internal:11434/v1
+QUINIO_SERVER_AI_BASE_URL=http://host.docker.internal:11434/v1
 # Any model that `ollama list` shows on that machine.
-QUIRE_SERVER_AI_MODEL=llama3.2:1b
+QUINIO_SERVER_AI_MODEL=llama3.2:1b
 ```
 
-Leave `QUIRE_SERVER_AI_API_KEY` out: a local Ollama needs no key.
+Leave `QUINIO_SERVER_AI_API_KEY` out: a local Ollama needs no key.
 
 On Linux, Ollama listens only on `127.0.0.1` by default, which a container
 cannot reach. Make it listen on every interface by setting
@@ -1815,7 +1816,7 @@ To test the connection from inside the container, with the address you
 configured:
 
 ```sh
-docker compose exec quire-server python -c "import os, urllib.request; print(urllib.request.urlopen(os.environ['QUIRE_SERVER_AI_BASE_URL'] + '/models', timeout=10).status)"
+docker compose exec quire-server python -c "import os, urllib.request; print(urllib.request.urlopen(os.environ['QUINIO_SERVER_AI_BASE_URL'] + '/models', timeout=10).status)"
 ```
 
 `200` means the server can reach Ollama. `HTTP Error 404` means it reached
@@ -1825,19 +1826,19 @@ listens, or at the firewall; the app would show `provider_unreachable`.
 
 ### CPU-only local models
 
-A model running on a CPU without a GPU works, but slowly. Quire's prompt is
+A model running on a CPU without a GPU works, but slowly. Quinio's prompt is
 a few thousand characters (the book's details, retrieved text and
 instructions), and on a CPU reading that prompt is most of the time. A quick
 answer in `ollama run` proves little, because that prompt is a few words.
 
 ```dotenv
-QUIRE_SERVER_AI_BASE_URL=http://host.docker.internal:11434/v1
-QUIRE_SERVER_AI_MODEL=llama3.2:1b
+QUINIO_SERVER_AI_BASE_URL=http://host.docker.internal:11434/v1
+QUINIO_SERVER_AI_MODEL=llama3.2:1b
 # 285 s per call: the app then waits 2 x 285 + 30 = 600 s, its maximum.
-QUIRE_SERVER_AI_TIMEOUT_S=285
-QUIRE_SERVER_AI_PROFILE_TIMEOUT_S=285
+QUINIO_SERVER_AI_TIMEOUT_S=285
+QUINIO_SERVER_AI_PROFILE_TIMEOUT_S=285
 # One card at a time, so two books do not share the CPU and both time out.
-QUIRE_SERVER_AI_MAX_CONCURRENCY=1
+QUINIO_SERVER_AI_MAX_CONCURRENCY=1
 ```
 
 If cards still time out, work down this list:
@@ -1848,12 +1849,12 @@ If cards still time out, work down this list:
 2. Turn retrieval off to shrink the prompt:
 
    ```dotenv
-   QUIRE_SERVER_AI_SOURCES=
+   QUINIO_SERVER_AI_SOURCES=
    ```
 
    If cards now arrive, the model cannot read the extra context in time.
    Without Wikipedia and Open Library, though, a small model makes things up
-   more often. `QUIRE_SERVER_AI_SOURCES=openlibrary` keeps one source.
+   more often. `QUINIO_SERVER_AI_SOURCES=openlibrary` keeps one source.
 3. Ollama unloads a model after five idle minutes by default, so the first
    card after a pause also pays the loading time. `OLLAMA_KEEP_ALIVE=30m` in
    Ollama's environment keeps it loaded longer.
@@ -1871,15 +1872,15 @@ on your hardware and a card comes back in seconds. The trade-off is privacy:
 the prompt, with the book's details and retrieved text, leaves your machine.
 
 ```dotenv
-QUIRE_SERVER_AI_BASE_URL=https://ollama.com/v1
-QUIRE_SERVER_AI_MODEL=gpt-oss:120b-cloud
-QUIRE_SERVER_AI_API_KEY=your-ollama-api-key
+QUINIO_SERVER_AI_BASE_URL=https://ollama.com/v1
+QUINIO_SERVER_AI_MODEL=gpt-oss:120b-cloud
+QUINIO_SERVER_AI_API_KEY=your-ollama-api-key
 ```
 
 Create the key in your ollama.com account. Hosted usage counts against your
 Ollama plan, free tier included, so keep
-[`QUIRE_SERVER_AI_DAILY_BUDGET`](#quire_server_ai_daily_budget) and
-[`QUIRE_SERVER_AI_RATE_PER_MIN`](#quire_server_ai_rate_per_min) at values you
+[`QUINIO_SERVER_AI_DAILY_BUDGET`](#quinio_server_ai_daily_budget) and
+[`QUINIO_SERVER_AI_RATE_PER_MIN`](#quinio_server_ai_rate_per_min) at values you
 are comfortable with.
 
 ### Any OpenAI-compatible provider
@@ -1890,9 +1891,9 @@ from its documentation: the base URL (usually ending in `/v1`), a model
 name, and an API key if it requires one.
 
 ```dotenv
-QUIRE_SERVER_AI_BASE_URL=https://api.openai.com/v1
-QUIRE_SERVER_AI_MODEL=the-model-name-your-provider-lists
-QUIRE_SERVER_AI_API_KEY=your-provider-api-key
+QUINIO_SERVER_AI_BASE_URL=https://api.openai.com/v1
+QUINIO_SERVER_AI_MODEL=the-model-name-your-provider-lists
+QUINIO_SERVER_AI_API_KEY=your-provider-api-key
 ```
 
 For a model server on your own machine, use
@@ -1901,13 +1902,13 @@ For a model server on your own machine, use
 does not support the structured-output mode the server asks for first still
 works: the server falls back to plain JSON on its own (see
 [What has no setting](#what-has-no-setting)). On a metered provider, lower
-[`QUIRE_SERVER_AI_DAILY_BUDGET`](#quire_server_ai_daily_budget) to cap what
+[`QUINIO_SERVER_AI_DAILY_BUDGET`](#quinio_server_ai_daily_budget) to cap what
 each reader can spend.
 
 ## Did my change take effect?
 
 Five checks, from quickest to most detailed. With
-[`QUIRE_SERVER_ADMIN_USERS`](#quire_server_admin_users) set, the
+[`QUINIO_SERVER_ADMIN_USERS`](#quinio_server_admin_users) set, the
 [status page](#status-page) shows checks 2 to 4 on one page. The examples use
 `docker-compose.yml` on port 8000. With the full stack, add
 `-f docker-compose.full.yml` to the compose commands and use
@@ -1917,7 +1918,7 @@ for the self-signed default).
 **1. Did the container get the value?** Print it from inside the container:
 
 ```sh
-docker compose exec quire-server printenv QUIRE_SERVER_AI_TIMEOUT_S
+docker compose exec quire-server printenv QUINIO_SERVER_AI_TIMEOUT_S
 ```
 
 Nothing printed means the container does not have it: check the name in
@@ -1936,8 +1937,8 @@ curl -s http://localhost:8000/health
   "version": "dev",
   "modes": ["progress", "ai"],
   "warnings": [
-    "Unknown setting QUIRE_SERVER_AI_TIMEOUT is ignored; check the spelling against docs/configuration.md",
-    "AI is enabled but QUIRE_SERVER_AI_MODEL is not set; the app will report AI as unconfigured. Set it or set QUIRE_SERVER_AI_ENABLED=false"
+    "Unknown setting QUINIO_SERVER_AI_TIMEOUT is ignored; check the spelling against docs/configuration.md",
+    "AI is enabled but QUINIO_SERVER_AI_MODEL is not set; the app will report AI as unconfigured. Set it or set QUINIO_SERVER_AI_ENABLED=false"
   ]
 }
 ```
@@ -1945,10 +1946,10 @@ curl -s http://localhost:8000/health
 - `modes` lists the parts that are on: `progress`, `ai`, or both.
 - `warnings` is empty when the configuration is clean. The server warns
   about five things (`config_warnings` and `unknown_env_vars` in
-  `server/quire_server/config.py`): a `QUIRE_SERVER_*` name it does not know
-  (except the variables Kubernetes adds for a Service named `quire-server`,
+  `server/quinio_server/config.py`): a `QUINIO_SERVER_*` name it does not know
+  (except the variables Kubernetes adds for a Service named `quinio-server`,
   such as `…_SERVICE_HOST` and `…_PORT_80_TCP`), AI enabled without a base URL or model, a base URL that does not end in
-  `/v1`, a retrieval source name in `QUIRE_SERVER_AI_SOURCES` it does not
+  `/v1`, a retrieval source name in `QUINIO_SERVER_AI_SOURCES` it does not
   recognise, and both modes off. The warnings name variables and never show
   values, because `/health` is public.
 - `version` is the build you run; see
@@ -1982,7 +1983,7 @@ curl -s -u your-calibre-username http://localhost:8000/ai/v1/config
 ```
 
 `configured` is `true` when AI is on and both base URL and model are set.
-`base_url_host` is only the host part of `QUIRE_SERVER_AI_BASE_URL`.
+`base_url_host` is only the host part of `QUINIO_SERVER_AI_BASE_URL`.
 `sources_enabled` lists the retrieval sources in use, without names the
 server does not recognise. The two timeouts are rounded up, and they are what
 the app sizes its waits from.
@@ -2020,7 +2021,7 @@ with an `error_class`.
 ### The log line
 
 ```text
-WARNING:quire_server.core.ai.service:event=ai.generate.error tenant_id=local subject=alice model=llama3.2:1b prompt_version=8 latency_ms=120011 error_class=ProviderTimeout prompt_chars=3412 hint=Raise QUIRE_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model.
+WARNING:quinio_server.core.ai.service:event=ai.generate.error tenant_id=local subject=alice model=llama3.2:1b prompt_version=8 latency_ms=120011 error_class=ProviderTimeout prompt_chars=3412 hint=Raise QUINIO_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model.
 ```
 
 - `subject`: the reader, by calibre-web username. `tenant_id` is always
@@ -2033,7 +2034,7 @@ WARNING:quire_server.core.ai.service:event=ai.generate.error tenant_id=local sub
 
 | `error_class` | HTTP answer | What happened |
 | --- | --- | --- |
-| `ProviderTimeout` | 504 `provider_timeout` | Connected, but the model did not answer within `QUIRE_SERVER_AI_TIMEOUT_S`. |
+| `ProviderTimeout` | 504 `provider_timeout` | Connected, but the model did not answer within `QUINIO_SERVER_AI_TIMEOUT_S`. |
 | `ProviderUnreachable` | 502 `provider_unreachable` | No connection within 10 seconds, connection refused, unknown host name, or the provider answered with a server error (HTTP 5xx). |
 | `ProviderRejected` | 502 `provider_rejected` | The provider refused the request; `provider_status` says why. |
 | `ProviderParseError` | 502 `provider_invalid_output` | The model answered, twice, but not in the card's structure; or something other than the provider answered, such as a web page from a proxy. |
@@ -2042,36 +2043,36 @@ WARNING:quire_server.core.ai.service:event=ai.generate.error tenant_id=local sub
 What to do about each:
 
 - `ProviderTimeout`: see [CPU-only local models](#cpu-only-local-models).
-- `ProviderUnreachable`: check `QUIRE_SERVER_AI_BASE_URL` and test the
+- `ProviderUnreachable`: check `QUINIO_SERVER_AI_BASE_URL` and test the
   connection from inside the container (see
   [Ollama on the same machine](#ollama-on-the-same-machine)). Images built
   before 21 September 2026 reported a failed connection as
   `ProviderTimeout` with `latency_ms` near 10000; update the image.
 - `ProviderRejected`: `provider_status` 401 or 403 means check
-  `QUIRE_SERVER_AI_API_KEY`; 404 means check `QUIRE_SERVER_AI_MODEL`
+  `QUINIO_SERVER_AI_API_KEY`; 404 means check `QUINIO_SERVER_AI_MODEL`
   (`ollama pull <model>` for a local Ollama). For anything else, look at the
   provider's own logs.
 - `ProviderParseError`: try a larger model, and check that
-  `QUIRE_SERVER_AI_BASE_URL` points at the provider and not at a web page.
+  `QUINIO_SERVER_AI_BASE_URL` points at the provider and not at a web page.
 - Anything else: open an issue with the traceback.
 
 The Reader Profile logs its failures as
 `profile.refresh.error tenant=... subject=... latency_ms=... err=<class>`
 with the same classes, plus `TimeoutError` when the server's outer safety
-limit (twice `QUIRE_SERVER_AI_PROFILE_TIMEOUT_S` plus a second) runs out; that
+limit (twice `QUINIO_SERVER_AI_PROFILE_TIMEOUT_S` plus a second) runs out; that
 one is answered as `provider_timeout` too.
 
 ### The HTTP answer
 
 The app shows `message` and keeps `hint` for whoever runs the server
-(`server/quire_server/core/ai/provider_errors.py`):
+(`server/quinio_server/core/ai/provider_errors.py`):
 
 ```json
 {
   "detail": {
     "code": "provider_unreachable",
     "message": "The server could not reach the AI provider.",
-    "hint": "Check QUIRE_SERVER_AI_BASE_URL and that the provider is running and reachable from the quire-server container.",
+    "hint": "Check QUINIO_SERVER_AI_BASE_URL and that the provider is running and reachable from the quinio-server container.",
     "provider_status": null
   }
 }
@@ -2100,18 +2101,46 @@ with no hint, which no current failure produces.
   an error, or ran out of time. The card is generated without it.
 - `upstream auth unavailable: ...` or `CWA returned 302 on auth probe`: the
   login check against calibre-web failed; see
-  [`QUIRE_SERVER_CWA_BASE_URL`](#quire_server_cwa_base_url).
+  [`QUINIO_SERVER_CWA_BASE_URL`](#quinio_server_cwa_base_url).
 
 ### Other answers from the AI endpoints
 
 | Answer | Meaning |
 | --- | --- |
-| 404 on every `/ai/v1` address | AI is off: `QUIRE_SERVER_AI_ENABLED=false`. |
-| 503 `ai_disabled` | AI is on, but `QUIRE_SERVER_AI_BASE_URL` or `QUIRE_SERVER_AI_MODEL` is missing. `/health` warns about it. |
+| 404 on every `/ai/v1` address | AI is off: `QUINIO_SERVER_AI_ENABLED=false`. |
+| 503 `ai_disabled` | AI is on, but `QUINIO_SERVER_AI_BASE_URL` or `QUINIO_SERVER_AI_MODEL` is missing. `/health` warns about it. |
 | 409 `ai_not_opted_in` | This reader has not turned AI on in the app. |
 | 429 with `used`, `limit` and `resets_at` | One of the daily budgets ran out; it resets at midnight UTC. |
 | 400 `metadata_required` | The request carried no book details; current apps always send them. |
 | 503 `upstream auth unavailable` | The login check against calibre-web failed. |
+
+## Upgrading a server set up as Quire
+
+Quinio Server accepts the settings, URLs and commands documented below from
+Quire Server installations. You can adopt the new names when you next edit
+your configuration.
+
+| What | Old name, still accepted | New name |
+| --- | --- | --- |
+| Settings | `QUIRE_SERVER_...`, `QUIRE_IDENTITY_...`, `QUIRE_POLICY_...` | the same name starting with `QUINIO_` |
+| Caddy address in `docker-compose.full.yml` | `QUIRE_SITE_ADDRESS` | `QUINIO_SITE_ADDRESS` |
+| Status page | `/quire-admin` | `/quinio-admin` |
+| Start command, if you wrote your own | `uvicorn quire_server.main:app` | `uvicorn quinio_server.main:app` |
+
+What to expect:
+
+- **Settings.** When a setting is given under both names, the new name
+  wins. Each old name the server finds is listed as a warning in the start
+  log, in `GET /health` and on the status page, so you can see what is left
+  to rename.
+- **Status page.** Both paths show the same page. If a reverse proxy in
+  front of the server forwards only `/quire-admin`, keep using that path
+  until you add `/quinio-admin` to the proxy.
+- **Image.** Pull `ghcr.io/vitofico/quire-server` for Quinio Server builds.
+  Both Compose files use this public package by default.
+- **Compose.** The service is `quire-server` in both Compose files. Keep
+  using your existing Compose project and volumes for the database, catalog
+  credentials and conversion jobs.
 
 ## Which releases change the server
 
@@ -2153,7 +2182,7 @@ There is no server changelog today, and the server does not tell you when a
 newer image exists.
 
 
-### `QUIRE_SERVER_AI_PROVIDERS`
+### `QUINIO_SERVER_AI_PROVIDERS`
 
 Optional JSON array of additional provider connections. Keep the existing
 `AI_BASE_URL`, `AI_MODEL` and `AI_API_KEY` as the server default. Each additional

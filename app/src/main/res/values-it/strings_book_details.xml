@@ -26,8 +26,8 @@
     <string name="details_cover">"Copertina"</string>
     <string name="details_cover_keep">"Mantieni la copertina del libro"</string>
     <string name="details_cover_find">"Cerca una copertina"</string>
-    <string name="details_cover_find_hint">"Da Open Library se ne ha una, altrimenti la disegna Quire."</string>
-    <string name="details_cover_draw">"Copertina disegnata da Quire"</string>
+    <string name="details_cover_find_hint">"Da Open Library se ne ha una, altrimenti la disegna Quinio."</string>
+    <string name="details_cover_draw">"Copertina disegnata da Quinio"</string>
     <string name="details_cover_paint">"Una copertina dipinta"</string>
     <string name="details_cover_paint_hint">"Per dipingerla ci vuole un po’: finché non arriva si vede la copertina disegnata."</string>
     <string name="details_apply">"Applica"</string>

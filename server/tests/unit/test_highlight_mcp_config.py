@@ -8,7 +8,7 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from quire_server.config import Settings, get_settings
+from quinio_server.config import Settings, get_settings
 
 
 @pytest.mark.parametrize(
@@ -32,8 +32,8 @@ def test_mcp_public_url_rejects_invalid_origins(value):
 
 
 def test_mcp_public_url_normalizes_without_identity_side_effects():
-    settings = Settings(mcp_public_url="https://Quire.Example:8443/", _env_file=None)
-    assert settings.mcp_public_url == "https://quire.example:8443"
+    settings = Settings(mcp_public_url="https://Quinio.Example:8443/", _env_file=None)
+    assert settings.mcp_public_url == "https://quinio.example:8443"
     assert Settings(mcp_public_url="https://EXAMPLE.com:443/", _env_file=None).mcp_public_url == (
         "https://example.com"
     )
@@ -44,11 +44,11 @@ def test_mcp_public_url_normalizes_without_identity_side_effects():
     "progress,ai", [(True, True), (True, False), (False, True), (False, False)]
 )
 async def test_mode_gate_and_shutdown_hooks(monkeypatch, progress, ai):
-    monkeypatch.setenv("QUIRE_SERVER_PROGRESS_ENABLED", str(progress))
-    monkeypatch.setenv("QUIRE_SERVER_AI_ENABLED", str(ai))
-    monkeypatch.setenv("QUIRE_SERVER_AUTH_BACKEND", "calibreweb")
+    monkeypatch.setenv("QUINIO_SERVER_PROGRESS_ENABLED", str(progress))
+    monkeypatch.setenv("QUINIO_SERVER_AI_ENABLED", str(ai))
+    monkeypatch.setenv("QUINIO_SERVER_AUTH_BACKEND", "calibreweb")
     get_settings.cache_clear()
-    from quire_server.main import create_app
+    from quinio_server.main import create_app
 
     app = create_app()
     async with app.router.lifespan_context(app):
@@ -66,11 +66,11 @@ async def test_remote_origin_and_no_sdk_tracing(monkeypatch):
     from fastapi import FastAPI
     from mcp.server import _otel
 
-    from quire_server.core.auth_backend import AuthUser
-    from quire_server.mcp import mount_highlight_mcp
+    from quinio_server.core.auth_backend import AuthUser
+    from quinio_server.mcp import mount_highlight_mcp
 
     def forbidden_span(*args, **kwargs):
-        raise AssertionError("Quire must not create telemetry spans")
+        raise AssertionError("Quinio must not create telemetry spans")
 
     monkeypatch.setattr(_otel, "otel_span", forbidden_span)
 
@@ -80,10 +80,12 @@ async def test_remote_origin_and_no_sdk_tracing(monkeypatch):
 
     app = FastAPI()
     app.state.auth_backend = Auth()
-    mount_highlight_mcp(app, Settings(mcp_public_url="https://quire.example", _env_file=None), None)
+    mount_highlight_mcp(
+        app, Settings(mcp_public_url="https://quinio.example", _env_file=None), None
+    )
     async with app.router.lifespan_context(app):
         async with httpx.AsyncClient(
-            transport=httpx.ASGITransport(app), base_url="https://quire.example"
+            transport=httpx.ASGITransport(app), base_url="https://quinio.example"
         ) as client:
             message = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
             response = await client.post(
@@ -92,7 +94,7 @@ async def test_remote_origin_and_no_sdk_tracing(monkeypatch):
                 headers={
                     "Authorization": "Basic test",
                     "Accept": "application/json",
-                    "Origin": "https://quire.example",
+                    "Origin": "https://quinio.example",
                 },
             )
             assert response.status_code == 200
@@ -108,16 +110,16 @@ def test_disabled_mode_does_not_import_sdk():
 import builtins
 original = builtins.__import__
 def guarded(name, *args, **kwargs):
-    if name == "mcp" or name.startswith("mcp.") or name == "quire_server.mcp":
+    if name == "mcp" or name.startswith("mcp.") or name == "quinio_server.mcp":
         raise AssertionError("MCP imported with progress disabled")
     return original(name, *args, **kwargs)
 builtins.__import__ = guarded
-from quire_server.main import create_app
+from quinio_server.main import create_app
 create_app()
 """
     env = os.environ | {
-        "QUIRE_SERVER_PROGRESS_ENABLED": "false",
-        "QUIRE_SERVER_AI_ENABLED": "false",
+        "QUINIO_SERVER_PROGRESS_ENABLED": "false",
+        "QUINIO_SERVER_AI_ENABLED": "false",
     }
     result = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr

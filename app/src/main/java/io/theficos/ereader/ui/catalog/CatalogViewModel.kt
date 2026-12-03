@@ -57,7 +57,7 @@ class CatalogViewModel(
     private val catalogInsightStash: CatalogInsightStash? = null,
     private val insightSyncRepository: InsightSyncRepository? = null,
     private val subjectProvider: () -> String? = { null },
-    /** Fetch the Quire account's catalog list, so a catalog added on another device shows up here. */
+    /** Fetch the Quinio account's catalog list, so a catalog added on another device shows up here. */
     private val pullCatalogs: suspend () -> Unit = {},
     /** Found and tidied details by library book id; only their covers show here. */
     private val shownDetails: Flow<Map<Long, BookDetails>> = flowOf(emptyMap()),
@@ -276,7 +276,7 @@ class CatalogViewModel(
 
     fun download(pub: OpdsPublication, context: Context) {
         val current = _state.value as? CatalogUiState.Loaded ?: return
-        // Without a Quire login (issue #101) there is no quire-server: enqueueing a
+        // Without a Quinio login (issue #101) there is no quinio-server: enqueueing a
         // sync or a mirror push would just log a failure per book. The clients
         // would refuse anyway; this keeps the work from being scheduled at all.
         val account = credentialStore.getAccount()

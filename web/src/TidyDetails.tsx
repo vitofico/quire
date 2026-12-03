@@ -217,9 +217,9 @@ function Preview({ book, proposal, loadCover, coverChoice, painting, t, done }: 
     }
   }
   const options: [CoverChoice, string, string?][] = [
-    own ? ['keep', 'Keep this book’s cover'] : ['keep', 'Find a cover', 'From Open Library when it has one, else drawn by Quire.'],
-    ...(own ? [['find', 'Find a cover', 'From Open Library when it has one, else drawn by Quire.'] as [CoverChoice, string, string]] : []),
-    ['draw', 'Quire’s drawn cover'],
+    own ? ['keep', 'Keep this book’s cover'] : ['keep', 'Find a cover', 'From Open Library when it has one, else drawn by Quinio.'],
+    ...(own ? [['find', 'Find a cover', 'From Open Library when it has one, else drawn by Quinio.'] as [CoverChoice, string, string]] : []),
+    ['draw', 'Quinio’s drawn cover'],
     ...(painting ? [['paint', 'A painted cover', 'Painting takes a while: the drawn cover shows until the painting arrives.'] as [CoverChoice, string, string]] : []),
   ]
   const long = changes.includes('description') &&

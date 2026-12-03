@@ -5,7 +5,7 @@ import type { Translate } from './Settings'
 
 type ApiRequest = (path: string, init?: RequestInit) => Promise<Response>
 
-/** The catalogs kept in the Quire account, in the order every device shows them: move or remove one. */
+/** The catalogs kept in the Quinio account, in the order every device shows them: move or remove one. */
 export function SavedCatalogs({ saved, request, onChange, onRemoved, t }: {
   saved: SavedCatalog[]
   request: ApiRequest
@@ -35,7 +35,7 @@ export function SavedCatalogs({ saved, request, onChange, onRemoved, t }: {
   return (
     <>
       <p className="hint">
-        {t('Catalogs you add here or in the Quire app on Android are kept in your Quire account and appear on all your devices.')}
+        {t('Catalogs you add here or in the Quinio app on Android are kept in your Quinio account and appear on all your devices.')}
       </p>
       {shown.length ? (
         <ul className="catalog-rows">

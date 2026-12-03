@@ -272,7 +272,7 @@ function Workspace({
     [catalogDraft, setCatalogDraft] = useState('')
   const catalogUrl =
     active.catalogUrl || catalogOverride || bootstrap?.catalogUrl || ''
-  // Catalogs saved to the Quire account. The browser cannot reach them
+  // Catalogs saved to the Quinio account. The browser cannot reach them
   // itself, so it browses them only when the server fetches for it.
   const savedListed =
     active.mode === 'connected' &&
@@ -470,7 +470,7 @@ function Workspace({
       ? book.title
       : t(section)
   useEffect(() => {
-    document.title = 'Quire · ' + pageTitle
+    document.title = 'Quinio · ' + pageTitle
   }, [pageTitle])
   useEffect(() => {
     const previous = previousRoute.current
@@ -691,7 +691,7 @@ function Workspace({
       <Icon name="cloud" />
       <span>
         <strong>
-          {active.identity?.id} · {active.identity?.backend === 'native' ? 'Quire' : 'Calibre-Web'}
+          {active.identity?.id} · {active.identity?.backend === 'native' ? 'Quinio' : 'Calibre-Web'}
         </strong>
         <small>
           {active.offline
@@ -728,9 +728,9 @@ function Workspace({
     <header className="rail">
       <a className="brand" href="#/library">
         <Mark />
-        <span>Quire</span>
+        <span>Quinio</span>
       </a>
-      <nav aria-label="Quire">
+      <nav aria-label="Quinio">
         {sections.map((name) => (
           <a
             key={name}
@@ -1034,10 +1034,10 @@ function Workspace({
     const savedHint =
       savedListed &&
       (!saved.length ? (
-        <p className="hint">{t('Catalogs you add here or in the Quire app on Android are kept in your Quire account and appear on all your devices.')}</p>
+        <p className="hint">{t('Catalogs you add here or in the Quinio app on Android are kept in your Quinio account and appear on all your devices.')}</p>
       ) : !savedBrowsable ? (
         <p className="hint">
-          {t('Your saved catalogs open in the Quire app on Android. This server does not open them in the browser.')}
+          {t('Your saved catalogs open in the Quinio app on Android. This server does not open them in the browser.')}
         </p>
       ) : null)
     const removedSaved = (c: SavedCatalog) => {
@@ -1195,7 +1195,7 @@ function Workspace({
             <>
               <ThemePicker choice={theme} onChange={setTheme} t={t} />
               <BackgroundPicker artwork={art === 'on'} onChange={(on) => setArt(on ? 'on' : 'off')} t={t} />
-              <Setting label={t('Language')} description={t('The language of Quire’s menus and messages in this browser.')}>
+              <Setting label={t('Language')} description={t('The language of Quinio’s menus and messages in this browser.')}>
                 {({ id, describedBy }) => (
                   <select id={id} aria-describedby={describedBy} value={lang} onChange={(e) => setLang(e.target.value)}>
                     {Object.entries(languages).map(([key, v]) => (
@@ -1386,7 +1386,7 @@ function About({ t }: { t: (s: string) => string }) {
   return (
     <>
       <h3>{t('What’s new')}</h3>
-      <p>{t('Read EPUBs, keep passages and continue from another device with Quire Web.')}</p>
+      <p>{t('Read EPUBs, keep passages and continue from another device with Quinio Web.')}</p>
       {version && (
         <dl className="facts">
           <div><dt>{t('Version')}</dt><dd>{version}</dd></div>

@@ -1,6 +1,6 @@
 """Regression test for issue #87 — stats endpoint in a sync-only deployment.
 
-A sync-only server runs with ``QUIRE_SERVER_AI_ENABLED=false``, so the deploy
+A sync-only server runs with ``QUINIO_SERVER_AI_ENABLED=false``, so the deploy
 migrator never applies the ``ai`` alembic branch and ``book_insights`` /
 ``book_themes`` do not exist. The library router, however, mounts on
 ``progress_enabled`` (see ``main.py``), so ``GET /library/v1/stats`` is reachable
@@ -67,12 +67,12 @@ def _progress_body(content_hash: str, percent: float, finished: bool, when: str)
 @pytest.fixture
 async def sync_only_app(partial_postgres_url, monkeypatch, cwa_transport, managed_app_factory):
     """A sync-only FastAPI app (AI disabled) wired to the ai-branch-less DB."""
-    monkeypatch.setenv("QUIRE_SERVER_DATABASE_URL", partial_postgres_url)
-    monkeypatch.setenv("QUIRE_SERVER_CWA_BASE_URL", "http://test-cwa")
-    monkeypatch.setenv("QUIRE_SERVER_PROGRESS_ENABLED", "true")
-    monkeypatch.setenv("QUIRE_SERVER_AI_ENABLED", "false")
+    monkeypatch.setenv("QUINIO_SERVER_DATABASE_URL", partial_postgres_url)
+    monkeypatch.setenv("QUINIO_SERVER_CWA_BASE_URL", "http://test-cwa")
+    monkeypatch.setenv("QUINIO_SERVER_PROGRESS_ENABLED", "true")
+    monkeypatch.setenv("QUINIO_SERVER_AI_ENABLED", "false")
 
-    from quire_server.config import get_settings
+    from quinio_server.config import get_settings
 
     get_settings.cache_clear()
 

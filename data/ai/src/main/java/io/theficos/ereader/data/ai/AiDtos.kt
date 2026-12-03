@@ -31,11 +31,11 @@ data class AiConfig(
     // deploy that doesn't emit the field is treated as supported — same
     // behavior we had before the field existed.
     @SerialName("progress_supported") val progressSupported: Boolean = true,
-    // Issue #102: QUIRE_SERVER_AI_TIMEOUT_S rounded up, so the app can wait
+    // Issue #102: QUINIO_SERVER_AI_TIMEOUT_S rounded up, so the app can wait
     // at least as long as the server may take. Null on servers that predate
     // the field; AiClient then assumes the server default of 120.
     @SerialName("generation_timeout_s") val generationTimeoutS: Int? = null,
-    // Issue #102: QUIRE_SERVER_AI_PROFILE_TIMEOUT_S (server default 90),
+    // Issue #102: QUINIO_SERVER_AI_PROFILE_TIMEOUT_S (server default 90),
     // separate from generation_timeout_s because a profile refresh is
     // capped on its own. Optional and nullable: a server that predates the
     // field omits it, and AiClient then sizes the profile refresh call from

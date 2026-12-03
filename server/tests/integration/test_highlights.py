@@ -11,8 +11,8 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from quire_server.api.highlights import HighlightItem, conflict_key, lock_user
-from quire_server.db.models import Document, Highlight, HighlightSyncState
+from quinio_server.api.highlights import HighlightItem, conflict_key, lock_user
+from quinio_server.db.models import Document, Highlight, HighlightSyncState
 
 pytestmark = [pytest.mark.requires_progress, pytest.mark.ci_lane("sync_only")]
 FIXTURE = json.loads((Path(__file__).parents[1] / "fixtures/highlight-sync.json").read_text())

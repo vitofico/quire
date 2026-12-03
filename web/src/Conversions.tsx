@@ -22,18 +22,18 @@ const problems: Record<string, string> = {
   not_a_pdf: 'This file is not a PDF.',
   size_mismatch: 'The file changed while it was being sent. Choose it again.',
   checksum_mismatch: 'The file changed while it was being sent. Choose it again.',
-  upload_timed_out: 'The upload stalled. Quire sends it again shortly.',
-  upload_in_progress: 'An earlier upload of this PDF is still arriving. Quire checks again shortly.',
+  upload_timed_out: 'The upload stalled. Quinio sends it again shortly.',
+  upload_in_progress: 'An earlier upload of this PDF is still arriving. Quinio checks again shortly.',
   too_many_active_jobs: 'Other conversions are under way. This one starts when one finishes.',
   daily_limit_reached: 'You reached today’s conversion limit. This one starts at {time}.',
-  converter_unavailable: 'The converter is not running right now. Quire tries again in a minute.',
+  converter_unavailable: 'The converter is not running right now. Quinio tries again in a minute.',
   result_gone: 'The converted book is no longer on the server.',
   expired: 'This conversion expired before it finished.',
   job_not_found: 'This conversion is no longer on the server.',
   not_offered: 'This server no longer converts PDFs.',
   import_failed: 'The converted book could not be added to your library.',
-  network: 'Quire could not reach the server. It tries again shortly.',
-  file_unreadable: 'Quire could not read this file. Choose it again.',
+  network: 'Quinio could not reach the server. It tries again shortly.',
+  file_unreadable: 'Quinio could not read this file. Choose it again.',
   upload_failed: 'The upload kept failing. Try again when the connection is steady.',
   download_failed: 'The converted book could not be downloaded. Try again when the connection is steady.',
   edition_conflict: 'Another edition in your library has this identifier. You can keep this copy only in this browser.',
@@ -156,13 +156,13 @@ export function useConversions({ namespace, store, request, capability, importEp
 
   /** Offers `files` for converting; answers why not, when this server cannot. */
   const choose = useCallback(async (files: File[], target: ConversionStore): Promise<string | undefined> => {
-    if (!latest.current.request) return 'Sign in to a Quire server that converts PDFs to add a PDF.'
+    if (!latest.current.request) return 'Sign in to a Quinio server that converts PDFs to add a PDF.'
     if (!asks) return 'This server does not convert PDFs. Add an EPUB instead.'
     let fresh: ConvertCapabilities | undefined
     try {
       fresh = await convertCapabilities(latest.current.request)
     } catch {
-      return 'Quire could not reach the server. Try again.'
+      return 'Quinio could not reach the server. Try again.'
     }
     setLimits(fresh ?? null)
     if (!fresh) return 'This server does not convert PDFs. Add an EPUB instead.'

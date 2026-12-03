@@ -12,7 +12,7 @@ on:
 
 # Shared with android-ci's release job, including the v prefix.
 concurrency:
-  group: quire-release-${{ inputs.tag }}
+  group: quinio-release-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:

@@ -6,13 +6,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from quire_server.api.details_schemas import (
+from quinio_server.api.details_schemas import (
     BookFields,
     CoverDesign,
     DetailsLookupBody,
     TidyOutput,
 )
-from quire_server.core.ai.details import (
+from quinio_server.core.ai.details import (
     Found,
     RecentFailures,
     assemble,
@@ -21,7 +21,7 @@ from quire_server.core.ai.details import (
     looks_like_file_name,
     needs_tidy,
 )
-from quire_server.core.ai.retrieval import OpenLibraryBook
+from quinio_server.core.ai.retrieval import OpenLibraryBook
 
 DESIGN = CoverDesign(
     background="#F3EBDD",

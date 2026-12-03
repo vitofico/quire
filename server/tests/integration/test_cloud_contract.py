@@ -12,8 +12,8 @@ from fastapi import HTTPException
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from quire_server.core.ai.monthly_policy import MonthlyPolicy, PolicySettings
-from quire_server.db.models import BookInsight, Highlight, LibraryItem
+from quinio_server.core.ai.monthly_policy import MonthlyPolicy, PolicySettings
+from quinio_server.db.models import BookInsight, Highlight, LibraryItem
 
 
 async def test_monthly_admission_atomic_across_jobs_and_months(engine):
@@ -130,8 +130,8 @@ async def test_trial_quota_window_does_not_reset_at_month_boundary(engine):
 @pytest.fixture
 def hosted_policy_env(monkeypatch):
     token = "synthetic-policy-credential" * 2
-    monkeypatch.setenv("QUIRE_POLICY_URL", "https://policy.example.test")
-    monkeypatch.setenv("QUIRE_POLICY_TOKEN", token)
+    monkeypatch.setenv("QUINIO_POLICY_URL", "https://policy.example.test")
+    monkeypatch.setenv("QUINIO_POLICY_TOKEN", token)
     return token
 
 

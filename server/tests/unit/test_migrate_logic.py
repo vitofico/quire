@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from quire_server.config import Settings, get_settings
+from quinio_server.config import Settings, get_settings
 from scripts.migrate import _backbone_head, _existing_branch_labels, main, read_modes
 
 SERVER_DIR = Path(__file__).resolve().parents[2]
@@ -128,13 +128,13 @@ def test_backbone_head_raises_when_first_revision_is_labeled():
 
 @pytest.fixture
 def clean_env(monkeypatch):
-    """No QUIRE_SERVER_* variable in any case, and no cached settings.
+    """No QUINIO_SERVER_* variable in any case, and no cached settings.
 
     The CI mode matrix exports both switches, so without this the "unset"
     case would read the job's values instead of the defaults.
     """
     for name in list(os.environ):
-        if name.upper().startswith("QUIRE_SERVER_"):
+        if name.upper().startswith("QUINIO_SERVER_"):
             monkeypatch.delenv(name)
     get_settings.cache_clear()
     yield
@@ -142,8 +142,8 @@ def clean_env(monkeypatch):
 
 
 def _set_both(monkeypatch, value: str) -> None:
-    monkeypatch.setenv("QUIRE_SERVER_PROGRESS_ENABLED", value)
-    monkeypatch.setenv("QUIRE_SERVER_AI_ENABLED", value)
+    monkeypatch.setenv("QUINIO_SERVER_PROGRESS_ENABLED", value)
+    monkeypatch.setenv("QUINIO_SERVER_AI_ENABLED", value)
 
 
 @pytest.mark.parametrize("value", ["y", "Y", "t", "on", "1", "true"])
@@ -163,13 +163,13 @@ def test_read_modes_defaults_to_on_when_unset(clean_env):
 
 
 def test_read_modes_honours_a_lowercase_name(clean_env, monkeypatch):
-    monkeypatch.setenv("quire_server_ai_enabled", "false")
+    monkeypatch.setenv("quinio_server_ai_enabled", "false")
     assert read_modes() == (True, False)
 
 
 def test_read_modes_reads_the_dotenv_file(clean_env, monkeypatch, tmp_path):
     env_file = tmp_path / ".env"
-    env_file.write_text("QUIRE_SERVER_PROGRESS_ENABLED=off\n", encoding="utf-8")
+    env_file.write_text("QUINIO_SERVER_PROGRESS_ENABLED=off\n", encoding="utf-8")
     monkeypatch.setitem(Settings.model_config, "env_file", str(env_file))
     assert read_modes() == (False, True)
 
@@ -177,8 +177,8 @@ def test_read_modes_reads_the_dotenv_file(clean_env, monkeypatch, tmp_path):
 @pytest.mark.parametrize(
     ("name", "field"),
     [
-        ("QUIRE_SERVER_PROGRESS_ENABLED", "progress_enabled"),
-        ("QUIRE_SERVER_AI_ENABLED", "ai_enabled"),
+        ("QUINIO_SERVER_PROGRESS_ENABLED", "progress_enabled"),
+        ("QUINIO_SERVER_AI_ENABLED", "ai_enabled"),
     ],
 )
 def test_read_modes_rejects_a_value_the_server_refuses(clean_env, monkeypatch, name, field):
@@ -189,7 +189,7 @@ def test_read_modes_rejects_a_value_the_server_refuses(clean_env, monkeypatch, n
 
 def test_main_stops_before_migrating_on_an_invalid_value(clean_env, monkeypatch, caplog):
     monkeypatch.setenv("ALEMBIC_INI", str(SERVER_DIR / "alembic.ini"))
-    monkeypatch.setenv("QUIRE_SERVER_AI_ENABLED", "nope")
+    monkeypatch.setenv("QUINIO_SERVER_AI_ENABLED", "nope")
     with caplog.at_level(logging.ERROR, logger="migrate"):
         assert main() == 2
     assert "invalid server settings" in caplog.text

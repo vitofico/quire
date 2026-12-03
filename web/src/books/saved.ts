@@ -2,7 +2,7 @@ import { CatalogProblem, type CatalogRequest } from './opds'
 
 type ApiRequest = (path: string, init?: RequestInit) => Promise<Response>
 
-/** A catalog saved to the Quire account, as the server lists it: no address, no login. */
+/** A catalog saved to the Quinio account, as the server lists it: no address, no login. */
 export interface SavedCatalog {
   id: string
   name: string
@@ -61,10 +61,10 @@ export async function removeSavedCatalog(request: ApiRequest, id: string): Promi
   try {
     response = await request('/catalogs/v1/catalogs/' + encodeURIComponent(id), { method: 'DELETE' })
   } catch {
-    throw new Error('Quire could not reach the server. Try again.')
+    throw new Error('Quinio could not reach the server. Try again.')
   }
   // Already gone, removed on another device: what the reader asked for.
-  if (!response.ok && response.status !== 404) throw new Error('Quire could not remove this catalog. Try again later.')
+  if (!response.ok && response.status !== 404) throw new Error('Quinio could not remove this catalog. Try again later.')
 }
 
 /**
@@ -91,9 +91,9 @@ export async function reorderSavedCatalogs(request: ApiRequest, ids: string[]): 
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }),
     })
   } catch {
-    throw new Error('Quire could not reach the server. Try again.')
+    throw new Error('Quinio could not reach the server. Try again.')
   }
-  if (!response.ok) throw new Error('Quire could not change the order. Try again later.')
+  if (!response.ok) throw new Error('Quinio could not change the order. Try again later.')
   const body = await response.json() as { catalogs?: SavedCatalog[] }
   return Array.isArray(body.catalogs) ? body.catalogs : []
 }
@@ -109,18 +109,18 @@ export function savedCatalogHome(catalog: SavedCatalog): string {
 }
 
 /** Shown for a saved catalog whose login this server cannot read any more. */
-export const needsLogin = 'Enter this catalog’s login again in the Quire app on Android.'
+export const needsLogin = 'Enter this catalog’s login again in the Quinio app on Android.'
 
 const problems: Record<string, string> = {
-  catalog_login_rejected: 'This catalog’s login no longer works. Update it in the Quire app on Android.',
+  catalog_login_rejected: 'This catalog’s login no longer works. Update it in the Quinio app on Android.',
   needs_login: needsLogin,
-  catalog_unreachable: 'Quire could not reach this catalog. Try again later.',
-  catalog_redirect_refused: 'This catalog sent Quire to another site, so it stopped there.',
-  catalog_too_large: 'This catalog sent more than Quire passes on.',
-  catalog_compressed: 'This catalog sent a compressed answer, which Quire does not pass on.',
+  catalog_unreachable: 'Quinio could not reach this catalog. Try again later.',
+  catalog_redirect_refused: 'This catalog sent Quinio to another site, so it stopped there.',
+  catalog_too_large: 'This catalog sent more than Quinio passes on.',
+  catalog_compressed: 'This catalog sent a compressed answer, which Quinio does not pass on.',
   rate_limited: 'Too many catalog requests. Wait a minute and try again.',
-  too_many_fetches: 'Quire is busy with other catalog requests. Try again in a moment.',
-  'Not Found': 'This Quire server does not open saved catalogs in the browser.',
+  too_many_fetches: 'Quinio is busy with other catalog requests. Try again in a moment.',
+  'Not Found': 'This Quinio server does not open saved catalogs in the browser.',
   not_found: 'This catalog is no longer on your account.',
 }
 
@@ -156,7 +156,7 @@ function done() {
   waiting.shift()?.()
 }
 
-/** A `request` for `makeCatalogClient` that has the Quire server fetch the catalog, with its saved login. */
+/** A `request` for `makeCatalogClient` that has the Quinio server fetch the catalog, with its saved login. */
 export function savedCatalogRequest(request: ApiRequest, catalog: SavedCatalog): CatalogRequest {
   const home = savedCatalogHome(catalog)
   const endpoint = `/catalogs/v1/catalogs/${encodeURIComponent(catalog.id)}/fetch`

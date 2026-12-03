@@ -13,7 +13,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = android.app.Application::class)
 class QuietWhileReadingTest {
-    /** Quire's own rule, as the system would hold it. */
+    /** Quinio's own rule, as the system would hold it. */
     private class FakeDnd(private val store: NotificationPreferencesStore) : DoNotDisturb {
         override var supported = true
         override var accessGranted = true
@@ -70,7 +70,7 @@ class QuietWhileReadingTest {
         assertThat(safety.calls).isEmpty()
     }
 
-    @Test fun `opening a book turns Quire's rule on, closing it turns the rule off`() {
+    @Test fun `opening a book turns Quinio's rule on, closing it turns the rule off`() {
         quiet.onReaderShown("a")
         assertThat(dnd.ruleOn).isTrue()
         assertThat(safety.calls).containsExactly("arm")

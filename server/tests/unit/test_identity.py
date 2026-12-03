@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from quire_server.core.identity import normalize_metadata_id
+from quinio_server.core.identity import normalize_metadata_id
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "identity" / "fixtures.json"
 

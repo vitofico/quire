@@ -2,7 +2,7 @@
 <resources>
     <string name="stats_title">Statistiques de lecture</string>
     <string name="stats_empty_title">Les statistiques commencent maintenant</string>
-    <string name="stats_empty_body">Quire compte votre lecture à partir de cette version : il n’y a donc pas d’historique antérieur. Les données restent sur cet appareil et dans la sauvegarde de votre téléphone, et ne sont jamais envoyées au serveur de Quire ni à l’IA. Lisez un livre quelques minutes, puis revenez.</string>
+    <string name="stats_empty_body">Quinio compte votre lecture à partir de cette version : il n’y a donc pas d’historique antérieur. Les données restent sur cet appareil et dans la sauvegarde de votre téléphone, et ne sont jamais envoyées au serveur de Quinio ni à l’IA. Lisez un livre quelques minutes, puis revenez.</string>
     <string name="stats_recording_off">L’enregistrement est désactivé. Activez-le dans %1$s → %2$s pour compter votre lecture.</string>
     <string name="stats_today">Aujourd’hui</string>
     <string name="stats_last_week">7 derniers jours</string>
@@ -54,14 +54,14 @@
     <string name="stats_clear_body">Toutes les séances de lecture enregistrées sur cet appareil seront supprimées. Cette action est irréversible.</string>
     <string name="stats_clear_confirm">Effacer</string>
     <string name="settings_record_stats">Enregistrer les statistiques de lecture</string>
-    <string name="settings_record_stats_description">Compte combien de temps, quand et à quelle vitesse vous lisez. Les données restent sur cet appareil et dans la sauvegarde de votre téléphone, et ne sont jamais envoyées au serveur de Quire ni à l’IA. À retrouver dans la bibliothèque, sous %1$s → %2$s.</string>
+    <string name="settings_record_stats_description">Compte combien de temps, quand et à quelle vitesse vous lisez. Les données restent sur cet appareil et dans la sauvegarde de votre téléphone, et ne sont jamais envoyées au serveur de Quinio ni à l’IA. À retrouver dans la bibliothèque, sous %1$s → %2$s.</string>
     <string name="settings_stats_off_title">Effacer les statistiques enregistrées ?</string>
     <string name="settings_stats_off_body">L’enregistrement est arrêté. Conserver les statistiques déjà enregistrées, ou les effacer ?</string>
     <string name="settings_stats_keep">Conserver</string>
     <string name="stats_library">Votre bibliothèque</string>
-    <string name="stats_library_note">Comptés par votre serveur Quire, pour tous les livres de votre bibliothèque et sur tous vos appareils.</string>
+    <string name="stats_library_note">Comptés par votre serveur Quinio, pour tous les livres de votre bibliothèque et sur tous vos appareils.</string>
     <string name="stats_sync_title">Synchroniser l’activité de lecture</string>
-    <string name="stats_sync_description">Partagez l’activité de lecture passée et future de ce téléphone avec votre compte Quire.</string>
+    <string name="stats_sync_description">Partagez l’activité de lecture passée et future de ce téléphone avec votre compte Quinio.</string>
     <string name="stats_sync_error">Impossible de synchroniser l’activité de lecture.</string>
-    <string name="stats_sync_clear_body">Effacer les statistiques de lecture de votre compte Quire et des appareils synchronisés ?</string>
+    <string name="stats_sync_clear_body">Effacer les statistiques de lecture de votre compte Quinio et des appareils synchronisés ?</string>
 </resources>

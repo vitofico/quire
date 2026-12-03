@@ -26,8 +26,8 @@ from urllib.parse import urljoin, urlsplit
 
 import httpx
 
-from quire_server.api.catalogs import _DOWNLOAD_TYPES, _FEED_TYPES, FEED_LIMIT
-from quire_server.core import catalog_proxy
+from quinio_server.api.catalogs import _DOWNLOAD_TYPES, _FEED_TYPES, FEED_LIMIT
+from quinio_server.core import catalog_proxy
 
 ATOM = "{http://www.w3.org/2005/Atom}"
 ACQUISITION = ("http://opds-spec.org/acquisition", "http://opds-spec.org/acquisition/open-access")

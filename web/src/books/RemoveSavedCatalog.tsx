@@ -19,7 +19,7 @@ export function RemoveSavedCatalog({ catalog, saved, request, onRemoved, t, comp
   const [failed, setFailed] = useState('')
 
   async function remove() {
-    const sure = await ask(t('Remove {name}? It is also removed from your Quire account and your other devices. Downloaded books stay.').replace('{name}', catalog.name), {
+    const sure = await ask(t('Remove {name}? It is also removed from your Quinio account and your other devices. Downloaded books stay.').replace('{name}', catalog.name), {
       confirm: t('Remove'), cancel: t('Cancel'), destructive: true,
     })
     if (!sure) return

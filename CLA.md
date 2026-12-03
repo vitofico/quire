@@ -1,10 +1,10 @@
-# Quire Contributor License Agreement
+# Quinio Contributor License Agreement
 
 **Version:** 2.0
 **Effective:** 2026-10-20
 
-Thank you for contributing to Quire. This Contributor License Agreement
-("Agreement") documents the rights You grant to the maintainer of Quire so that
+Thank you for contributing to Quinio. This Contributor License Agreement
+("Agreement") documents the rights You grant to the maintainer of Quinio so that
 Your contributions can be accepted, maintained, and distributed under the
 Project's open-source licenses, and also under other terms, including
 proprietary or commercial ones, as described in Section 4.
@@ -20,12 +20,12 @@ on behalf of a legal entity (e.g., as part of Your employment), "You" includes
 that entity, and You represent that You are authorized to bind it.
 
 **"We"** or **"Maintainer"** means Vito Fico, in his personal capacity as
-maintainer of Quire, and any successor, assignee, or legal entity that Vito
+maintainer of Quinio, and any successor, assignee, or legal entity that Vito
 Fico (or his estate) later designates in writing to own or maintain the
 Project. If maintainership is transferred, this Agreement transfers with it.
 
-**"Project"** means Quire, including the Android application, the Python
-server, and related documentation, tests, build files, assets, configuration,
+**"Project"** means Quinio (named Quire until November 2026), including the
+Android application, the Python server, and related documentation, tests, build files, assets, configuration,
 and infrastructure, in any branch or fork maintained by Us.
 
 **"Contribution"** means any code, documentation, test, configuration, asset,
@@ -70,14 +70,14 @@ Contributions, under any license or licenses, including:
   and the GNU Affero General Public License version 3.0 only
   ("AGPL-3.0-only") for the `server/` subtree;
 - any other open-source license; and
-- proprietary or commercial licenses, including for a hosted Quire service
+- proprietary or commercial licenses, including for a hosted Quinio service
   that combines the Project with components that are not published.
 
 This Agreement does not by itself change the Project's outbound licenses. Each
 Contribution We publish in the Project stays available to You and to everyone
 under the open-source license of the Project material it is part of.
 
-The reason for this clause: Quire is open-core. The public repository stays
+The reason for this clause: Quinio is open-core. The public repository stays
 open source, and the Maintainer may offer a hosted version that adds closed
 components. This grant is what keeps that possible after outside contributions
 land.
@@ -109,10 +109,10 @@ fitness for a particular purpose.
 ## 8. Electronic Signature
 
 You sign this Agreement by commenting **exactly** the following text on a
-Quire pull request, in plain text (no quotes, no Markdown formatting):
+Quinio pull request, in plain text (no quotes, no Markdown formatting):
 
 ```
-I have read version 2.0 of the Quire Contributor License Agreement and I hereby sign the CLA
+I have read version 2.0 of the Quinio Contributor License Agreement and I hereby sign the CLA
 ```
 
 Your signature is recorded by the Maintainer — currently via manual review of
@@ -123,8 +123,10 @@ comment itself.
 
 ## 9. Versioning
 
-This is version 2.0 of the Quire CLA. Version 1.0 (effective 2026-05-22)
-allowed only Apache-2.0 and AGPL-3.0 as outbound licenses; a signature given
+This is version 2.0 of the Quinio CLA. The Project was renamed from Quire to
+Quinio in November 2026; the terms did not change, and a signature given under
+the earlier name stays valid for the same version. Version 1.0 (effective
+2026-05-22) allowed only Apache-2.0 and AGPL-3.0 as outbound licenses; a signature given
 under it stays attached to version 1.0. If the Maintainer changes the CLA text
 materially, the version number will be incremented and a correspondingly
 versioned signature phrase will be adopted, so previous signatures remain

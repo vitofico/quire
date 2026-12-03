@@ -15,9 +15,9 @@ def _basic(user: str, pw: str = "x") -> dict[str, str]:
 async def test_request_id_echoed_on_200(
     managed_app_factory, monkeypatch, postgres_url, alembic_upgrade
 ):
-    monkeypatch.setenv("QUIRE_SERVER_DATABASE_URL", postgres_url)
-    monkeypatch.setenv("QUIRE_SERVER_CWA_BASE_URL", "http://test-cwa")
-    from quire_server.config import get_settings
+    monkeypatch.setenv("QUINIO_SERVER_DATABASE_URL", postgres_url)
+    monkeypatch.setenv("QUINIO_SERVER_CWA_BASE_URL", "http://test-cwa")
+    from quinio_server.config import get_settings
 
     get_settings.cache_clear()
     app = managed_app_factory()
@@ -30,9 +30,9 @@ async def test_request_id_echoed_on_200(
 async def test_request_id_generated_when_absent(
     managed_app_factory, monkeypatch, postgres_url, alembic_upgrade
 ):
-    monkeypatch.setenv("QUIRE_SERVER_DATABASE_URL", postgres_url)
-    monkeypatch.setenv("QUIRE_SERVER_CWA_BASE_URL", "http://test-cwa")
-    from quire_server.config import get_settings
+    monkeypatch.setenv("QUINIO_SERVER_DATABASE_URL", postgres_url)
+    monkeypatch.setenv("QUINIO_SERVER_CWA_BASE_URL", "http://test-cwa")
+    from quinio_server.config import get_settings
 
     get_settings.cache_clear()
     app = managed_app_factory()
@@ -48,10 +48,10 @@ async def test_request_id_present_on_413_content_length(
 ):
     """Critical: middleware ordering puts RequestID outermost, so 413 from
     RequestSize must still carry X-Request-ID."""
-    monkeypatch.setenv("QUIRE_SERVER_DATABASE_URL", postgres_url)
-    monkeypatch.setenv("QUIRE_SERVER_CWA_BASE_URL", "http://test-cwa")
-    monkeypatch.setenv("QUIRE_SERVER_MAX_REQUEST_BYTES", "32")
-    from quire_server.config import get_settings
+    monkeypatch.setenv("QUINIO_SERVER_DATABASE_URL", postgres_url)
+    monkeypatch.setenv("QUINIO_SERVER_CWA_BASE_URL", "http://test-cwa")
+    monkeypatch.setenv("QUINIO_SERVER_MAX_REQUEST_BYTES", "32")
+    from quinio_server.config import get_settings
 
     get_settings.cache_clear()
     app = managed_app_factory()
@@ -78,8 +78,8 @@ async def test_request_id_present_on_413_chunked_minimal_app():
     from starlette.responses import JSONResponse
     from starlette.routing import Route
 
-    from quire_server.api.middleware.request_id import RequestIDMiddleware
-    from quire_server.api.middleware.request_size import RequestSizeMiddleware
+    from quinio_server.api.middleware.request_id import RequestIDMiddleware
+    from quinio_server.api.middleware.request_size import RequestSizeMiddleware
 
     async def echo(request):
         b = await request.body()
@@ -106,11 +106,11 @@ async def test_request_id_present_on_413_chunked_minimal_app():
 async def test_app_shutdown_disposes_idle_postgres_connections(
     managed_app_factory, monkeypatch, postgres_url, alembic_upgrade
 ):
-    from quire_server.config import get_settings
+    from quinio_server.config import get_settings
 
-    monkeypatch.setenv("QUIRE_SERVER_DATABASE_URL", postgres_url)
-    monkeypatch.setenv("QUIRE_SERVER_PROGRESS_ENABLED", "false")
-    monkeypatch.setenv("QUIRE_SERVER_AI_ENABLED", "false")
+    monkeypatch.setenv("QUINIO_SERVER_DATABASE_URL", postgres_url)
+    monkeypatch.setenv("QUINIO_SERVER_PROGRESS_ENABLED", "false")
+    monkeypatch.setenv("QUINIO_SERVER_AI_ENABLED", "false")
     get_settings.cache_clear()
     app = managed_app_factory()
 

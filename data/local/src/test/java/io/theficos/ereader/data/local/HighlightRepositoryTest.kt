@@ -227,7 +227,7 @@ class HighlightRepositoryTest {
         assertThat(repo.observe(document().identity).first().map { it.id }).containsExactly(offline.id)
     }
 
-    @Test fun `OPDS account passages remain local and cannot be claimed by a later Quire account`() = runTest {
+    @Test fun `OPDS account passages remain local and cannot be claimed by a later Quinio account`() = runTest {
         val scope = MutableStateFlow("local-opds-account")
         repo = HighlightRepository(db.highlightDao(), nowMs = { now }, scopeProvider = { scope.value }, scopeFlow = scope)
         val local = repo.create(document(), "locator", "Private OPDS quote", HighlightColour.GREEN)

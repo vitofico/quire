@@ -161,7 +161,7 @@ class LibraryViewModel(
 
     /**
      * True only for a SERVER-BACKED account. An OPDS-only catalog has no
-     * quire-server behind it, so the empty-state restore prompt it gates could
+     * quinio-server behind it, so the empty-state restore prompt it gates could
      * never succeed: the use case throws "baseUrl not configured" on its first
      * statement. See issue #101.
      */

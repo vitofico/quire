@@ -1,12 +1,14 @@
 <p align="center">
-  <img src="docs/assets/readme-cover.svg" alt="Quire's italic q surrounded by marbled ink." width="100%">
+  <img src="docs/assets/readme-cover.svg" alt="Quinio's italic q surrounded by marbled ink." width="100%">
 </p>
 
-<h1 align="center">Quire</h1>
+<h1 align="center">Quinio</h1>
 
 <p align="center">
   <strong>Lose yourself. Keep your place.</strong>
 </p>
+
+<p align="center"><em><a href="#why-quinio">Formerly Quire.</a></em></p>
 
 <p align="center">
   An EPUB reader for Android and the web, for the library you keep.<br>
@@ -29,11 +31,11 @@
 </p>
 
 <p align="center">
-  <a href="docs/assets/readme-library-sage.webp"><img src="docs/assets/readme-library-sage.webp" alt="Quire's Sage library with five real imported EPUB covers" width="260"></a>
+  <a href="docs/assets/readme-library-sage.webp"><img src="docs/assets/readme-library-sage.webp" alt="Quinio's Sage library with imported public-domain classics and a book in progress" width="260"></a>
   &nbsp;&nbsp;
-  <a href="docs/assets/readme-library-midnight.webp"><img src="docs/assets/readme-library-midnight.webp" alt="The same Quire library in Midnight with a Plain background" width="260"></a>
+  <a href="docs/assets/readme-library-midnight.webp"><img src="docs/assets/readme-library-midnight.webp" alt="The same Quinio library in Midnight with a Plain background" width="260"></a>
   &nbsp;&nbsp;
-  <a href="docs/assets/readme-reader.png"><img src="docs/assets/readme-reader.png" alt="Reading a real Sherlock Holmes EPUB in Quire, with the reader's separate page styling" width="260"></a>
+  <a href="docs/assets/readme-reader.png"><img src="docs/assets/readme-reader.png" alt="Reading a real Sherlock Holmes EPUB in Quinio, with the reader's separate page styling" width="260"></a>
 </p>
 
 <p align="center"><em>Your shelf, your palette, your reading page. Open a screenshot for the full-resolution view.</em></p>
@@ -54,9 +56,9 @@ credentials are included. See the [screenshot notes](docs/assets/README.md).
 - **Keep passages.** Enter Highlight mode to save coloured passages, change
   their colour or remove them. Open **More → Highlights** to browse the book's saved passages
   and return to their exact pages. From a text selection, Copy as quote includes
-  the book title and author. [Highlights work offline and sync with Quire Server](docs/reader-highlights.md),
+  the book title and author. [Highlights work offline and sync with Quinio Server](docs/reader-highlights.md),
   including when you remove a download and later import the same book again.
-  Quire Server also offers [read-only Agent/MCP access](docs/agent-access.md) to
+  Quinio Server also offers [read-only Agent/MCP access](docs/agent-access.md) to
   your synced highlights and library; device-local memory bookmarks are never exposed.
 - **Leave yourself a way back.** Open **More → Pause & resume** in the reader
   to save a memory bookmark with an optional sentence or question and nearby
@@ -75,17 +77,17 @@ credentials are included. See the [screenshot notes](docs/assets/README.md).
   reading time today, this week, this month and overall, streaks, books
   finished, a chart by day or month, the hours and weekdays you read most, your
   speed in words per minute with a weekly trend, and per book the sessions and
-  roughly how long is left at your pace. With Quire Server the same screen
+  roughly how long is left at your pace. With Quinio Server the same screen
   shows your library's counts of books, finished, reading and abandoned, with
   top authors and themes. Recording is on by default and can be switched off
   in Settings. The [statistics](docs/reading-statistics.md) stay on the device
-  and in your phone's own backup, never on Quire Server or with AI.
+  and in your phone's own backup, never on Quinio Server or with AI.
 - **Know what is in a book.** Tap its info icon or long-press it for the
   description, series, publisher, language, subjects, ISBN, progress and file size.
   Imported EPUB metadata stays with the book. With AI on, **Improve details**
   proposes tidier details and a new cover for you to accept field by field
   (see [AI, on your terms](#ai-on-your-terms)).
-- **Hear from Quire only if you ask.** Under **Settings → Notifications and
+- **Hear from Quinio only if you ask.** Under **Settings → Notifications and
   quiet**, switch on a notification when a saved catalog has new books, a
   daily reading reminder at the time and on the days you choose, or Do Not
   Disturb (priority only) while a book is open. All three are off until you
@@ -113,11 +115,11 @@ actual Sherlock Holmes page in Sepia and Literata. Open a full-size example:
 [Ink loading](docs/assets/identity-refinement/loading-ink.png).
 
 <p align="center">
-  <img src="docs/assets/readme-reader.png" alt="An EPUB page in Quire, with adjustable typography and a separate reader page theme." width="260">
+  <img src="docs/assets/readme-reader.png" alt="An EPUB page in Quinio, with adjustable typography and a separate reader page theme." width="260">
   &nbsp;
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/identity-refinement/loading-ink.png">
-    <img src="docs/assets/identity-refinement/loading-paper.png" alt="A real Quire loading state: the italic q amid theme-tinted marbled ink, a progress indicator and loading status." width="260">
+    <img src="docs/assets/identity-refinement/loading-paper.png" alt="A real Quinio loading state: the italic q amid theme-tinted marbled ink, a progress indicator and loading status." width="260">
   </picture>
   &nbsp;
   <a href="docs/assets/readme-reader-preferences.png"><img src="docs/assets/readme-reader-preferences.png" alt="Reader preferences: separate Light, Dark, Sepia and Dark sepia page themes and font families." width="260"></a>
@@ -127,57 +129,57 @@ actual Sherlock Holmes page in Sepia and Literata. Open a full-size example:
 
 ## Read in your browser
 
-Open `/quire/` on an installation of Quire Server that includes the web client. A server with a hostname of its own can serve the reader at the root instead (`QUIRE_SERVER_WEB_AT_ROOT`), and old `/quire/` links keep working. Choose **Import EPUB** to read a local book (**Import EPUB or PDF** when the server converts PDFs), or connect an OPDS feed from **Catalog**. The library and reader work offline after the browser caches the app and the book. Browser storage belongs to the current browser profile.
+Open `/quire/` on an installation of Quinio Server that includes the web client. A server with a hostname of its own can serve the reader at the root instead (`QUINIO_SERVER_WEB_AT_ROOT`), and old `/quire/` links keep working. Choose **Import EPUB** to read a local book (**Import EPUB or PDF** when the server converts PDFs), or connect an OPDS feed from **Catalog**. The library and reader work offline after the browser caches the app and the book. Browser storage belongs to the current browser profile.
 
 Sign in under **Settings → Account** to sync your shelf, progress and highlighted passages with Android. Books imported on another device appear with **Open your copy**, and show their cover once you have signed in to the catalog they came from. Select the same EPUB or download it from the catalog to resume reading. The private pause bookmark stays on the device where you saved it. [Browser setup and deployment](server/README.md)
 
-**Settings** in Quire Web is one page. Appearance holds the light, dark or system mode with its light and dark palettes, the background and the language. Reading sets the font, size, spacing and margins books open with. AI features, catalog order and removal use the same account settings as Android, so a change on one shows on the other. Storage and offline shows what this browser keeps, protects downloads from cleanup and removes them all at once. Appearance and reading choices stay in the browser, as the Android app keeps them on the phone.
+**Settings** in Quinio Web is one page. Appearance holds the light, dark or system mode with its light and dark palettes, the background and the language. Reading sets the font, size, spacing and margins books open with. AI features, catalog order and removal use the same account settings as Android, so a change on one shows on the other. Storage and offline shows what this browser keeps, protects downloads from cleanup and removes them all at once. Appearance and reading choices stay in the browser, as the Android app keeps them on the phone.
 
 ## Bring your books
 
 - **On this device:** import EPUB files and keep your reading place locally.
   No server is required.
 - **From an OPDS catalog:** browse, search and download from an OPDS 1.x feed,
-  including [calibre-web] and [Kavita]. Give Quire the full catalog feed URL for
+  including [calibre-web] and [Kavita]. Give Quinio the full catalog feed URL for
   a generic OPDS connection. This mode keeps reading state on the device;
   server sync, the library mirror and AI features stay off.
 - **From a free catalog:** under **Open catalogs**, add a free, legal
   catalog of public-domain books in one tap, with those in your language
   first. The built-in list currently holds Project Gutenberg, whose one
   catalog covers books in every language, and Spanish and French catalogs.
-  Quire offers them in Settings → Catalogs, on an empty Catalog tab and in
-  Quire Web. The device, or on the web your Quire server, then contacts that
+  Quinio offers them in Settings → Catalogs, on an empty Catalog tab and in
+  Quinio Web. The device, or on the web your Quinio server, then contacts that
   catalog's site.
-- **Across devices:** add a compatible **Quire Server** to sync reading state
+- **Across devices:** add a compatible **Quinio Server** to sync reading state
   and your per-user library mirror. The calibre-web integration keeps
-  calibre-web as the source of books and Quire Server as the source of reading
-  state. Onboarding supports calibre-web credentials and compatible Quire
+  calibre-web as the source of books and Quinio Server as the source of reading
+  state. Onboarding supports calibre-web credentials and compatible Quinio
   Server account sign-in, according to the server you run.
-- **From a PDF:** share a PDF with Quire on Android, or add one with **+** in
-  the library or in Quire Web, and a Quire Server with conversion turned on
+- **From a PDF:** share a PDF with Quinio on Android, or add one with **+** in
+  the library or in Quinio Web, and a Quinio Server with conversion turned on
   turns it into an EPUB in your library. Follow it under **More → PDF
   conversions** on Android. See [Turn a PDF into an EPUB](#turn-a-pdf-into-an-epub).
 
 On first launch, **Skip — use offline only** opens the local library. Tap **+**
 to import an EPUB with Android's file picker; opening an EPUB shared by another
 app also imports it. **Connect to my server** sets up remote browsing and
-compatible server sign-in. If your Quire sync server has a separate address,
+compatible server sign-in. If your Quinio sync server has a separate address,
 enter its optional URL in Settings.
 
-### One Quire account, on every device
+### One Quinio account, on every device
 
-A Quire account keeps sync working when the catalog is offline, and it is
+A Quinio account keeps sync working when the catalog is offline, and it is
 separate from your Calibre-Web login.
 
 - **Move an existing Calibre-Web login yourself.** Where the server allows it,
-  the app offers **Create your Quire account** once: choose an email and a
-  password, and your library, progress and highlights move with you. Quire Web
+  the app offers **Create your Quinio account** once: choose an email and a
+  password, and your library, progress and highlights move with you. Quinio Web
   has the same step under **Settings → Account**.
 - **Add a device without typing a password.** On a signed-in phone open
-  **Settings → Quire account → Add another device**, then scan the code from
+  **Settings → Quinio account → Add another device**, then scan the code from
   the other one with **Scan pairing code**.
-- **Follow the server when it moves.** If the operator gives Quire Server a new
-  address (`QUIRE_SERVER_CANONICAL_URL`), a signed-in app switches to it on its
+- **Follow the server when it moves.** If the operator gives Quinio Server a new
+  address (`QUINIO_SERVER_CANONICAL_URL`), a signed-in app switches to it on its
   next launch and keeps its local bookmarks and highlights.
 
 The [migration guide](docs/independent-login-migration.md) has the reader and
@@ -204,14 +206,14 @@ The exit code is the verdict: `0` ready, `2` needs review, `3` unsupported
 Python 3.12, Calibre's `ebook-convert`, the Poppler utilities and Java 17 for
 EPUBCheck.
 
-The apps use the same converter through Quire Server. The server queues the
+The apps use the same converter through Quinio Server. The server queues the
 uploaded PDF and a separate worker container (`ghcr.io/vitofico/quire-convert`,
 no network access) converts it; the app then downloads the EPUB and lists any
 pages that need a look. No model is used and nothing leaves the server, so it
 works with AI switched off. Conversion is off by default: the
 [PDF conversion setup](docs/configuration.md#pdf-conversion) turns it on.
 
-Quire is the native Kotlin / Compose / Readium client. Quire Server is an
+Quinio is the native Kotlin / Compose / Readium client. Quinio Server is an
 optional FastAPI service backed by Postgres, available as
 `ghcr.io/vitofico/quire-server`. The [server guide](server/README.md) covers
 self-hosting; the [architecture](docs/architecture.md) covers how the parts fit.
@@ -221,10 +223,10 @@ self-hosting; the [architecture](docs/architecture.md) covers how the parts fit.
 AI is **off by default** and each user **opts in**. A server administrator
 chooses an OpenAI-compatible endpoint: a local model through Ollama,
 llama.cpp or vLLM, or a provider such as OpenAI or OpenRouter. Choosing a
-provider means requests go to that provider; self-hosting Quire Server does
+provider means requests go to that provider; self-hosting Quinio Server does
 not make a remote model local.
 
-With AI enabled and opted into, Quire can provide:
+With AI enabled and opted into, Quinio can provide:
 
 - **Book and catalog insights:** author context, series placement, themes,
   craft notes, comparisons, discussion prompts and content advisories, with
@@ -239,24 +241,32 @@ With AI enabled and opted into, Quire can provide:
   and the model tidies the title, authors, series and description. **Improve
   details** shows each proposed change beside the current one, so you keep
   only what you tick. For the cover, keep the book's own, find one (from Open
-  Library when it has one, else drawn by Quire), use Quire's drawn cover, or
+  Library when it has one, else drawn by Quinio), use Quinio's drawn cover, or
   ask for a painted one when the administrator has set up an image provider.
   On Android, books with missing details are also looked up in the
   background on Wi-Fi, up to 25 a day, and can go back to their original
   details.
 - **Think through your highlights:** choose **Select** in Highlights (on
-  Android, a book's **More → Highlights**; in Quire Web, across books), tick a
+  Android, a book's **More → Highlights**; in Quinio Web, across books), tick a
   few passages and ask a question about them. The short answer names the
   passages it used, takes a few follow-ups, and leaves as a plain-text note
   through Share or Copy. Nothing is saved, and only the selected passages, your
   notes on them (optional) and the books' titles and authors are sent.
 
+<p align="center">
+  <a href="docs/assets/readme-ai-opt-in.webp"><img src="docs/assets/readme-ai-opt-in.webp" alt="Quinio's AI settings: provider and source status, and the per-account opt-in that names the host and model before anything is sent." width="260"></a>
+  &nbsp;
+  <a href="docs/assets/readme-ai-insight.webp"><img src="docs/assets/readme-ai-insight.webp" alt="A generated insight for Pride and Prejudice: about the book, about the author, series placement and themes." width="260"></a>
+  &nbsp;
+  <a href="docs/assets/readme-ai-profile.webp"><img src="docs/assets/readme-ai-profile.webp" alt="A generated reader profile: reading counts, top authors and themes, and a narrative about the finished books." width="260"></a>
+</p>
+
 ISBN scanning also looks up a physical book through OpenLibrary. A compatible
-Quire Server can return an already-owned check and a deterministic reader-affinity
+Quinio Server can return an already-owned check and a deterministic reader-affinity
 score based on your library, **without an LLM call**. A generated insight is
 an optional follow-up. ISBN metadata and cover lookups are separate from AI opt-in.
 
-You can also bring your own assistant. Quire Server's read-only MCP endpoint
+You can also bring your own assistant. Quinio Server's read-only MCP endpoint
 (`/mcp`) gives an MCP client seven tools on your account: `list_highlights`,
 `search_highlights`, `get_highlight`, `get_highlights`,
 `list_highlighted_books`, `list_library` and `get_book`. They read highlights,
@@ -272,18 +282,18 @@ server deployments. See [AI configuration](docs/configuration.md) and the
 
 **No telemetry, analytics or crash reporting.**
 
-- Catalog and sync requests go to your configured catalog and Quire Server.
+- Catalog and sync requests go to your configured catalog and Quinio Server.
   Book downloads and covers can use the hosts linked by an OPDS feed.
 - When you scan or enter an ISBN, the Android app contacts **OpenLibrary** for
   metadata and may fetch its cover from `covers.openlibrary.org`. These lookups
   can happen without AI opt-in.
-- When AI is enabled and you opt in, Quire Server contacts the configured
+- When AI is enabled and you opt in, Quinio Server contacts the configured
   model endpoint and the public Wikipedia and OpenLibrary APIs for grounding
   and discovery. The endpoint may be local or a third-party provider chosen
   by your administrator. Improving book details sends the book's details to
   that endpoint; a painted cover sends the title, a few subjects and the start
   of the description to the image provider the administrator configured.
-- PDF conversion happens on your Quire Server; the PDF goes nowhere else.
+- PDF conversion happens on your Quinio Server; the PDF goes nowhere else.
 - Reading statistics stay on the device and in its own Android backup.
 - Memory bookmarks and their notes stay in the device database, separate from
   reading-progress and highlight sync. They make no AI calls or book uploads.
@@ -292,7 +302,7 @@ server deployments. See [AI configuration](docs/configuration.md) and the
 
 ## Install
 
-Quire runs on **Android 8.0 or newer**. Get it from [F-Droid], add the
+Quinio runs on **Android 8.0 or newer**. Get it from [F-Droid], add the
 [GitHub repository to Obtainium][Obtainium-add], or download an APK from
 [Releases]. Obtainium follows GitHub Releases; F-Droid publishes on its own
 schedule and may offer an earlier version. Its published developer-signed
@@ -311,16 +321,19 @@ For historical Play Protect installation reports, see
 
 To sync across devices, follow [`server/README.md`](server/README.md).
 It includes Docker Compose setups for an existing reverse proxy or a full
-Caddy-fronted stack with calibre-web, Quire Server and TLS. Ready-to-use
+Caddy-fronted stack with calibre-web, Quinio Server and TLS. Ready-to-use
 configuration examples live in [`docs/configuration.md`](docs/configuration.md).
 
-## Why Quire
+## Why Quinio
 
-Quire started with a simple need: read an OPDS library on Android and sync
+Several reading apps share the name Quire. We chose Quinio to make this one
+easier to find. A *quinio* is a [quire made from five folded sheets](https://www.uu.se/download/18.2ce255dc18a2623ec1f63856/1694168731954/c_592138-l_1-k_munkhammar-editionerna-eng.pdf#page=20),
+so the new name keeps the connection to bookbinding. Update as usual to keep
+your books, reading progress, highlights, settings, and catalogs.
+
+Quinio started with a simple need: read an OPDS library on Android and sync
 reading progress to a server under the reader's control. The app works on its
 own; the companion server adds shared reading state and optional insights.
-
-A *quire* /ˈkwaɪər/ is a gathering of folded leaves, bound into a book.
 
 ## Build from source
 
@@ -338,8 +351,8 @@ cd server
 uv venv && source .venv/bin/activate
 uv pip install -e ".[dev]"
 uv run pytest                                  # spins up Postgres in Docker
-QUIRE_SERVER_CWA_BASE_URL=https://library.example.com \
-  uv run uvicorn quire_server.main:app --reload   # http://localhost:8000
+QUINIO_SERVER_CWA_BASE_URL=https://library.example.com \
+  uv run uvicorn quinio_server.main:app --reload   # http://localhost:8000
 ```
 
 ## Repo layout
@@ -351,13 +364,13 @@ core/identity/        Document identity: hash + dc:identifier normalization
 core/model/           Domain types (Document, Progress, Bookmark)
 data/local/           Room database, DAOs
 core/metadata/        EPUB metadata, cover and ISBN extraction
-data/ai/              quire-server AI and book details client
+data/ai/              quinio-server AI and book details client
 data/opds/            OPDS 1.x catalog client
-data/sync/            quire-server REST client + WorkManager job
-data/library/         quire-server library mirror, stats and PDF conversion client
+data/sync/            quinio-server REST client + WorkManager job
+data/library/         quinio-server library mirror, stats and PDF conversion client
 reader/               Readium navigator integration
-server/               quire-server (Python / FastAPI)
-web/                  Quire Web (React), shipped inside the server image
+server/               quinio-server (Python / FastAPI)
+web/                  Quinio Web (React), shipped inside the server image
 converter/            quire-convert: checked PDF to EPUB conversion (CLI and server worker)
 catalogs/             Built-in list of open OPDS catalogs
 docs/                 Architecture, development, sync API reference
@@ -367,12 +380,12 @@ Dockerfile            Reproducible Android build environment (linux/amd64)
 
 ## Documentation
 
-- [Migrate from Calibre-Web login to a Quire account](docs/independent-login-migration.md): keep your reading history and continue downloading books from Calibre-Web.
+- [Migrate from Calibre-Web login to a Quinio account](docs/independent-login-migration.md): keep your reading history and continue downloading books from Calibre-Web.
 - [`docs/architecture.md`](docs/architecture.md): components, document
   identity, sync model, conflict resolution, auth.
 - [`docs/development.md`](docs/development.md): module layout, build
   commands, testing, CI, releases.
-- [`docs/sync-api.md`](docs/sync-api.md): REST surface of Quire Server.
+- [`docs/sync-api.md`](docs/sync-api.md): REST surface of Quinio Server.
 - [Reader highlights](docs/reader-highlights.md) and
   [Pause and return](docs/reader-pause.md): separate saved-passage workflows.
 - [Agent access](docs/agent-access.md): read-only highlight and library MCP
@@ -381,7 +394,7 @@ Dockerfile            Reproducible Android build environment (linux/amd64)
   [Notifications and quiet](docs/notifications.md): what Android records and
   when it notifies.
 
-## Make Quire speak your language
+## Make Quinio speak your language
 
 English is the default; Spanish, Italian, French and German are included.
 Translations are complete Android resource folders, with automatic language
@@ -395,7 +408,7 @@ welcome to contribute and review the wording.
 See [`CONTRIBUTING.md`](CONTRIBUTING.md). TL;DR: gitmoji + conventional
 commits, `scripts/dgradle test` and `cd server && uv run pytest` must
 pass, no telemetry / analytics PRs. External contributors also need to
-sign the [Quire CLA](CLA.md) on the PR before it can be merged; see
+sign the [Quinio CLA](CLA.md) on the PR before it can be merged; see
 CONTRIBUTING.md for the one-line comment.
 
 ## Security
@@ -406,7 +419,7 @@ rather than opening a public issue.
 ## License
 
 The Android app is licensed under Apache-2.0: see [`LICENSE`](LICENSE) and
-[`NOTICE`](NOTICE). Quire Server, everything under [`server/`](server/), is
+[`NOTICE`](NOTICE). Quinio Server, everything under [`server/`](server/), is
 licensed under AGPL-3.0-only: see [`server/LICENSE`](server/LICENSE). Server
 code published before 2026-10-20 remains available under Apache-2.0, the
 license it was released with. Contributions are accepted under the
@@ -414,7 +427,7 @@ license it was released with. Contributions are accepted under the
 
 ## Support
 
-If Quire is useful to you and you'd like to chip in, you can buy me a coffee:
+If Quinio is useful to you and you'd like to chip in, you can buy me a coffee:
 
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/vito507767)
 

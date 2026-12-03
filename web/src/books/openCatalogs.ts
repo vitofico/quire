@@ -4,7 +4,7 @@ import { listSavedCatalogs, savedCatalogHome, savedCatalogRequest, type SavedCat
 
 type ApiRequest = (path: string, init?: RequestInit) => Promise<Response>
 
-/** A free, legal catalog Quire suggests. The list is shared with the Android app. */
+/** A free, legal catalog Quinio suggests. The list is shared with the Android app. */
 export interface OpenCatalog {
   id: string
   name: string
@@ -34,13 +34,13 @@ export function addedEntry(saved: SavedCatalog[], catalog: OpenCatalog): SavedCa
 }
 
 const problems: Record<string, string> = {
-  catalog_limit_reached: 'Your Quire account already holds as many catalogs as it can.',
+  catalog_limit_reached: 'Your Quinio account already holds as many catalogs as it can.',
 }
-const unreachable = 'Quire could not reach the server. Try again.'
-const notACatalog = 'This catalog answered, but Quire found no books or sections in it.'
+const unreachable = 'Quinio could not reach the server. Try again.'
+const notACatalog = 'This catalog answered, but Quinio found no books or sections in it.'
 
 /**
- * Save `catalog` to the Quire account and open its home once through the server, as the Android
+ * Save `catalog` to the Quinio account and open its home once through the server, as the Android
  * app tests a catalog before keeping it. One that does not open is removed again, so nothing is
  * left saved, and the error says why. One the account already holds comes back as it is.
  */
@@ -58,7 +58,7 @@ export async function addOpenCatalog(request: ApiRequest, catalog: OpenCatalog):
     }
     if (!response.ok) {
       const detail = typeof body?.detail === 'string' ? body.detail : ''
-      throw new Error(problems[detail] ?? 'Quire could not add this catalog. Try again later.')
+      throw new Error(problems[detail] ?? 'Quinio could not add this catalog. Try again later.')
     }
     const saved = await response.json() as SavedCatalog
     try {

@@ -17,7 +17,7 @@ export function Welcome({ account, t, readAsGuest }: Props) {
       <main className="welcome-main" id="content">
         <div className="brand">
           <Mark />
-          <span>Quire</span>
+          <span>Quinio</span>
         </div>
         <h1>{t('Your books, and your place in them.')}</h1>
         <p className="lede">
@@ -29,7 +29,7 @@ export function Welcome({ account, t, readAsGuest }: Props) {
           {account.nativeWebUrl && (
             <p>
               <a href={account.nativeWebUrl} target="_blank" rel="noopener noreferrer">
-                {t('Open Quire sign-in')}
+                {t('Open Quinio sign-in')}
               </a>
             </p>
           )}

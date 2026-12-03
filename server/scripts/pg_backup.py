@@ -139,7 +139,7 @@ def restore(database_url, source):
 
 
 def main():
-    from quire_server.config import get_settings
+    from quinio_server.config import get_settings
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["backup", "restore"])

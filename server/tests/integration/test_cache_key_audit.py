@@ -26,7 +26,7 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import inspect
 
-from quire_server.db.models import (
+from quinio_server.db.models import (
     BookCoverArt,
     BookDetails,
     BookDetailsReader,

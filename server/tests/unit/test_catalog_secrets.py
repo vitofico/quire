@@ -12,9 +12,9 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.exc import ProgrammingError
 
-from quire_server.api.admin import MASK, settings_view
-from quire_server.config import Settings
-from quire_server.core.catalog_secrets import (
+from quinio_server.api.admin import MASK, settings_view
+from quinio_server.config import Settings
+from quinio_server.core.catalog_secrets import (
     CatalogSecretError,
     CatalogSecrets,
     create_catalog_key,
@@ -49,8 +49,8 @@ class _Session:
 
 @pytest.fixture(autouse=True)
 def _no_catalog_env(monkeypatch):
-    monkeypatch.delenv("QUIRE_SERVER_CATALOG_KEYS", raising=False)
-    monkeypatch.delenv("QUIRE_SERVER_CATALOG_KEY_FILE", raising=False)
+    monkeypatch.delenv("QUINIO_SERVER_CATALOG_KEYS", raising=False)
+    monkeypatch.delenv("QUINIO_SERVER_CATALOG_KEY_FILE", raising=False)
 
 
 # ---------------------------------------------------------------------------
@@ -123,7 +123,7 @@ def test_rotation_new_first_key_encrypts_old_key_still_decrypts():
 def test_environment_wins_over_the_key_file(tmp_path, monkeypatch):
     env_key, file_key = _key(), _key()
     (tmp_path / "catalog.key").write_text(_keys_json(file=file_key))
-    monkeypatch.setenv("QUIRE_SERVER_CATALOG_KEYS", _keys_json(env=env_key))
+    monkeypatch.setenv("QUINIO_SERVER_CATALOG_KEYS", _keys_json(env=env_key))
 
     box, source = load_catalog_secrets(_settings(tmp_path))
 
@@ -135,7 +135,7 @@ def test_environment_wins_over_the_key_file(tmp_path, monkeypatch):
 def test_key_file_is_used_when_the_environment_has_none(tmp_path, monkeypatch, env_value):
     (tmp_path / "catalog.key").write_text(_keys_json(file=_key()))
     if env_value is not None:
-        monkeypatch.setenv("QUIRE_SERVER_CATALOG_KEYS", env_value)
+        monkeypatch.setenv("QUINIO_SERVER_CATALOG_KEYS", env_value)
 
     box, source = load_catalog_secrets(_settings(tmp_path))
 
@@ -161,9 +161,9 @@ def test_no_key_anywhere_means_off_and_nothing_is_created(tmp_path):
     ],
 )
 def test_a_bad_key_map_stops_boot_without_printing_it(tmp_path, monkeypatch, raw):
-    monkeypatch.setenv("QUIRE_SERVER_CATALOG_KEYS", raw)
+    monkeypatch.setenv("QUINIO_SERVER_CATALOG_KEYS", raw)
 
-    with pytest.raises(RuntimeError, match="QUIRE_SERVER_CATALOG_KEYS") as error:
+    with pytest.raises(RuntimeError, match="QUINIO_SERVER_CATALOG_KEYS") as error:
         load_catalog_secrets(_settings(tmp_path))
     assert "SECRETVALUE" not in str(error.value)
     # No chained parser error whose message or traceback could quote the value.
@@ -172,14 +172,14 @@ def test_a_bad_key_map_stops_boot_without_printing_it(tmp_path, monkeypatch, raw
 
 def test_keys_stay_out_of_repr_and_the_admin_settings(tmp_path, monkeypatch):
     raw = _keys_json(k1=_key())
-    monkeypatch.setenv("QUIRE_SERVER_CATALOG_KEYS", raw)
+    monkeypatch.setenv("QUINIO_SERVER_CATALOG_KEYS", raw)
     settings = _settings(tmp_path)
     secret_part = json.loads(raw)["k1"]
 
     assert secret_part not in repr(settings) and secret_part not in str(settings)
     rows = {row["name"]: row["value"] for row in settings_view(settings)}
-    assert rows["QUIRE_SERVER_CATALOG_KEYS"] == MASK
-    assert rows["QUIRE_SERVER_CATALOG_KEY_FILE"] == str(tmp_path / "catalog.key")
+    assert rows["QUINIO_SERVER_CATALOG_KEYS"] == MASK
+    assert rows["QUINIO_SERVER_CATALOG_KEY_FILE"] == str(tmp_path / "catalog.key")
     assert secret_part not in repr(load_catalog_secrets(settings))
 
 
@@ -232,7 +232,7 @@ async def test_no_key_created_in_a_folder_that_is_not_writable(tmp_path, caplog)
     finally:
         folder.chmod(0o700)
     assert "Catalog sync is off" in caplog.text
-    assert "QUIRE_SERVER_CATALOG_KEY_FILE" in caplog.text
+    assert "QUINIO_SERVER_CATALOG_KEY_FILE" in caplog.text
 
 
 async def test_no_key_created_in_a_missing_folder(tmp_path, caplog):
@@ -241,7 +241,7 @@ async def test_no_key_created_in_a_missing_folder(tmp_path, caplog):
     with caplog.at_level(logging.WARNING):
         assert await create_catalog_key(settings, _Session(rows_exist=False)) is None
     assert not (tmp_path / "absent").exists()
-    assert "QUIRE_SERVER_CATALOG_KEY_FILE" in caplog.text
+    assert "QUINIO_SERVER_CATALOG_KEY_FILE" in caplog.text
 
 
 async def test_no_key_created_when_saved_catalogs_need_a_missing_key(tmp_path, caplog):

@@ -2,7 +2,7 @@ import pytest
 from sqlalchemy import delete, inspect, select, text
 from sqlalchemy.exc import IntegrityError
 
-from quire_server.db.models import AIGenerationLog, BookInsight, Document, LibraryItem
+from quinio_server.db.models import AIGenerationLog, BookInsight, Document, LibraryItem
 
 
 async def rejects(session, statement, state):

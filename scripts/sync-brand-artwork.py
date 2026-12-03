@@ -10,9 +10,9 @@ parser.add_argument("--check", action="store_true")
 args = parser.parse_args()
 exports = {
     root / "app/src/main/res/drawable-nodpi/marbled_ink.webp": "marbled-ink.webp",
-    root / "server/quire_server/assets/marbled-ink.webp": "marbled-ink.webp",
+    root / "server/quinio_server/assets/marbled-ink.webp": "marbled-ink.webp",
     root / "app/src/main/res/drawable-nodpi/background_ink.webp": "background-ink.webp",
-    root / "server/quire_server/assets/background-ink.webp": "background-ink.webp",
+    root / "server/quinio_server/assets/background-ink.webp": "background-ink.webp",
 }
 stale = [
     path

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="256" viewBox="0 0 1280 256" role="img" aria-labelledby="title description">
-  <title id="title">Quire</title>
-  <desc id="description">Quire's canonical italic q with marbled ink on paper. The colours follow the system light or dark appearance.</desc>
+  <title id="title">Quinio</title>
+  <desc id="description">Quinio's canonical italic q with marbled ink on paper. The colours follow the system light or dark appearance.</desc>
   <style>
     .paper { fill: #F8F4EC; }
     .mark { fill: #1F1A14; }

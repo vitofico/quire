@@ -75,11 +75,11 @@ class CalibreCredentialStoreTest {
     @Test fun `saveBearerAccount round trips through accountFlow`() {
         val store = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         store.clear()
-        store.saveBearerAccount("https://cloud.quire.app", "alice@example.com", "tok_abc123")
+        store.saveBearerAccount("https://cloud.quinio.app", "alice@example.com", "tok_abc123")
         val account = store.getAccount()
         assertThat(account).isInstanceOf(AccountCredentials.Bearer::class.java)
         val bearer = account as AccountCredentials.Bearer
-        assertThat(bearer.baseUrl).isEqualTo("https://cloud.quire.app")
+        assertThat(bearer.baseUrl).isEqualTo("https://cloud.quinio.app")
         assertThat(bearer.email).isEqualTo("alice@example.com")
         assertThat(bearer.token).isEqualTo("tok_abc123")
         assertThat(store.accountFlow.value).isEqualTo(bearer)
@@ -88,7 +88,7 @@ class CalibreCredentialStoreTest {
     @Test fun `legacy get returns null for bearer accounts`() {
         val store = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         store.clear()
-        store.saveBearerAccount("https://cloud.quire.app", "alice@example.com", "tok_xyz")
+        store.saveBearerAccount("https://cloud.quinio.app", "alice@example.com", "tok_xyz")
         // The legacy CalibreCredentials view doesn't apply to bearer accounts;
         // unconverted callers see "no credentials" rather than fabricated ones.
         assertThat(store.get()).isNull()
@@ -107,7 +107,7 @@ class CalibreCredentialStoreTest {
         val store = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         store.clear()
         store.saveBasicAccount("https://lib.example", "alice", "s3cret")
-        store.saveBearerAccount("https://cloud.quire.app", "alice@example.com", "tok_abc")
+        store.saveBearerAccount("https://cloud.quinio.app", "alice@example.com", "tok_abc")
         // After switch: legacy view is null, account is bearer, no residue.
         assertThat(store.get()).isNull()
         assertThat(store.getAccount()).isInstanceOf(AccountCredentials.Bearer::class.java)
@@ -152,7 +152,7 @@ class CalibreCredentialStoreTest {
         val store = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         var threw = false
         try {
-            store.saveBearerAccount("https://cloud.quire.app", "alice@example.com", "tok with space")
+            store.saveBearerAccount("https://cloud.quinio.app", "alice@example.com", "tok with space")
         } catch (e: IllegalArgumentException) {
             threw = true
         }
@@ -180,7 +180,7 @@ class CalibreCredentialStoreTest {
         store.clear()
         store.saveBasicAccount("https://lib.example", "Alice", "p")
         assertThat(store.getAccount()?.subject).isEqualTo("alice")
-        store.saveBearerAccount("https://cloud.quire.app", "Alice@Example.com", "tok")
+        store.saveBearerAccount("https://cloud.quinio.app", "Alice@Example.com", "tok")
         assertThat(store.getAccount()?.subject).isEqualTo("alice@example.com")
     }
 
@@ -190,7 +190,7 @@ class CalibreCredentialStoreTest {
         assertThat(store.accountFlow.value).isNull()
         store.saveBasicAccount("https://lib.example", "alice", "s3cret")
         assertThat(store.accountFlow.value).isInstanceOf(AccountCredentials.Basic::class.java)
-        store.saveBearerAccount("https://cloud.quire.app", "alice@example.com", "tok")
+        store.saveBearerAccount("https://cloud.quinio.app", "alice@example.com", "tok")
         assertThat(store.accountFlow.value).isInstanceOf(AccountCredentials.Bearer::class.java)
         store.clear()
         assertThat(store.accountFlow.value).isNull()
@@ -203,7 +203,7 @@ class CalibreCredentialStoreTest {
         assertThat(bearer.toString()).doesNotContain("tok_secret_xyz")
     }
 
-    // ---------- Tier 1: optional Quire server URL override ----------
+    // ---------- Tier 1: optional Quinio server URL override ----------
 
     @Test fun `saveBasicAccount persists optional quireServerUrl`() {
         val store = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
@@ -212,14 +212,14 @@ class CalibreCredentialStoreTest {
             baseUrl = "https://lib.example",
             username = "alice",
             password = "s3cret",
-            quireServerUrl = "https://quire.example",
+            quireServerUrl = "https://quinio.example",
         )
         val basic = store.getAccount() as AccountCredentials.Basic
-        assertThat(basic.quireServerUrl).isEqualTo("https://quire.example")
+        assertThat(basic.quireServerUrl).isEqualTo("https://quinio.example")
         // Survives a fresh load (round-trips through EncryptedSharedPreferences).
         val reread = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         val rereadBasic = reread.getAccount() as AccountCredentials.Basic
-        assertThat(rereadBasic.quireServerUrl).isEqualTo("https://quire.example")
+        assertThat(rereadBasic.quireServerUrl).isEqualTo("https://quinio.example")
     }
 
     @Test fun `saveBasicAccount without quireServerUrl stores null`() {
@@ -237,10 +237,10 @@ class CalibreCredentialStoreTest {
             baseUrl = "https://lib.example",
             username = "alice",
             password = "s3cret",
-            quireServerUrl = "  https://quire.example/  ",
+            quireServerUrl = "  https://quinio.example/  ",
         )
         val basic = store.getAccount() as AccountCredentials.Basic
-        assertThat(basic.quireServerUrl).isEqualTo("https://quire.example")
+        assertThat(basic.quireServerUrl).isEqualTo("https://quinio.example")
     }
 
     @Test fun `blank quireServerUrl persists as null`() {
@@ -261,8 +261,8 @@ class CalibreCredentialStoreTest {
     @Test fun `switch to bearer removes quireServerUrl key`() {
         val store = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         store.clear()
-        store.saveBasicAccount("https://lib.example", "alice", "s3cret", "https://quire.example")
-        store.saveBearerAccount("https://cloud.quire.app", "alice@example.com", "tok_abc")
+        store.saveBasicAccount("https://lib.example", "alice", "s3cret", "https://quinio.example")
+        store.saveBearerAccount("https://cloud.quinio.app", "alice@example.com", "tok_abc")
         // Re-read from a fresh store. The override key must be gone — a future
         // switch back to BASIC without an override must NOT resurrect it.
         val reread = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
@@ -290,7 +290,7 @@ class CalibreCredentialStoreTest {
         val store = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         store.clear()
         val exp = 1_900_000_000_000L
-        store.saveBearerAccount("https://cloud.quire.app", "a@b", "tok", expiresAtEpochMs = exp)
+        store.saveBearerAccount("https://cloud.quinio.app", "a@b", "tok", expiresAtEpochMs = exp)
         assertThat((store.getAccount() as AccountCredentials.Bearer).expiresAtEpochMs).isEqualTo(exp)
         // Survives a fresh load through EncryptedSharedPreferences.
         val reread = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
@@ -300,7 +300,7 @@ class CalibreCredentialStoreTest {
     @Test fun `saveBearerAccount without expiry stores null`() {
         val store = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         store.clear()
-        store.saveBearerAccount("https://cloud.quire.app", "a@b", "tok")
+        store.saveBearerAccount("https://cloud.quinio.app", "a@b", "tok")
         assertThat((store.getAccount() as AccountCredentials.Bearer).expiresAtEpochMs).isNull()
         val reread = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         assertThat((reread.getAccount() as AccountCredentials.Bearer).expiresAtEpochMs).isNull()
@@ -309,11 +309,11 @@ class CalibreCredentialStoreTest {
     @Test fun `switching away from bearer removes the expiry key`() {
         val store = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         store.clear()
-        store.saveBearerAccount("https://cloud.quire.app", "a@b", "tok", expiresAtEpochMs = 123L)
+        store.saveBearerAccount("https://cloud.quinio.app", "a@b", "tok", expiresAtEpochMs = 123L)
         store.saveBasicAccount("https://lib.example", "alice", "s3cret")
         // Switch back to a bearer with no expiry: the stale key must not resurrect.
         val reread = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
-        reread.saveBearerAccount("https://cloud.quire.app", "a@b", "tok2")
+        reread.saveBearerAccount("https://cloud.quinio.app", "a@b", "tok2")
         val fresh = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         assertThat((fresh.getAccount() as AccountCredentials.Bearer).expiresAtEpochMs).isNull()
     }
@@ -329,7 +329,7 @@ class CalibreCredentialStoreTest {
         store.notifyUnauthorized()
         assertThat(store.needsReauth.value).isFalse()
         // Bearer → raises the signal.
-        store.saveBearerAccount("https://cloud.quire.app", "a@b", "tok")
+        store.saveBearerAccount("https://cloud.quinio.app", "a@b", "tok")
         store.notifyUnauthorized()
         assertThat(store.needsReauth.value).isTrue()
         // notifyUnauthorized never mutates the stored credential.
@@ -339,7 +339,7 @@ class CalibreCredentialStoreTest {
     @Test fun `checkSessionExpiry raises needsReauth when the token has lapsed`() {
         val store = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         store.clear()
-        store.saveBearerAccount("https://cloud.quire.app", "a@b", "tok", expiresAtEpochMs = 1_000L)
+        store.saveBearerAccount("https://cloud.quinio.app", "a@b", "tok", expiresAtEpochMs = 1_000L)
         // now before expiry → no signal.
         assertThat(store.checkSessionExpiry(nowEpochMs = 999L)).isFalse()
         assertThat(store.needsReauth.value).isFalse()
@@ -351,7 +351,7 @@ class CalibreCredentialStoreTest {
     @Test fun `checkSessionExpiry is a no-op when expiry is unknown`() {
         val store = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         store.clear()
-        store.saveBearerAccount("https://cloud.quire.app", "a@b", "tok") // null expiry
+        store.saveBearerAccount("https://cloud.quinio.app", "a@b", "tok") // null expiry
         assertThat(store.checkSessionExpiry(nowEpochMs = Long.MAX_VALUE)).isFalse()
         assertThat(store.needsReauth.value).isFalse()
     }
@@ -359,18 +359,18 @@ class CalibreCredentialStoreTest {
     @Test fun `saving a new account clears a pending re-auth signal`() {
         val store = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         store.clear()
-        store.saveBearerAccount("https://cloud.quire.app", "a@b", "tok")
+        store.saveBearerAccount("https://cloud.quinio.app", "a@b", "tok")
         store.notifyUnauthorized()
         assertThat(store.needsReauth.value).isTrue()
         // A successful re-login (new save) resolves the signal.
-        store.saveBearerAccount("https://cloud.quire.app", "a@b", "tok-fresh")
+        store.saveBearerAccount("https://cloud.quinio.app", "a@b", "tok-fresh")
         assertThat(store.needsReauth.value).isFalse()
     }
 
     @Test fun `clear resets the re-auth signal`() {
         val store = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         store.clear()
-        store.saveBearerAccount("https://cloud.quire.app", "a@b", "tok")
+        store.saveBearerAccount("https://cloud.quinio.app", "a@b", "tok")
         store.notifyUnauthorized()
         store.clear()
         assertThat(store.needsReauth.value).isFalse()
@@ -379,7 +379,7 @@ class CalibreCredentialStoreTest {
     @Test fun `an already-expired stored session starts in the re-auth state on cold launch`() {
         val seed = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         seed.clear()
-        seed.saveBearerAccount("https://cloud.quire.app", "a@b", "tok", expiresAtEpochMs = 1_000L)
+        seed.saveBearerAccount("https://cloud.quinio.app", "a@b", "tok", expiresAtEpochMs = 1_000L)
         // A fresh store (process restart) whose stored expiry is already past.
         val reread = CalibreCredentialStore(ApplicationProvider.getApplicationContext())
         // Sanity: the stored expiry is in the past relative to "now".
@@ -496,7 +496,7 @@ class CalibreCredentialStoreTest {
         assertThat(store.catalogs.value.count { it.id == pinned.id }).isEqualTo(1)
     }
 
-    @Test fun `moving from the legacy sign-in to a Quire login keeps its catalog and books' catalog id`() {
+    @Test fun `moving from the legacy sign-in to a Quinio login keeps its catalog and books' catalog id`() {
         val store = freshStore()
         store.saveBasicAccount("https://books.example", "reader", "catalog-password")
         val pinnedId = store.catalogs.value.single().id
@@ -545,7 +545,7 @@ class CalibreCredentialStoreTest {
         assertThat(reread.getAccount()).isNull()
     }
 
-    @Test fun `another Quire account does not inherit the list's sync state`() {
+    @Test fun `another Quinio account does not inherit the list's sync state`() {
         val store = freshStore()
         store.saveBearerAccount("https://quire.example", "a@b.c", "tok", accountId = "native:1")
         val first = store.getAccount() as AccountCredentials.Bearer
@@ -631,7 +631,7 @@ class CalibreCredentialStoreTest {
         assertThat(CalibreCredentialStore(context).legacyCatalogOwner()).isNull()
     }
 
-    @Test fun `a Quire login's catalog joins the list and the login stays`() {
+    @Test fun `a Quinio login's catalog joins the list and the login stays`() {
         freshStore()
         rawPrefs().edit()
             .putString("base_url", "https://quire.example")

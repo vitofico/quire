@@ -44,10 +44,10 @@ class InsightErrorMessagesTest {
 
     @Test
     fun `provider error shows the server's sentence and the hint`() {
-        assertThat(insightErrorMessage(provider("Raise QUIRE_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model.")).asString(englishContext()))
+        assertThat(insightErrorMessage(provider("Raise QUINIO_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model.")).asString(englishContext()))
             .isEqualTo(
                 "The AI provider did not answer within 120 seconds. " +
-                    "Raise QUIRE_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model."
+                    "Raise QUINIO_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model."
             )
     }
 

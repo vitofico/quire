@@ -40,18 +40,18 @@ commit again.
 
 Container starts run `python /app/scripts/migrate.py`, which upgrades
 the unlabeled `0001..0004` backbone and then `alembic upgrade
-<branch>@head` for each branch enabled by `QUIRE_SERVER_PROGRESS_ENABLED`
-and `QUIRE_SERVER_AI_ENABLED`. Sync-only and AI-only deployments skip the
+<branch>@head` for each branch enabled by `QUINIO_SERVER_PROGRESS_ENABLED`
+and `QUINIO_SERVER_AI_ENABLED`. Sync-only and AI-only deployments skip the
 other branch's migrations silently. See `server/migrations/README.md`.
 
 ## Signing identity and GitHub secrets
 
-Use the existing owner-controlled Quire key. Do not generate a replacement:
+Use the existing owner-controlled Quinio key. Do not generate a replacement:
 Android upgrades and F-Droid depend on its certificate. Keep the keystore and
 passwords outside the repository, with an offline backup.
 
 The public SHA-256 certificate fingerprint in
-`scripts/release-certificate-sha256.txt` is pinned to Quire's
+`scripts/release-certificate-sha256.txt` is pinned to Quinio's
 [F-Droid AllowedAPKSigningKeys](https://gitlab.com/fdroid/fdroiddata/-/blob/master/metadata/io.theficos.quire.yml):
 
 ```text
@@ -95,7 +95,7 @@ Manually-pushed tags are not used by this workflow.
 `gradle.properties` is the source of truth for `VERSION_NAME` and
 `VERSION_CODE`. CalVer must contain a real calendar date and a positive run;
 Android version codes must be integers from 1 to 2100000000. Normal CI retains
-Quire's monotonic `max(previousCode + 1, yyMMdd * 1000)` algorithm.
+Quinio's monotonic `max(previousCode + 1, yyMMdd * 1000)` algorithm.
 
 With all four `QUIRE_RELEASE_*` signing variables unset, build an unsigned APK:
 

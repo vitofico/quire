@@ -14,7 +14,7 @@ export type Bootstrap = {
   migration?: boolean
   catalogUrl: string | null
   guestReading?: boolean
-  /** Catalogs saved to a Quire account, and whether the server opens them for the browser. */
+  /** Catalogs saved to a Quinio account, and whether the server opens them for the browser. */
   catalogSync?: boolean
   catalogProxy?: boolean
   accountManagement: string | null
@@ -34,10 +34,10 @@ function parseNativeWebUrl(value?: string | null): URL | undefined {
         !url.search && !url.hash && url.pathname === '/quire/') return url
   } catch { /* Ignore misconfigured destinations. */ }
 }
-const nativeLoginRequired = 'This Calibre-Web account now uses Quire sign-in.'
+const nativeLoginRequired = 'This Calibre-Web account now uses Quinio sign-in.'
 const migrationErrors: Record<string, string> = {
   already_migrated: nativeLoginRequired,
-  email_unavailable: 'This email already has a Quire account.',
+  email_unavailable: 'This email already has a Quinio account.',
   invalid_email: 'Enter a valid email address.',
   invalid_password: 'Use a new password of at least 12 characters.', // pragma: allowlist secret
 }
@@ -475,7 +475,7 @@ export function useAccount() {
       if (!allowsNative(config) || !config?.password) return
       await signIn(() => passwordSession(email, password, remember), remember)
     },
-    // Proves ownership with the Calibre-Web login, then signs in to the new Quire account.
+    // Proves ownership with the Calibre-Web login, then signs in to the new Quinio account.
     migrateCalibre: async (username: string, calibrePassword: string, email: string, password: string, remember = false) => {
       const config = configuration.current
       if (!config?.migration || !config.password) return
@@ -537,7 +537,7 @@ export function useAccount() {
           }
         } else logoutWarning = true
       }
-      if (logoutWarning) setError('Signed out in Quire Web. The server session could not be revoked.')
+      if (logoutWarning) setError('Signed out in Quinio Web. The server session could not be revoked.')
       if (!previous.remembered) {
         await options.clear(previous.namespace, options.discard === true)
         const accounts = retainedAccounts().filter(item => connectedNamespace(item) !== previous.namespace)

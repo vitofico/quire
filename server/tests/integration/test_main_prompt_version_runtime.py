@@ -3,8 +3,8 @@
 import pytest
 from sqlalchemy import select
 
-from quire_server.core.ai.prompts import PROMPT_VERSION
-from quire_server.db.models import BookInsight
+from quinio_server.core.ai.prompts import PROMPT_VERSION
+from quinio_server.db.models import BookInsight
 
 pytestmark = pytest.mark.requires_ai
 
@@ -13,7 +13,7 @@ pytestmark = pytest.mark.requires_ai
 async def test_lookup_persists_runtime_prompt_version(
     client_factory, app, model_transport, session, monkeypatch, override
 ):
-    monkeypatch.delenv("QUIRE_SERVER_AI_PROMPT_VERSION", raising=False)
+    monkeypatch.delenv("QUINIO_SERVER_AI_PROMPT_VERSION", raising=False)
     settings = {"ai_prompt_version": override} if override is not None else {}
     async with client_factory(
         ai_enabled=True,

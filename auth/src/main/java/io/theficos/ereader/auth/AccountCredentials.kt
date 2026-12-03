@@ -3,12 +3,12 @@ package io.theficos.ereader.auth
 import java.security.MessageDigest
 
 /**
- * Configured Quire service and catalog credentials.
+ * Configured Quinio service and catalog credentials.
  *
  * Three concrete shapes:
  * - [Basic]: `username` + `password` (calibre-web style). Emits
  *   `Authorization: Basic <base64(user:pass)>`.
- * - [Bearer]: native Quire login.
+ * - [Bearer]: native Quinio login.
  * - [OpdsOnly]: a complete OPDS catalog URL with optional Basic credentials.
  *   It is the address and login of a [SavedCatalog], not an account: the
  *   account is only ever [Basic], [Bearer] or none. See issue #101.
@@ -37,7 +37,7 @@ sealed class AccountCredentials {
      * host than the OPDS catalog at [baseUrl]. Null means "use [baseUrl] for
      * everything" (the common single-URL deployment). When set, both URLs
      * share the same Basic credential — the operator is responsible for
-     * configuring quire-server's `QUIRE_SERVER_CWA_BASE_URL` to validate
+     * configuring quinio-server's `QUINIO_SERVER_CWA_BASE_URL` to validate
      * incoming Basic headers against the same calibre-web instance.
 
      */
@@ -54,7 +54,7 @@ sealed class AccountCredentials {
     }
 
     /**
-     * NativeAuth (`quire_server` / Quire Cloud) bearer-token credentials.
+     * NativeAuth (`quinio_server` / Quinio Cloud) bearer-token credentials.
      *
      * [expiresAtEpochMs] is the absolute expiry of the session token, in
      * Unix epoch milliseconds, as reported by the server's

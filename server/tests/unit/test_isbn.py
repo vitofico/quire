@@ -1,4 +1,4 @@
-from quire_server.core.isbn import to_isbn13
+from quinio_server.core.isbn import to_isbn13
 
 
 def test_isbn13_passthrough():

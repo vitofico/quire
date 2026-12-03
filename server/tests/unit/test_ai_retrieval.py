@@ -7,8 +7,8 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from quire_server.core.ai.health_state import AiHealthState
-from quire_server.core.ai.retrieval import (
+from quinio_server.core.ai.health_state import AiHealthState
+from quinio_server.core.ai.retrieval import (
     Retriever,
     _normalize_key,
     _openlibrary_snippet,
@@ -17,7 +17,7 @@ from quire_server.core.ai.retrieval import (
     _title_candidates,
     _volume_number,
 )
-from quire_server.db.models import ExternalSourceCacheEntry
+from quinio_server.db.models import ExternalSourceCacheEntry
 
 
 def _wiki_summary_response(title: str, extract: str, description: str = "") -> dict:
@@ -165,7 +165,7 @@ async def test_lookups_name_a_contact_in_the_user_agent(session: AsyncSession):
     await r.lookup_wikipedia(author=None, title="Dune")
     await r.lookup_openlibrary(author=None, title="Dune", isbn=None)
 
-    assert agents == {"quire-server/ai-retrieval (+https://github.com/vitofico/quire)"}
+    assert agents == {"quinio-server/ai-retrieval (+https://github.com/vitofico/quire)"}
 
 
 @pytest.mark.asyncio

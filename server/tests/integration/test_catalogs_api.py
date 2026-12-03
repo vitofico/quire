@@ -12,12 +12,12 @@ import httpx
 import pytest
 from sqlalchemy import func, select, text
 
-from quire_server.api import account_lifecycle
-from quire_server.api.calibre_migration import provision
-from quire_server.core.auth import CalibreAuthValidator
-from quire_server.core.auth_backend import CalibreWebBasicAuth
-from quire_server.core.catalog_secrets import CatalogSecrets
-from quire_server.db.models import AccountCatalog
+from quinio_server.api import account_lifecycle
+from quinio_server.api.calibre_migration import provision
+from quinio_server.core.auth import CalibreAuthValidator
+from quinio_server.core.auth_backend import CalibreWebBasicAuth
+from quinio_server.core.catalog_secrets import CatalogSecrets
+from quinio_server.db.models import AccountCatalog
 
 PASSWORD = "synthetic-password"  # pragma: allowlist secret
 KEYS = json.dumps({"k1": base64.b64encode(bytes(range(32))).decode()})
@@ -250,7 +250,7 @@ async def test_a_browser_session_needs_its_csrf_token_and_exact_origin(
     client_factory, app, session, monkeypatch
 ):
     origin = "https://reader.example.test"
-    monkeypatch.setenv("QUIRE_IDENTITY_PUBLIC_URL", origin)
+    monkeypatch.setenv("QUINIO_IDENTITY_PUBLIC_URL", origin)
     async with catalogs(client_factory, web_native_auth_enabled="true") as client:
         await app.state.auth_backend.register(email="reader@example.test", password=PASSWORD)
         client.base_url = httpx.URL(origin)
@@ -442,7 +442,7 @@ async def test_the_list_marks_the_servers_own_catalog_and_repeated_addresses(
         ] == [(True, None)]
 
     # With no catalog configured, nothing is the server's.
-    monkeypatch.delenv("QUIRE_SERVER_WEB_CATALOG_URL")
+    monkeypatch.delenv("QUINIO_SERVER_WEB_CATALOG_URL")
     async with catalogs(client_factory) as client:
         auth = await bearer(app, "third@example.test")
         await client.put(path(uuid4()), headers=auth, json=CATALOG | {"url": catalog_url})
@@ -647,7 +647,7 @@ async def test_bootstrap_reports_catalog_sync_for_a_quire_session_here(
     client_factory, app, session, monkeypatch
 ):
     origin = "https://reader.example.test"
-    monkeypatch.setenv("QUIRE_IDENTITY_PUBLIC_URL", origin)
+    monkeypatch.setenv("QUINIO_IDENTITY_PUBLIC_URL", origin)
     for keys, expected in ((KEYS, True), ("", False)):
         async with client_factory(
             auth_backend="native",
@@ -678,7 +678,7 @@ async def test_export_has_readable_logins_and_purge_removes_the_rows(
     client_factory, app, session, monkeypatch
 ):
     service = "synthetic-account-service-token-00000000"
-    monkeypatch.setenv("QUIRE_IDENTITY_SERVICE_TOKEN", service)
+    monkeypatch.setenv("QUINIO_IDENTITY_SERVICE_TOKEN", service)
     async with catalogs(client_factory) as client:
         alice = await bearer(app, "alice@example.test")
         bob = await bearer(app, "bob@example.test")

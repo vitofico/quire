@@ -35,7 +35,7 @@ class ReaderFontsTest {
      *
      * Readium 3.0 keeps them in an internal field with no public getter, so this reads them back
      * reflectively: it is the only way to test what the navigator was actually handed, rather than
-     * what Quire meant to hand it. A Readium upgrade that moves the field fails every test here,
+     * what Quinio meant to hand it. A Readium upgrade that moves the field fails every test here,
      * loudly, and this is the one place to update.
      */
     private fun declaredFamilies(): Map<String, List<DeclaredFace>> {
@@ -99,7 +99,7 @@ class ReaderFontsTest {
     }
 
     @Test fun `OpenDyslexic's own faces complete the regular Readium ships, from the same release`() {
-        // Readium appends its regular after Quire's faces and the later @font-face wins, so a
+        // Readium appends its regular after Quinio's faces and the later @font-face wins, so a
         // regular declared here would ship in the APK and never be drawn.
         val faces = declaredFamilies().getValue(ReadiumFontFamily.OPEN_DYSLEXIC.name)
         assertThat(faces.map { it.style to it.weights }).containsExactly(

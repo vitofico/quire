@@ -293,7 +293,7 @@ class CatalogDetailViewModelTest {
             body = "{}",
             errorCode = "provider_timeout",
             serverMessage = "The AI provider did not answer within 120 seconds.",
-            hint = "Raise QUIRE_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model.",
+            hint = "Raise QUINIO_SERVER_AI_TIMEOUT_S for slow local models, or pick a faster model.",
             providerStatus = null,
         )
 

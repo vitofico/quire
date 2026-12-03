@@ -1,17 +1,17 @@
-# Contributing to Quire / Quire Server
+# Contributing to Quinio / Quinio Server
 
 Thanks for considering a contribution. This is a small, opinionated
 project; please read this before opening a PR.
 
 ## Ground rules
 
-- **Scope is deliberately narrow.** Quire is an EPUB reader for people
+- **Scope is deliberately narrow.** Quinio is an EPUB reader for people
   with self-hosted calibre-web. PRs that drag in cloud SDKs, analytics,
   ads, or third-party sync backends will be closed.
 - **No telemetry, ever.** Crash reporting, usage analytics, performance
   pingbacks — all out of scope.
 - **One credential.** The architecture relies on calibre-web Basic auth
-  end-to-end for anything that touches quire-server. PRs that add a second
+  end-to-end for anything that touches quinio-server. PRs that add a second
   IdP for the sync server should open a discussion first. Generic OPDS
   catalogs (issue #101) are the deliberate exception: they authenticate
   however their server does, and in exchange they get no server-backed
@@ -97,7 +97,7 @@ Common gitmoji used here: `:sparkles:` (feat), `:bug:` (fix),
 
 ## Identity rules — Kotlin / Python parity
 
-`core/identity` (Kotlin) and `server/quire_server/core/identity.py`
+`core/identity` (Kotlin) and `server/quinio_server/core/identity.py`
 implement the same normalization. They share fixtures (`core/identity/
 src/test/resources/identity/`). **If you change one, change the other
 in the same PR**, and update the fixtures.
@@ -119,7 +119,7 @@ in the same PR**, and update the fixtures.
     rows reused across every tenant requesting the same identity + model +
     prompt + tone + language. Carry **no** principal columns (`user_id`,
     `tenant_id`, `subject`, `principal_id`). The cross-tenant cache-hit
-    property is load-bearing for hosted Quire Cloud AI economics. Any PR
+    property is load-bearing for hosted Quinio Cloud AI economics. Any PR
     that adds a tenant column to a shared cache, or adds a new shared
     cache without registering it in this list, will break it on purpose.
     Per-call audit data goes on `ai_generation_log` instead.
@@ -144,9 +144,9 @@ in the same PR**, and update the fixtures.
 When bumping any cache-key dimension, move all three forward in the same
 PR (or document why one was skipped):
 
-- **`quire_server/core/ai/prompts.py::PROMPT_VERSION`** — string. Currently
+- **`quinio_server/core/ai/prompts.py::PROMPT_VERSION`** — string. Currently
   `"4"` (PR3, 2026-05-17). Bump when prompt bytes change.
-- **`quire_server/api/ai_schemas.py::BookInsightPayload.schema_version`** —
+- **`quinio_server/api/ai_schemas.py::BookInsightPayload.schema_version`** —
   int. Currently `3` (PR3). Bump when payload shape changes.
 - **Android Room schema version** in
   `data/local/src/main/java/io/theficos/ereader/data/local/db/EReaderDatabase.kt`
@@ -166,12 +166,12 @@ By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 ## Contributor License Agreement
 
 Before a pull request from any contributor other than the maintainer
-can be merged, every such contributor on the PR must sign the [Quire
+can be merged, every such contributor on the PR must sign the [Quinio
 Contributor License Agreement](CLA.md) by posting a new comment on the
 PR containing **exactly**:
 
 ```
-I have read version 2.0 of the Quire Contributor License Agreement and I hereby sign the CLA
+I have read version 2.0 of the Quinio Contributor License Agreement and I hereby sign the CLA
 ```
 
 The maintainer reviews PR comments before merge and will not merge a PR
@@ -179,16 +179,16 @@ until every required signer has commented the phrase above. Automation
 bots that don't author copyrightable changes (`dependabot[bot]`,
 `github-actions[bot]`, `renovate[bot]`) are implicitly exempt.
 
-The CLA does **not** change Quire's outbound licenses: the Android app
-stays Apache-2.0 and Quire Server stays AGPL-3.0-only. What it does is
+The CLA does **not** change Quinio's outbound licenses: the Android app
+stays Apache-2.0 and Quinio Server stays AGPL-3.0-only. What it does is
 let the maintainer also license accepted contributions under other
-terms, including proprietary ones for a hosted Quire service, without
+terms, including proprietary ones for a hosted Quinio service, without
 re-collecting permission from every past contributor. See `CLA.md` §4.
 
 ## License
 
 The Android app and the other client code are licensed under
-[Apache-2.0](LICENSE). Quire Server, everything under `server/`, is
+[Apache-2.0](LICENSE). Quinio Server, everything under `server/`, is
 licensed under [AGPL-3.0-only](server/LICENSE). By Submitting a
 contribution You agree it is provided under the license of the part of
-the Project it changes and under the terms of [the Quire CLA](CLA.md).
+the Project it changes and under the terms of [the Quinio CLA](CLA.md).

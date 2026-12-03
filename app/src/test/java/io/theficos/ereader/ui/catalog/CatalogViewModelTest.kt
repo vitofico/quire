@@ -178,7 +178,7 @@ class CatalogViewModelTest {
     }
 
     @Test fun `successful download clears progress sync cursor and enqueues sync`() = runTest {
-        // Only a Quire login has a server to sync with.
+        // Only a Quinio login has a server to sync with.
         credentialStore.saveBearerAccount("https://quire.example", "a@b.c", "tok")
         // Prime the cursor; it must be wiped after the download completes.
         db.syncStateDao().set(SyncStateEntity(tableName = "progress", lastPulledAt = 12345L))

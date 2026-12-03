@@ -2,7 +2,7 @@
 
 The running process has no way to tell an operator which build it is: the
 FastAPI app has always reported a hardcoded, stale `version="0.3.0"`. The
-real value comes from `Settings.version` (env var `QUIRE_SERVER_VERSION`,
+real value comes from `Settings.version` (env var `QUINIO_SERVER_VERSION`,
 default `"dev"`), baked into the image at build time by
 `server/Dockerfile` from the commit sha. It flows into the FastAPI app's
 own `version` field and into `GET /health`, so `curl /health` or the
@@ -18,21 +18,21 @@ from __future__ import annotations
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from quire_server.config import get_settings
+from quinio_server.config import get_settings
 
 
 @pytest.fixture(autouse=True)
 def _isolate_env(monkeypatch):
-    monkeypatch.delenv("QUIRE_SERVER_VERSION", raising=False)
-    monkeypatch.setenv("QUIRE_SERVER_DATABASE_URL", "postgresql+asyncpg://x/y")
-    monkeypatch.setenv("QUIRE_SERVER_CWA_BASE_URL", "http://stub")
+    monkeypatch.delenv("QUINIO_SERVER_VERSION", raising=False)
+    monkeypatch.setenv("QUINIO_SERVER_DATABASE_URL", "postgresql+asyncpg://x/y")
+    monkeypatch.setenv("QUINIO_SERVER_CWA_BASE_URL", "http://stub")
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()
 
 
 def _create_app():
-    from quire_server.main import create_app
+    from quinio_server.main import create_app
 
     return create_app()
 
@@ -46,10 +46,10 @@ def _create_app():
     ],
 )
 async def test_reported_version(monkeypatch, raw, expected):
-    from quire_server.config import Settings
+    from quinio_server.config import Settings
 
     if raw is not None:
-        monkeypatch.setenv("QUIRE_SERVER_VERSION", raw)
+        monkeypatch.setenv("QUINIO_SERVER_VERSION", raw)
     assert Settings().version == expected
 
     app = _create_app()

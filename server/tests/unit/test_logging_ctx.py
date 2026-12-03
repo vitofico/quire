@@ -7,13 +7,13 @@ import httpx
 
 
 async def test_request_id_on_child_logs_and_reset_after_response(monkeypatch):
-    from quire_server.config import get_settings
-    from quire_server.main import create_app
+    from quinio_server.config import get_settings
+    from quinio_server.main import create_app
 
-    monkeypatch.setenv("QUIRE_SERVER_DATABASE_URL", "postgresql+asyncpg://unused/fixture")
-    monkeypatch.setenv("QUIRE_SERVER_CWA_BASE_URL", "http://fixture")
+    monkeypatch.setenv("QUINIO_SERVER_DATABASE_URL", "postgresql+asyncpg://unused/fixture")
+    monkeypatch.setenv("QUINIO_SERVER_CWA_BASE_URL", "http://fixture")
     get_settings.cache_clear()
-    logger = logging.getLogger("quire_server.test.request_scope")
+    logger = logging.getLogger("quinio_server.test.request_scope")
     handler = BufferingHandler(capacity=10)
     root = logging.getLogger()
     root.addHandler(handler)

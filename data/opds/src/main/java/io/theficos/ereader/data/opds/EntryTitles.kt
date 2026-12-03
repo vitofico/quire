@@ -8,7 +8,7 @@ package io.theficos.ereader.data.opds
  * quarter-circles in between. It is a server-side display convention (the
  * `EmbedProgressIndicator` user preference, verified against Kavita's
  * `OpdsService.cs` and against live feeds from its public demo server), not
- * part of the book's name, and Quire carries the title straight into the
+ * part of the book's name, and Quinio carries the title straight into the
  * library row at download time. Issue #101's tester saw books land as
  * "⭘ EXP Is Golden - EXP Is Golden: Volume 3".
  *

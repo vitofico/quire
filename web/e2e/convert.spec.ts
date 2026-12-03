@@ -32,7 +32,7 @@ type State = 'created' | 'queued' | 'running' | 'ready' | 'review' | 'failed' | 
 type Job = { id: string; key: string; sha256: string; bytes: number; state: State; failure?: object; review?: object; next: State[]; hold?: boolean }
 type Options = { capability?: boolean; available?: boolean; maxBytes?: number; script?: (job: Job) => State[]; holdUpload?: boolean }
 
-/** A mocked Quire server whose /convert/v1 moves each job one step along `script` per poll. */
+/** A mocked Quinio server whose /convert/v1 moves each job one step along `script` per poll. */
 async function connect(page: Page, options: Options = {}) {
   const { capability = true, available = true, maxBytes = 104_857_600, script = () => ['running', 'ready'] } = options
   const jobs = new Map<string, Job>()

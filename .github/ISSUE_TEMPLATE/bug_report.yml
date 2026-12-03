@@ -49,7 +49,7 @@ body:
     attributes:
       label: Logs
       description: |
-        Android: `adb logcat -d -s Quire:* AndroidRuntime:E`.
+        Android: `adb logcat -d --pid=$(adb shell pidof -s io.theficos.quire)`.
         Server: `kubectl logs` or `docker logs` output around the failure.
         Strip anything sensitive.
       render: shell

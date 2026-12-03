@@ -4,8 +4,8 @@ import logging
 import httpx
 import pytest
 
-from quire_server.api.ai_schemas import BookInsightPayload
-from quire_server.core.ai.client import AIClient, ProviderParseError, ProviderTimeout
+from quinio_server.api.ai_schemas import BookInsightPayload
+from quinio_server.core.ai.client import AIClient, ProviderParseError, ProviderTimeout
 
 
 def _make_chat_response(content: str) -> dict:
@@ -144,7 +144,7 @@ async def test_no_auth_header_when_key_absent():
 
 @pytest.mark.asyncio
 async def test_4xx_raises_provider_rejected_with_status():
-    from quire_server.core.ai.client import ProviderRejected
+    from quinio_server.core.ai.client import ProviderRejected
 
     handler = httpx.MockTransport(lambda req: httpx.Response(429, json={"error": "rate_limited"}))
     client = AIClient(base_url="http://fake/v1", api_key=None, model="m", transport=handler)
@@ -155,7 +155,7 @@ async def test_4xx_raises_provider_rejected_with_status():
 
 @pytest.mark.asyncio
 async def test_5xx_raises_provider_unreachable():
-    from quire_server.core.ai.client import ProviderUnreachable
+    from quinio_server.core.ai.client import ProviderUnreachable
 
     handler = httpx.MockTransport(lambda req: httpx.Response(503, text="upstream down"))
     client = AIClient(base_url="http://fake/v1", api_key=None, model="m", transport=handler)
@@ -167,7 +167,7 @@ async def test_5xx_raises_provider_unreachable():
 async def test_connect_timeout_is_unreachable_not_slow():
     """A firewall or a wrong host fails the 10 s connect phase (issue #102).
     That is not the model being slow, so it must not point at the timeout."""
-    from quire_server.core.ai.client import ProviderUnreachable
+    from quinio_server.core.ai.client import ProviderUnreachable
 
     def handler(req: httpx.Request) -> httpx.Response:
         raise httpx.ConnectTimeout("simulated")
@@ -335,7 +335,7 @@ async def test_the_downgrade_is_remembered_so_the_next_call_skips_the_probe():
     ],
 )
 async def test_a_real_rejection_is_never_mistaken_for_a_missing_mode(status, payload):
-    from quire_server.core.ai.client import ProviderRejected
+    from quinio_server.core.ai.client import ProviderRejected
 
     seen: list[httpx.Request] = []
 
@@ -408,7 +408,7 @@ async def test_a_provider_that_ignores_the_schema_gets_it_in_the_prompt(caplog):
         model="m",
         transport=httpx.MockTransport(handler),
     )
-    with caplog.at_level(logging.INFO, logger="quire_server.core.ai.client"):
+    with caplog.at_level(logging.INFO, logger="quinio_server.core.ai.client"):
         out = await client.chat_structured(
             system="s", user="u", schema=BookInsightPayload, timeout_s=5.0
         )
@@ -498,7 +498,7 @@ async def test_validation_retry_log_carries_no_provider_output(caplog):
         model="m",
         transport=httpx.MockTransport(handler),
     )
-    with caplog.at_level(logging.INFO, logger="quire_server.core.ai.client"):
+    with caplog.at_level(logging.INFO, logger="quinio_server.core.ai.client"):
         await client.chat_structured(system="s", user="u", schema=BookInsightPayload, timeout_s=5.0)
 
     logged = "\n".join(r.getMessage() for r in caplog.records)
@@ -541,7 +541,7 @@ async def test_parse_failure_names_kinds_but_never_provider_output(caplog):
         transport=httpx.MockTransport(handler),
     )
     with (
-        caplog.at_level(logging.INFO, logger="quire_server.core.ai.client"),
+        caplog.at_level(logging.INFO, logger="quinio_server.core.ai.client"),
         pytest.raises(ProviderParseError) as exc,
     ):
         await client.chat_structured(system="s", user="u", schema=BookInsightPayload, timeout_s=5.0)

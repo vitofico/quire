@@ -22,7 +22,7 @@ const item = (id: string, name: string, host: string, extra: object = {}) => ({
 })
 
 /**
- * A Quire account on a server that offers its Calibre catalog, which the reader's
+ * A Quinio account on a server that offers its Calibre catalog, which the reader's
  * Android app also saved to the account, with its login, twice over.
  */
 type Options = {
@@ -126,7 +126,7 @@ test('the server’s catalog saved to the account shows once and opens without a
 test('a library book from the server’s catalog downloads through the saved copy', async ({ page }) => {
   const key = sampledContentHash(new Uint8Array(epub))
   const book = {
-    content_hash: key, title: 'Reader Pause Fixture', authors: ['Quire'],
+    content_hash: key, title: 'Reader Pause Fixture', authors: ['Quinio'],
     opds_href: 'https://books.example.org/opds/download/7/epub/', catalog_id: null,
     updated_at: '2026-11-25T10:00:00Z', deleted_at: null,
   }
@@ -157,8 +157,8 @@ test('the first saved copy with a login is the one used', async ({ page }) => {
 })
 
 for (const [detail, message] of [
-  ['catalog_login_rejected', 'This catalog’s login no longer works. Update it in the Quire app on Android.'],
-  ['catalog_unreachable', 'Quire could not reach this catalog. Try again later.'],
+  ['catalog_login_rejected', 'This catalog’s login no longer works. Update it in the Quinio app on Android.'],
+  ['catalog_unreachable', 'Quinio could not reach this catalog. Try again later.'],
 ]) {
   test(`a saved copy that fails (${detail}) offers the sign-in, which then wins`, async ({ page }) => {
     const server = await connect(page, { fetchFails: detail })
@@ -209,7 +209,7 @@ test('removing all downloads clears a catalog book, which downloads again, and k
   const local = Buffer.from(zipSync(files))
   const fromCatalog = sampledContentHash(new Uint8Array(epub))
   const fromFile = sampledContentHash(new Uint8Array(local))
-  const row = { authors: ['Quire'], updated_at: '2026-11-25T10:00:00Z', deleted_at: null }
+  const row = { authors: ['Quinio'], updated_at: '2026-11-25T10:00:00Z', deleted_at: null }
   await connect(page, { books: [
     { ...row, content_hash: fromCatalog, title: 'Reader Pause Fixture', opds_href: 'https://books.example.org/opds/download/7/epub/', catalog_id: null },
     // Its details reached the account, but the file never leaves this browser.

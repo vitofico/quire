@@ -13,7 +13,7 @@ const feed = `<?xml version="1.0" encoding="utf-8"?>
 type Item = { id: string; name: string; kind: string; host: string; has_login: boolean; needs_login: boolean; position: number; updated_at: string }
 type Options = { held?: { item: Item; url: string }; failing?: boolean; feed?: string }
 
-/** A signed-in Quire server that keeps the account's catalogs and fetches them for the page. */
+/** A signed-in Quinio server that keeps the account's catalogs and fetches them for the page. */
 async function connect(page: Page, options: Options = {}) {
   const saved: { item: Item; url: string }[] = options.held ? [options.held] : []
   const puts: { path: string; body: { name: string; kind: string; url: string; unique_url?: boolean } }[] = []
@@ -103,7 +103,7 @@ test('an open catalog is checked, added in one click and opens through the serve
   const server = await connect(page)
   await page.goto('/quire/#/catalog')
   const open = page.getByRole('region', { name: 'Open catalogs' })
-  await expect(open).toContainText('Adding one lets your Quire server contact that catalog’s site for you')
+  await expect(open).toContainText('Adding one lets your Quinio server contact that catalog’s site for you')
   const libres = open.getByRole('listitem').filter({ hasText: libresName })
   await expect(libres).toContainText('French')
   await expect(libres).toContainText('Public domain')
@@ -145,7 +145,7 @@ test('a catalog that does not open is removed again and the reason shown', async
   await page.goto('/quire/#/catalog')
   const libres = page.getByRole('region', { name: 'Open catalogs' }).getByRole('listitem').filter({ hasText: libresName })
   await libres.getByRole('button', { name: 'Add ' + libresName }).click()
-  await expect(libres.getByRole('alert')).toHaveText('Quire could not reach this catalog. Try again later.')
+  await expect(libres.getByRole('alert')).toHaveText('Quinio could not reach this catalog. Try again later.')
   await expect(libres.getByRole('button', { name: 'Add ' + libresName })).toBeEnabled()
   expect(server.deletes).toHaveLength(1)
   expect(server.deletes[0]).toBe(server.puts[0].path.split('/').pop())

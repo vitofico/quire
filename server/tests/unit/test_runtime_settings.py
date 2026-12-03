@@ -9,12 +9,12 @@ from datetime import UTC, datetime
 
 import pytest
 
-from quire_server.api.admin import editable_view, form_changes, settings_view
-from quire_server.api.admin_page import render_page
-from quire_server.config import Settings
-from quire_server.core import runtime_settings as rs
-from quire_server.core.ai.service import TokenBucket
-from quire_server.core.runtime_settings import (
+from quinio_server.api.admin import editable_view, form_changes, settings_view
+from quinio_server.api.admin_page import render_page
+from quinio_server.config import Settings
+from quinio_server.core import runtime_settings as rs
+from quinio_server.core.ai.service import TokenBucket
+from quinio_server.core.runtime_settings import (
     EDITABLE,
     InvalidSetting,
     RuntimeSettings,
@@ -72,7 +72,7 @@ def test_parse_value_accepts_what_forms_and_json_send(key, raw, expected):
         (
             "ai_timeout_s",
             "0",
-            "QUIRE_SERVER_AI_TIMEOUT_S must be a number of seconds above 0, at most 3600.",
+            "QUINIO_SERVER_AI_TIMEOUT_S must be a number of seconds above 0, at most 3600.",
         ),
         ("ai_timeout_s", "-5", "above 0"),
         ("ai_profile_timeout_s", "3601", "at most 3600"),
@@ -83,7 +83,7 @@ def test_parse_value_accepts_what_forms_and_json_send(key, raw, expected):
         (
             "ai_rate_per_min",
             "0",
-            "QUIRE_SERVER_AI_RATE_PER_MIN must be a whole number from 1 to 1000000.",
+            "QUINIO_SERVER_AI_RATE_PER_MIN must be a whole number from 1 to 1000000.",
         ),
         # Too large for the rate limiter to turn into a float.
         ("ai_rate_per_min", 10**309, "from 1 to 1000000"),
@@ -97,7 +97,7 @@ def test_parse_value_accepts_what_forms_and_json_send(key, raw, expected):
         (
             "ai_sources",
             "wikipedia,open-library",
-            "QUIRE_SERVER_AI_SOURCES knows only wikipedia and openlibrary, not open-library.",
+            "QUINIO_SERVER_AI_SOURCES knows only wikipedia and openlibrary, not open-library.",
         ),
         ("ai_sources", [1], "must be a list of source names"),
     ],
@@ -225,7 +225,7 @@ def _form(runtime: RuntimeSettings, **overrides: str | list[str]) -> list[tuple[
     for row in editable_view(runtime):
         if row["locked"]:
             continue
-        if row["name"] == "QUIRE_SERVER_AI_SOURCES":
+        if row["name"] == "QUINIO_SERVER_AI_SOURCES":
             values[row["name"]] = ["", *filter(None, str(row["value"]).split(","))]
             values[f"{row['name']}__was"] = str(row["value"])
         else:
@@ -250,7 +250,7 @@ def test_the_form_changes_only_the_fields_that_differ():
     runtime = _runtime()
 
     changes = form_changes(
-        runtime, _form(runtime, QUIRE_SERVER_AI_TIMEOUT_S="300", QUIRE_SERVER_AI_DAILY_BUDGET="x")
+        runtime, _form(runtime, QUINIO_SERVER_AI_TIMEOUT_S="300", QUINIO_SERVER_AI_DAILY_BUDGET="x")
     )
 
     assert changes == {"ai_timeout_s": "300", "ai_daily_budget": "x"}
@@ -261,7 +261,7 @@ def test_emptying_a_field_removes_its_saved_value_only_if_there_is_one():
 
     changes = form_changes(
         runtime,
-        _form(runtime, QUIRE_SERVER_AI_DAILY_BUDGET="", QUIRE_SERVER_AI_REGEN_DAILY_LIMIT=" "),
+        _form(runtime, QUINIO_SERVER_AI_DAILY_BUDGET="", QUINIO_SERVER_AI_REGEN_DAILY_LIMIT=" "),
     )
 
     assert changes == {"ai_daily_budget": None}
@@ -270,19 +270,21 @@ def test_emptying_a_field_removes_its_saved_value_only_if_there_is_one():
 def test_no_source_ticked_saves_lookups_off():
     runtime = _runtime()
 
-    assert form_changes(runtime, _form(runtime, QUIRE_SERVER_AI_SOURCES=[""])) == {"ai_sources": ""}
+    assert form_changes(runtime, _form(runtime, QUINIO_SERVER_AI_SOURCES=[""])) == {
+        "ai_sources": ""
+    }
 
 
 def test_a_use_default_button_resets_that_setting_alone():
     runtime = _runtime(ai_daily_budget="50")
-    pairs = [("reset", "QUIRE_SERVER_AI_DAILY_BUDGET"), ("QUIRE_SERVER_AI_TIMEOUT_S", "999")]
+    pairs = [("reset", "QUINIO_SERVER_AI_DAILY_BUDGET"), ("QUINIO_SERVER_AI_TIMEOUT_S", "999")]
 
     assert form_changes(runtime, pairs) == {"ai_daily_budget": None}
 
 
 def test_a_page_loaded_before_another_admins_save_does_not_undo_it():
     shown = _runtime()  # Alice loads the page: budget 200, sources both
-    pairs = _form(shown, QUIRE_SERVER_AI_TIMEOUT_S="300")  # she edits the timeout only
+    pairs = _form(shown, QUINIO_SERVER_AI_TIMEOUT_S="300")  # she edits the timeout only
     # Meanwhile Bob saves a budget of 100 and turns lookups off.
     now = _runtime(ai_daily_budget="100", ai_sources="")
 
@@ -292,7 +294,7 @@ def test_a_page_loaded_before_another_admins_save_does_not_undo_it():
 def test_a_locked_field_sent_anyway_is_left_alone():
     runtime = _runtime(Settings(ai_timeout_s=200))
 
-    assert form_changes(runtime, [("QUIRE_SERVER_AI_TIMEOUT_S", "5")]) == {}
+    assert form_changes(runtime, [("QUINIO_SERVER_AI_TIMEOUT_S", "5")]) == {}
 
 
 # ---------------------------------------------------------------------------
@@ -304,8 +306,8 @@ def test_views_show_where_each_value_comes_from():
     runtime = _runtime(Settings(ai_rate_per_min=5), ai_daily_budget="50", ai_rate_per_min="9")
 
     rows = {row["name"]: row for row in editable_view(runtime)}
-    assert rows["QUIRE_SERVER_AI_DAILY_BUDGET"] == {
-        "name": "QUIRE_SERVER_AI_DAILY_BUDGET",
+    assert rows["QUINIO_SERVER_AI_DAILY_BUDGET"] == {
+        "name": "QUINIO_SERVER_AI_DAILY_BUDGET",
         "value": 50,
         "default": 200,
         "source": "saved",
@@ -313,13 +315,13 @@ def test_views_show_where_each_value_comes_from():
         "updated_at": "2026-09-28T12:30:00+00:00",
         "updated_by": "alice",
     }
-    assert rows["QUIRE_SERVER_AI_RATE_PER_MIN"]["locked"] is True
-    assert rows["QUIRE_SERVER_AI_RATE_PER_MIN"]["value"] == 5
-    assert rows["QUIRE_SERVER_AI_RATE_PER_MIN"]["updated_by"] is None
+    assert rows["QUINIO_SERVER_AI_RATE_PER_MIN"]["locked"] is True
+    assert rows["QUINIO_SERVER_AI_RATE_PER_MIN"]["value"] == 5
+    assert rows["QUINIO_SERVER_AI_RATE_PER_MIN"]["updated_by"] is None
 
     settings_rows = {row["name"]: row for row in settings_view(Settings(), runtime)}
-    assert settings_rows["QUIRE_SERVER_AI_DAILY_BUDGET"]["source"] == "saved"
-    assert settings_rows["QUIRE_SERVER_AI_DAILY_BUDGET"]["value"] == 50
+    assert settings_rows["QUINIO_SERVER_AI_DAILY_BUDGET"]["source"] == "saved"
+    assert settings_rows["QUINIO_SERVER_AI_DAILY_BUDGET"]["value"] == 50
 
 
 def _status(runtime: RuntimeSettings) -> dict:
@@ -341,19 +343,19 @@ def test_page_renders_the_settings_form():
 
     page = render_page(_status(runtime))
 
-    assert 'action="/quire-admin/settings"' in page
-    assert 'name="QUIRE_SERVER_AI_TIMEOUT_S" value="120" step="any" min="0">' in page
-    assert 'name="QUIRE_SERVER_AI_RATE_PER_MIN" value="5" step="1" min="1" disabled>' in page
+    assert 'action="/quinio-admin/settings"' in page
+    assert 'name="QUINIO_SERVER_AI_TIMEOUT_S" value="120" step="any" min="0">' in page
+    assert 'name="QUINIO_SERVER_AI_RATE_PER_MIN" value="5" step="1" min="1" disabled>' in page
     assert "Set in the server's environment, which takes precedence." in page
-    assert 'form="reset-settings" name="reset" value="QUIRE_SERVER_AI_DAILY_BUDGET"' in page
+    assert 'form="reset-settings" name="reset" value="QUINIO_SERVER_AI_DAILY_BUDGET"' in page
     assert "Saved here by &lt;b&gt;&quot;x&quot;&lt;/b&gt;, 2026-09-28 12:30 UTC." in page
-    assert '<input type="hidden" name="QUIRE_SERVER_AI_SOURCES" value="">' in page
+    assert '<input type="hidden" name="QUINIO_SERVER_AI_SOURCES" value="">' in page
     assert (
-        '<input type="hidden" name="QUIRE_SERVER_AI_SOURCES__was" '
+        '<input type="hidden" name="QUINIO_SERVER_AI_SOURCES__was" '
         'value="wikipedia,openlibrary">' in page
     )
-    assert '<input type="hidden" name="QUIRE_SERVER_AI_DAILY_BUDGET__was" value="50">' in page
-    assert "QUIRE_SERVER_AI_RATE_PER_MIN__was" not in page
+    assert '<input type="hidden" name="QUINIO_SERVER_AI_DAILY_BUDGET__was" value="50">' in page
+    assert "QUINIO_SERVER_AI_RATE_PER_MIN__was" not in page
     assert 'value="wikipedia" checked>' in page
     assert "<b>" not in page
 
@@ -362,7 +364,7 @@ def test_page_reports_the_outcome_of_a_save():
     runtime = RuntimeSettings(Settings())
 
     saved = render_page(
-        _status(runtime), settings_notice={"ok": True, "changed": ["QUIRE_SERVER_AI_TIMEOUT_S"]}
+        _status(runtime), settings_notice={"ok": True, "changed": ["QUINIO_SERVER_AI_TIMEOUT_S"]}
     )
     nothing = render_page(_status(runtime), settings_notice={"ok": True, "changed": []})
     refused = render_page(
@@ -370,7 +372,7 @@ def test_page_reports_the_outcome_of_a_save():
     )
 
     assert "Saved. The next AI request uses the new values." in saved
-    assert "Changed: <code>QUIRE_SERVER_AI_TIMEOUT_S</code>." in saved
+    assert "Changed: <code>QUINIO_SERVER_AI_TIMEOUT_S</code>." in saved
     assert "Nothing changed." in nothing
     assert "Nothing was saved." in refused
     assert "X must be &lt;1&gt;." in refused
@@ -380,4 +382,4 @@ def test_page_has_no_settings_form_when_ai_is_off():
     status = _status(RuntimeSettings(Settings()))
     status["editable"] = None
 
-    assert "/quire-admin/settings" not in render_page(status)
+    assert "/quinio-admin/settings" not in render_page(status)

@@ -1,4 +1,4 @@
-"""Unit tests for :mod:`quire_server.core.native_auth`.
+"""Unit tests for :mod:`quinio_server.core.native_auth`.
 
 Scope: side-effect-free primitives only. The NativeAuth backend itself
 (login/logout DB interactions) is covered by the integration suite.
@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from quire_server.core.native_auth import (
+from quinio_server.core.native_auth import (
     ARGON2_MEMORY_COST_KIB,
     ARGON2_PARALLELISM,
     ARGON2_TIME_COST,

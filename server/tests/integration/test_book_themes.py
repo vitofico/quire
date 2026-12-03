@@ -19,9 +19,9 @@ import pytest
 from sqlalchemy import inspect, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from quire_server.api.ai_schemas import DocumentIdentity, MetadataBundle
-from quire_server.core.ai.service import InsightOrchestrator
-from quire_server.db.models import BookInsight, BookTheme
+from quinio_server.api.ai_schemas import DocumentIdentity, MetadataBundle
+from quinio_server.core.ai.service import InsightOrchestrator
+from quinio_server.db.models import BookInsight, BookTheme
 
 
 class _FakeAIClient:

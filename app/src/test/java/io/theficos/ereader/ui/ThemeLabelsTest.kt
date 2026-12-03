@@ -7,7 +7,7 @@ import org.junit.Test
 class ThemeLabelsTest {
     @Test fun `every theme the server can tag a book with has a translated label`() {
         val source = generateSequence(File("").absoluteFile) { it.parentFile }
-            .map { File(it, "server/quire_server/core/ai/themes.py") }
+            .map { File(it, "server/quinio_server/core/ai/themes.py") }
             .first { it.isFile }
             .readText()
         val vocabulary = source.substringAfter("CONTROLLED_THEMES")

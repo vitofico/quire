@@ -8,8 +8,8 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from quire_server.core.ai.monthly_policy import MonthlyPolicy, PolicySettings
-from quire_server.db.models import BookInsight
+from quinio_server.core.ai.monthly_policy import MonthlyPolicy, PolicySettings
+from quinio_server.db.models import BookInsight
 
 pytestmark = pytest.mark.requires_ai
 
@@ -91,7 +91,7 @@ async def test_rejected_regeneration_preserves_shared_insight(
 async def test_provider_timeout_preserves_shared_insight(
     client_factory, app, configure_ai, session, monkeypatch
 ):
-    from quire_server.core.ai.client import ProviderTimeout
+    from quinio_server.core.ai.client import ProviderTimeout
 
     async with client_factory(
         ai_enabled=True, ai_base_url="http://fake", ai_model="synthetic"
@@ -139,8 +139,8 @@ async def test_daily_admission_is_atomic_across_requests(engine, session, existi
     """Different books/workers have independent sessions and must share a cap."""
     import asyncio
 
-    from quire_server.core.ai.service import InsightOrchestrator, QuotaExceeded
-    from quire_server.db.models import AIUsageDaily
+    from quinio_server.core.ai.service import InsightOrchestrator, QuotaExceeded
+    from quinio_server.db.models import AIUsageDaily
 
     factory = async_sessionmaker(engine, expire_on_commit=False)
     user = "daily-quota-race"
@@ -177,8 +177,8 @@ async def test_profile_admission_and_book_reservation_share_initial_usage_row(en
     import asyncio
     from types import SimpleNamespace
 
-    from quire_server.core.ai.service import InsightOrchestrator
-    from quire_server.db.models import AIUsageDaily
+    from quinio_server.core.ai.service import InsightOrchestrator
+    from quinio_server.db.models import AIUsageDaily
 
     factory = async_sessionmaker(engine, expire_on_commit=False)
     principal = SimpleNamespace(subject="profile-book-first-use")
@@ -213,8 +213,8 @@ async def test_concurrent_successful_profile_charges_preserve_book_counts(
     import asyncio
     from types import SimpleNamespace
 
-    from quire_server.core.ai.service import InsightOrchestrator
-    from quire_server.db.models import AIUsageDaily
+    from quinio_server.core.ai.service import InsightOrchestrator
+    from quinio_server.db.models import AIUsageDaily
 
     factory = async_sessionmaker(engine, expire_on_commit=False)
     principal = SimpleNamespace(subject="profile-increment-race")
@@ -250,8 +250,8 @@ async def test_uncapped_first_profile_charge_can_race_book_reservation(engine, s
     import asyncio
     from types import SimpleNamespace
 
-    from quire_server.core.ai.service import InsightOrchestrator
-    from quire_server.db.models import AIUsageDaily
+    from quinio_server.core.ai.service import InsightOrchestrator
+    from quinio_server.db.models import AIUsageDaily
 
     factory = async_sessionmaker(engine, expire_on_commit=False)
     principal = SimpleNamespace(subject="uncapped-profile-book-first-use")

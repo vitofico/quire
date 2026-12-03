@@ -71,14 +71,14 @@ export function SignIn({ account, t = label => label, calibreOnly }: SignInProps
       {signInForm(true)}
     </details>}
     {bootstrap?.migration && password && <details className="disclosure">
-      <summary>{t('Move a Calibre-Web account to Quire')}</summary>
-      <p className="hint">{t('Create your Quire account with your Calibre-Web login. Your reading progress and highlights move with it.')}</p>
+      <summary>{t('Move a Calibre-Web account to Quinio')}</summary>
+      <p className="hint">{t('Create your Quinio account with your Calibre-Web login. Your reading progress and highlights move with it.')}</p>
       <form className="stack" onSubmit={migrate}>
         <label>{t('Calibre-Web username')} <input type="text" name="username" autoComplete="off" required /></label>
         <label>{t('Calibre-Web password')} <input type="password" name="calibre-password" autoComplete="off" required /></label>
         <label>{t('Email')} <input type="email" name="email" autoComplete="email" required /></label>
         <label>{t('New password')} <input type="password" name="password" autoComplete="new-password" minLength={12} required /></label>
-        <button type="submit">{t('Create Quire account')}</button>
+        <button type="submit">{t('Create Quinio account')}</button>
       </form>
     </details>}
   </fieldset>
@@ -107,10 +107,10 @@ export function AccountSettings({ account, pending, sync, clear, t = label => la
   return <>
     {error && <p role="alert" className="notice">{t(error)}</p>}
     {account.nativeWebUrl && <p><a href={account.nativeWebUrl} target="_blank" rel="noopener noreferrer">
-      {t('Open Quire sign-in')}
+      {t('Open Quinio sign-in')}
     </a></p>}
     {connected ? <>
-      <p className="identity">{active.identity?.id} · {active.identity?.backend === 'native' ? 'Quire' : 'Calibre-Web'}</p>
+      <p className="identity">{active.identity?.id} · {active.identity?.backend === 'native' ? 'Quinio' : 'Calibre-Web'}</p>
       {active.offline && <p>{t('Offline account. Sign in online to reconnect.')}</p>}
       {reconnectBasic && <section aria-label={t('Reconnect this account')}><h3>{t('Reconnect this account')}</h3><SignIn account={account} t={t} calibreOnly /></section>}
       <p className="hint">{active.remembered ? t('Offline data is saved in this browser profile.') : t('Shared device session.')}</p>

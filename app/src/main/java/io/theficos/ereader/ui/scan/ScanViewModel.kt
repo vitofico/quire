@@ -29,7 +29,7 @@ import kotlinx.coroutines.withContext
  *   2. Emit [ScanUiState.Working] and launch on `viewModelScope`.
  *   3. [lookup] the ISBN-13 against an external metadata source (OpenLibrary).
  *      A miss yields [ScanUiState.NotFound].
- *   4. Ask the Quire server to score the book via [runAffinity]. Success →
+ *   4. Ask the Quinio server to score the book via [runAffinity]. Success →
  *      [ScanUiState.Result] with the affinity attached. A 404 (no affinity
  *      backend / book not scoreable) or a code-0 unreachable/unconfigured
  *      server (split / metadata-only deployment) degrades to a Result with

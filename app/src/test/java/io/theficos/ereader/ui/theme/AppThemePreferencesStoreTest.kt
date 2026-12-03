@@ -42,7 +42,7 @@ class AppThemePreferencesStoreTest {
         assertThat(AppThemePreferencesStore(context).backgroundStyle.value).isEqualTo(BackgroundStyle.ARTWORK)
     }
 
-    @Test fun `a fresh install follows the system with Quire's palettes`() {
+    @Test fun `a fresh install follows the system with Quinio's palettes`() {
         assertThat(AppThemePreferencesStore(context).flow.value).isEqualTo(AppTheme())
     }
 

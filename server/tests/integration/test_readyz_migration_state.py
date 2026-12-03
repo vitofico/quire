@@ -12,11 +12,11 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 
 def _build_app(managed_app_factory, monkeypatch, postgres_url: str, *, progress: bool, ai: bool):
-    monkeypatch.setenv("QUIRE_SERVER_DATABASE_URL", postgres_url)
-    monkeypatch.setenv("QUIRE_SERVER_CWA_BASE_URL", "http://test-cwa")
-    monkeypatch.setenv("QUIRE_SERVER_PROGRESS_ENABLED", "true" if progress else "false")
-    monkeypatch.setenv("QUIRE_SERVER_AI_ENABLED", "true" if ai else "false")
-    from quire_server.config import get_settings
+    monkeypatch.setenv("QUINIO_SERVER_DATABASE_URL", postgres_url)
+    monkeypatch.setenv("QUINIO_SERVER_CWA_BASE_URL", "http://test-cwa")
+    monkeypatch.setenv("QUINIO_SERVER_PROGRESS_ENABLED", "true" if progress else "false")
+    monkeypatch.setenv("QUINIO_SERVER_AI_ENABLED", "true" if ai else "false")
+    from quinio_server.config import get_settings
 
     get_settings.cache_clear()
     return managed_app_factory()

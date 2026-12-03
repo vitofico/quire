@@ -37,7 +37,7 @@ a tablet. Same naming convention.
 top of the F-Droid page; gives the app a visual identity beyond the
 icon. Regenerate with the ImageMagick recipe documented in the PR
 that introduced it (paper-tone bg `#F2EBDD`, icon left-thirds, wordmark
-"Quire" + tagline in Helvetica).
+"Quinio" + tagline in Helvetica).
 
 ## How F-Droid finds these
 
