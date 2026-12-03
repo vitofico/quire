@@ -8,7 +8,7 @@
   <strong>Lose yourself. Keep your place.</strong>
 </p>
 
-<p align="center"><em>Formerly Quire.</em></p>
+<p align="center"><em><a href="#why-quinio">Formerly Quire.</a></em></p>
 
 <p align="center">
   An EPUB reader for Android and the web, for the library you keep.<br>
@@ -43,6 +43,13 @@
 The library and reader examples use actual EPUBs retrieved read-only from a CWA
 library and imported on a disposable emulator. No book files, server address or
 credentials are included. See the [screenshot notes](docs/assets/README.md).
+
+## Why Quinio?
+
+Several reading apps share the name Quire. We chose Quinio to make this one
+easier to find. A *quinio* is a [quire made from five folded sheets](https://www.uu.se/download/18.2ce255dc18a2623ec1f63856/1694168731954/c_592138-l_1-k_munkhammar-editionerna-eng.pdf#page=20),
+so the new name keeps the connection to bookbinding. Update as usual to keep
+your books, reading progress, highlights, settings, and catalogs.
 
 ## Made for reading
 
@@ -215,7 +222,7 @@ works with AI switched off. Conversion is off by default: the
 
 Quinio is the native Kotlin / Compose / Readium client. Quinio Server is an
 optional FastAPI service backed by Postgres, available as
-`ghcr.io/vitofico/quinio-server`. The [server guide](server/README.md) covers
+`ghcr.io/vitofico/quire-server`. The [server guide](server/README.md) covers
 self-hosting; the [architecture](docs/architecture.md) covers how the parts fit.
 
 ## AI, on your terms

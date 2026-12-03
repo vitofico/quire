@@ -1744,7 +1744,7 @@ sign-in always open the local reader.
 #### `QUINIO_SERVER_IMAGE`
 
 Image reference used by both reference Compose deployments. Defaults to
-`ghcr.io/vitofico/quinio-server:latest`. Set an image digest to pin a deployment
+`ghcr.io/vitofico/quire-server:latest`. Set an image digest to pin a deployment
 or point to a previously verified build for rollback.
 
 #### `QUINIO_SERVER_VERSION`
@@ -2125,7 +2125,6 @@ your configuration.
 | Settings | `QUIRE_SERVER_...`, `QUIRE_IDENTITY_...`, `QUIRE_POLICY_...` | the same name starting with `QUINIO_` |
 | Caddy address in `docker-compose.full.yml` | `QUIRE_SITE_ADDRESS` | `QUINIO_SITE_ADDRESS` |
 | Status page | `/quire-admin` | `/quinio-admin` |
-| Container image | `ghcr.io/vitofico/quire-server` | `ghcr.io/vitofico/quinio-server` |
 | Start command, if you wrote your own | `uvicorn quire_server.main:app` | `uvicorn quinio_server.main:app` |
 
 What to expect:
@@ -2137,8 +2136,8 @@ What to expect:
 - **Status page.** Both paths show the same page. If a reverse proxy in
   front of the server forwards only `/quire-admin`, keep using that path
   until you add `/quinio-admin` to the proxy.
-- **Image.** Every build is published under both image names, with the same
-  content. An existing `image:` line keeps receiving updates.
+- **Image.** Pull `ghcr.io/vitofico/quire-server` for Quinio Server builds.
+  Both Compose files use this public package by default.
 - **Compose.** The service is `quire-server` in both Compose files. Keep
   using your existing Compose project and volumes for the database, catalog
   credentials and conversion jobs.
@@ -2151,7 +2150,7 @@ The app and the server ship separately.
   then builds too) is cut only when app code changes (`docs/release.md`). A
   change that touches only the server cuts no release.
 - **The server image.** Every change merged into `server/` publishes a new
-  `ghcr.io/vitofico/quinio-server:latest` as soon as the server tests pass,
+  `ghcr.io/vitofico/quire-server:latest` as soon as the server tests pass,
   also tagged with the commit id (the `image` job in
   `.github/workflows/server-ci.yaml`). It has no version number of its own
   and does not wait for an app release. A change to the server's CI workflow
@@ -2171,7 +2170,7 @@ built before 22 September 2026 have no `version` field. Compare it with the
 newest commit under
 [`server/` on main](https://github.com/vitofico/quire/commits/main/server)
 or with the tags on the
-[image's package page](https://github.com/vitofico/quire/pkgs/container/quinio-server).
+[image's package page](https://github.com/vitofico/quire/pkgs/container/quire-server).
 To update, pull and recreate; migrations run on their own at start:
 
 ```sh

@@ -15,7 +15,7 @@ services:
       retries: 10
 
   quire-server:
-    image: ${QUINIO_SERVER_IMAGE:-${QUIRE_SERVER_IMAGE:-ghcr.io/vitofico/quinio-server:latest}}
+    image: ${QUINIO_SERVER_IMAGE:-${QUIRE_SERVER_IMAGE:-ghcr.io/vitofico/quire-server:latest}}
     restart: unless-stopped
     depends_on:
       postgres:
