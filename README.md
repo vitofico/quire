@@ -44,13 +44,6 @@ The library and reader examples use actual EPUBs retrieved read-only from a CWA
 library and imported on a disposable emulator. No book files, server address or
 credentials are included. See the [screenshot notes](docs/assets/README.md).
 
-## Why Quinio?
-
-Several reading apps share the name Quire. We chose Quinio to make this one
-easier to find. A *quinio* is a [quire made from five folded sheets](https://www.uu.se/download/18.2ce255dc18a2623ec1f63856/1694168731954/c_592138-l_1-k_munkhammar-editionerna-eng.pdf#page=20),
-so the new name keeps the connection to bookbinding. Update as usual to keep
-your books, reading progress, highlights, settings, and catalogs.
-
 ## Made for reading
 
 - **Read offline.** Import EPUBs from your device or download them from an
@@ -333,12 +326,14 @@ configuration examples live in [`docs/configuration.md`](docs/configuration.md).
 
 ## Why Quinio
 
+Several reading apps share the name Quire. We chose Quinio to make this one
+easier to find. A *quinio* is a [quire made from five folded sheets](https://www.uu.se/download/18.2ce255dc18a2623ec1f63856/1694168731954/c_592138-l_1-k_munkhammar-editionerna-eng.pdf#page=20),
+so the new name keeps the connection to bookbinding. Update as usual to keep
+your books, reading progress, highlights, settings, and catalogs.
+
 Quinio started with a simple need: read an OPDS library on Android and sync
 reading progress to a server under the reader's control. The app works on its
 own; the companion server adds shared reading state and optional insights.
-
-A *quinio* is a gathering of five folded sheets, the unit old books were sewn
-from. The app was called Quire until November 2026.
 
 ## Build from source
 
