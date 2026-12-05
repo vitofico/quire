@@ -14,6 +14,11 @@ data class OpenCatalog(
     val id: String,
     val name: String,
     val url: String,
+    /**
+     * Absolute `{searchTerms}` template to search with when the catalog's own OpenSearch
+     * description cannot be read. Null for catalogs whose description works.
+     */
+    val search: String? = null,
     /** BCP 47 codes of the books it offers. */
     val languages: List<String>,
     val offers: String,
@@ -38,6 +43,7 @@ object OpenCatalogs {
                 id = text("id"),
                 name = text("name"),
                 url = text("url"),
+                search = item["search"]?.jsonPrimitive?.content,
                 languages = item.getValue("languages").jsonArray.map { it.jsonPrimitive.content },
                 offers = text("offers"),
                 home = text("home"),

@@ -157,7 +157,10 @@ class AppContainer internal constructor(context: Context, private val db: EReade
     val credentialStore: CalibreCredentialStore = CalibreCredentialStore(appContext)
 
     val opdsHttp = OpdsHttpClient(credentialStore)
-    val opdsClient: OpdsClient = OpdsClient(opdsHttp.okHttp)
+    val opdsClient: OpdsClient = OpdsClient(
+        opdsHttp.okHttp,
+        searchFallbacks = { openCatalogs.mapNotNull { it.search } },
+    )
     val booksDir: File = File(appContext.filesDir, "books")
     val bookDownloader: BookDownloader = BookDownloader(
         okHttp = opdsHttp.okHttp,

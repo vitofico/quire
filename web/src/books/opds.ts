@@ -1,3 +1,5 @@
+import openCatalogList from '../../../catalogs/open-catalogs.json'
+
 const ATOM = 'http://www.w3.org/2005/Atom'
 const DC = 'http://purl.org/dc/elements/1.1/'
 const DC_TERMS = 'http://purl.org/dc/terms/'
@@ -207,6 +209,12 @@ async function limitedBody(response: Response, limit: number): Promise<Blob> {
   return new Blob(pieces, { type: response.headers.get('content-type') ?? '' })
 }
 
+/**
+ * Search templates to use when a catalog's own OpenSearch description cannot be read, matched to it
+ * by origin. Project Gutenberg's feeds link a description that answers 404.
+ */
+const searchFallbacks = (openCatalogList.catalogs as { search?: string }[]).flatMap(catalog => catalog.search ? [catalog.search] : [])
+
 function searchHref(link: OpdsSearch, query: string): string {
   return new URL(link.href.replace(/\{searchTerms\??\}/g, encodeURIComponent(query))
     .replace(/\{[^{}]+\?\}/g, ''), link.base).href
@@ -263,15 +271,28 @@ export function makeCatalogClient(options: CatalogOptions) {
 
   let home: Promise<OpdsFeed> | undefined
 
-  async function search(link: OpdsSearch, query: string, signal?: AbortSignal): Promise<OpdsFeed> {
-    if (link.href.includes('{searchTerms')) return feed(searchHref(link, query), signal)
-    const response = await get(new URL(link.href, link.base).href, 'application/opensearchdescription+xml', signal)
+  async function described(href: string, signal?: AbortSignal): Promise<OpdsSearch> {
+    const response = await get(href, 'application/opensearchdescription+xml', signal)
     const document = xmlDocument(await (await limitedBody(response, MAX_FEED_SIZE)).text())
     const urls = Array.from(document.getElementsByTagNameNS('*', 'Url'))
     const template = urls.find(node => mediaType(node) === 'application/atom+xml' &&
       node.getAttribute('template')?.includes('{searchTerms'))?.getAttribute('template')
     if (!template) throw new Error('This catalog does not provide an Atom search template')
-    return feed(searchHref({ href: template, base: response.url || link.base }, query), signal)
+    return { href: template, base: response.url || href }
+  }
+
+  async function search(link: OpdsSearch, query: string, signal?: AbortSignal): Promise<OpdsFeed> {
+    if (link.href.includes('{searchTerms')) return feed(searchHref(link, query), signal)
+    const description = new URL(link.href, link.base).href
+    let template: OpdsSearch
+    try {
+      template = await described(description, signal)
+    } catch (error) {
+      const fallback = signal?.aborted ? undefined : searchFallbacks.find(t => originOf(t) === originOf(description))
+      if (!fallback) throw error
+      template = { href: fallback, base: description }
+    }
+    return feed(searchHref(template, query), signal)
   }
 
   async function cover(href: string, signal?: AbortSignal): Promise<Blob> {

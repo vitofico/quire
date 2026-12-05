@@ -1,5 +1,6 @@
 package io.theficos.ereader.data.opds
 
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -16,6 +17,12 @@ class OpdsHttpException(val code: Int, message: String) : IllegalArgumentExcepti
 
 class OpdsClient(
     private val okHttp: OkHttpClient,
+    /**
+     * Absolute `{searchTerms}` templates to search with when a catalog's own OpenSearch
+     * description cannot be read, matched to it by host. Project Gutenberg's feeds link a
+     * description that answers 404, so its template comes from `open-catalogs.json`.
+     */
+    private val searchFallbacks: () -> List<String> = { emptyList() },
 ) {
     suspend fun fetch(absoluteUrl: String): OpdsFeed = withContext(Dispatchers.IO) {
         val response = okHttp.newCall(Request.Builder().url(absoluteUrl).get().build()).execute()
@@ -82,9 +89,19 @@ class OpdsClient(
     suspend fun resolveSearchUrl(link: OpdsSearchLink, query: String): String {
         // Substitute {searchTerms} into the raw template *before* absolutising,
         // otherwise URL resolution percent-encodes the braces and the substitution misses.
-        val rawTemplate = if (link.isDescription) fetchSearchTemplate(link.href) else link.href
+        val rawTemplate = if (link.isDescription) describedTemplate(link.href) else link.href
         return absolutize(link.baseUrl, applyTemplate(rawTemplate, query))
     }
+
+    private suspend fun describedTemplate(descriptionUrl: String): String =
+        try {
+            fetchSearchTemplate(descriptionUrl)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val host = descriptionUrl.toHttpUrlOrNull()?.host ?: throw e
+            searchFallbacks().firstOrNull { it.toHttpUrlOrNull()?.host == host } ?: throw e
+        }
 
     /**
      * Collapse entries that offer the same file, keeping the LAST of each.

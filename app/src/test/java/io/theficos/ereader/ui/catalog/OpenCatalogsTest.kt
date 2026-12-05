@@ -27,6 +27,11 @@ class OpenCatalogsTest {
             assertThat(catalog.offers).isAnyOf("public_domain", "public_domain_us", "open_licence")
             assertThat(catalog.descriptions.keys).containsExactly("en", "de", "es", "fr", "it")
             catalog.descriptions.values.forEach { assertThat(it).doesNotContain("—") }
+            catalog.search?.let { search ->
+                assertThat(search).contains("{searchTerms}")
+                assertThat(URI(search.replace("{searchTerms}", "x")).let { "${it.scheme}://${it.host}" })
+                    .isEqualTo(URI(catalog.url).let { "${it.scheme}://${it.host}" })
+            }
         }
     }
 

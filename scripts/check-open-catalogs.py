@@ -75,6 +75,13 @@ async def check(catalog: dict) -> list[str]:
     home = catalog["url"]
     if origin(home)[0] != "https":
         return ["not https"]
+    if search := catalog.get("search"):
+        url = search.replace("{searchTerms}", "alice")
+        if origin(url) != origin(home):
+            return [f"search template on another origin: {search}"]
+        _, _, body = await fetch(url, home, FEED_LIMIT)
+        if ET.fromstring(body).find(ATOM + "entry") is None:
+            return [f"{url}: search found nothing"]
     queue, seen = [home], set()
     while queue and len(seen) < MAX_FEEDS:
         url = queue.pop(0)

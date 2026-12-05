@@ -283,7 +283,10 @@ build time; nothing fetches the list at run time. Each entry has an `id`, a
 `name`, an `https` feed `url`, the BCP 47 `languages` of its books, what it
 `offers` (`public_domain`, `public_domain_us` or `open_licence`), its `home`
 page, shown as a link on each row, and a one-line `description` in every app
-language.
+language. An optional `search` is a `{searchTerms}` template on the catalog's
+own host: both apps search with it when the catalog's OpenSearch description
+cannot be read. Project Gutenberg needs one, because its feeds link
+`/catalog/osd-books.xml`, which answers `404`.
 
 Only add a catalog that answers without a login over `https`, offers EPUBs on
 its own origin and has legally free content. Before changing the list, run the
@@ -297,10 +300,10 @@ Project Gutenberg leads the list as `public_domain_us` (its books are public
 domain in the US, not everywhere). There is one entry, its main feed: it
 searches and browses books in every language, so a language search of its own
 for each reader language would only repeat it. It was added on 2026-11-26 while
-gutenberg.org answered only `503` for maintenance, so the live check has not
-yet passed for it. When the site answers again, run the check and replace the
-hand-written `data/opds/src/test/resources/opds/open-gutenberg-root-handwritten.xml`
-with a trimmed copy of the live root.
+gutenberg.org answered only `503` for maintenance; the live check first passed
+for it on 2026-12-05. The hand-written
+`data/opds/src/test/resources/opds/open-gutenberg-root-handwritten.xml` is still
+to be replaced with a trimmed copy of the live root.
 
 ## Conventions
 

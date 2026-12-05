@@ -4,6 +4,7 @@
       "id": "gutenberg",
       "name": "Project Gutenberg",
       "url": "https://www.gutenberg.org/ebooks.opds/",
+      "search": "https://www.gutenberg.org/ebooks/search.opds/?query={searchTerms}",
       "languages": ["en"],
       "offers": "public_domain_us",
       "home": "https://www.gutenberg.org/",
