@@ -20,11 +20,12 @@ import org.robolectric.annotation.Config
 class OpdsClientTest {
     private lateinit var server: MockWebServer
     private lateinit var client: OpdsClient
+    private lateinit var okHttp: OkHttpClient
 
     @Before fun setUp() {
         server = MockWebServer().apply { start() }
         val creds = AccountCredentials.Basic(server.url("/").toString().trimEnd('/'), "u", "p")
-        val okHttp = OkHttpClient.Builder()
+        okHttp = OkHttpClient.Builder()
             .catalogAuth { session(creds) }
             .build()
         client = OpdsClient(okHttp)
@@ -153,6 +154,21 @@ class OpdsClientTest {
         assertThat(resolved).contains("/opds/search/tolkien")
         assertThat(resolved).doesNotContain("{")
         assertThat(resolved).doesNotContain("startIndex={")
+    }
+
+    @Test fun `a description that cannot be read falls back to a template on its host`() = runTest {
+        val missing = server.url("/catalog/osd-books.xml").toString()
+        val fallback = "${server.url("/")}ebooks/search.opds/?query={searchTerms}"
+        val withFallback = OpdsClient(okHttp, searchFallbacks = { listOf("https://elsewhere.example/?q={searchTerms}", fallback) })
+        val resolved = withFallback.resolveSearchUrl(OpdsSearchLink(missing, missing, isDescription = true), "alice wonderland")
+        assertThat(resolved).isEqualTo("${server.url("/")}ebooks/search.opds/?query=alice+wonderland")
+    }
+
+    @Test fun `a description that cannot be read still fails without a template on its host`() = runTest {
+        val missing = server.url("/catalog/osd-books.xml").toString()
+        val elsewhere = OpdsClient(okHttp, searchFallbacks = { listOf("https://elsewhere.example/?q={searchTerms}") })
+        val failure = runCatching { elsewhere.resolveSearchUrl(OpdsSearchLink(missing, missing, isDescription = true), "x") }
+        assertThat(failure.exceptionOrNull()).hasMessageThat().contains("OpenSearch description fetch 404")
     }
 
     @Test fun `cover prefers thumbnail rel when both rels present`() = runTest {

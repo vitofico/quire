@@ -116,6 +116,19 @@ describe('OPDS catalogs', () => {
     ])
   })
 
+  it('searches with the open catalogs template when the OpenSearch description is gone', async () => {
+    const gutenberg = 'https://www.gutenberg.org/ebooks.opds/'
+    const root = source.replace('href="search.xml"', 'href="https://www.gutenberg.org/catalog/osd-books.xml"')
+    const mockFetch = vi.fn(async (href: string) => href.includes('osd-books') ? new Response('', { status: 404 }) : new Response(root))
+    vi.stubGlobal('fetch', mockFetch)
+    const client = makeCatalogClient({ url: gutenberg })
+    await client.search((await client.feed()).search!, 'alice wonderland')
+    expect(mockFetch.mock.calls.map(([url]) => url)).toEqual([
+      gutenberg, 'https://www.gutenberg.org/catalog/osd-books.xml',
+      'https://www.gutenberg.org/ebooks/search.opds/?query=alice%20wonderland',
+    ])
+  })
+
   it('rejects non-EPUB responses and external XML declarations', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>Authentication required</html>')))
     const client = makeCatalogClient({ url: base })
